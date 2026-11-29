@@ -27,10 +27,8 @@ describe("MCP tools", () => {
   });
 
   it("list_checks lists every check with how it is detected", () => {
-    expect(listChecks(idx).map((c) => `${c.id} ${c.detection}`)).toEqual([
-      "check/no-gitignore bundled script",
-      "check/open-database guidance",
-      "check/secrets-in-repo bundled script",
-    ]);
+    const rows = listChecks(idx).map((c) => `${c.id} ${c.detection}`);
+    expect(rows.length).toBeGreaterThanOrEqual(10);
+    expect(rows).toEqual(expect.arrayContaining(["check/no-gitignore bundled script", "check/open-database guidance", "check/secrets-in-repo bundled script"]));
   });
 });

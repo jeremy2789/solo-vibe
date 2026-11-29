@@ -5,16 +5,16 @@ severity: critical
 stage: build
 detect:
   guidance: true
-concept: concept/authentication
+concept: concept/authorization
 review: draft
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 ## What's wrong
 Your database or API answers anyone who asks. There is no login check, or no rule that limits
 each user to their own data.
 
 ## How to tell
-- A database that the browser talks to directly (for example Supabase or Firebase) with
+- A database that the browser talks to directly (a managed backend) with
   row-level security off, or rules such as `allow read, write: if true`.
 - API routes or server functions that read or change data without checking who is logged in.
 - Routes that take a user or record id from the request and never check it belongs to the

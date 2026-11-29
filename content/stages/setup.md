@@ -4,9 +4,9 @@ title: Setup
 order: 4
 question: How do I set up so I never lose work?
 output: A repo with a rules file and separate test and live environments
-concepts: [concept/version-control, concept/secrets]
+concepts: [concept/version-control, concept/environments, concept/secrets, concept/agents-md]
 decisions: []
-checklist: [check/no-gitignore, check/secrets-in-repo]
+checklist: [check/secrets-in-repo, check/no-gitignore, check/single-environment]
 review: draft
 last_reviewed: 2026-11-30
 ---

@@ -128,7 +128,17 @@ export const VendorFile = z.strictObject({
   review: Review,
   last_reviewed: z.iso.date(),
   vendors: z
-    .array(z.strictObject({ id: ref("vendor"), name: text, url: z.url({ protocol: /^https$/ }), what: text }))
+    .array(
+      z.strictObject({
+        id: ref("vendor"),
+        name: text,
+        url: z.url({ protocol: /^https$/ }),
+        what: text,
+        // Per check id: names in dependency files (package.json, requirements.txt, …) that show this
+        // vendor is in use. The bundled scanner reads them; a name ending in "/" is a scope prefix.
+        packages: z.record(ref("check"), list).optional(),
+      }),
+    )
     .min(1)
     .refine((v) => new Set(v.map((x) => x.id)).size === v.length, "vendor ids must be unique"),
 });

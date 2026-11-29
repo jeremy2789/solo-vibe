@@ -4,7 +4,7 @@ title: Idea
 order: 1
 question: What problem, for whom, and how will I know it works?
 output: A one-page brief
-concepts: []
+concepts: [concept/problem-statement, concept/target-user, concept/mvp-scope, concept/success-metric]
 decisions: []
 checklist: []
 review: draft

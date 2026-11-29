@@ -1,0 +1,1 @@
+{ "name": "untested-auth-app", "private": true, "type": "module", "dependencies": { "@sentry/node": "^9.0.0" } }

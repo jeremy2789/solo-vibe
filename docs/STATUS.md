@@ -15,6 +15,14 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
   - Build: content.json gains `decisions`, `levels`, `domains`, `vendors`, `constraints` and
     filled `stages` and `archetypes`; the build prints how many files are still draft.
   - Web: the Draft label on pages; QA done.
+- M2 and M3 (content and checks): built, tech-lead fix round done, waiting for re-review.
+  - Fix round: the scanner's regexes and `.gitignore` matcher no longer slow down on hostile input
+    (1 MB lines scan in milliseconds; time-bound tests). `no-error-tracking` skips static sites
+    with no server code and frameworks with their own error log (listed in `vendors.yaml`);
+    `no-auth-payment-tests` skips `public/`, `static/` and `.min.js` files. No product names in
+    content text; playbook and concept sentences are 25 words or fewer.
+  - Evals: 18 of 18 seeded mistakes caught, 0 false alarms on 7 clean controls (static site,
+    Rails-style and Django-style apps added; before the fix they raised 4).
 
 ## Done
 - Repo files: LICENSE (MIT), LICENSE-CONTENT (CC BY 4.0), README, CONTRIBUTING,
@@ -51,3 +59,5 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
 - The scanner reads the working folder, not git history, and only the root `.gitignore`. A `.env`
   committed before it was ignored reports clean; the `secrets-in-repo` card covers the fix.
 - `open-database` is a judgement check: the agent follows its "How to tell" notes.
+- `no-error-tracking` stays quiet on static sites (browser errors are missed) and on frameworks
+  that keep their own error log; it does not check that anyone reads that log.

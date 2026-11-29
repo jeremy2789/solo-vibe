@@ -23,6 +23,9 @@ vendors:
   - { id: vendor/nextjs, name: Next.js, url: https://nextjs.org, what: "Full-stack web framework for React" }
   - { id: vendor/sveltekit, name: SvelteKit, url: https://svelte.dev, what: "Full-stack web framework for Svelte" }
   - { id: vendor/astro, name: Astro, url: https://astro.build, what: "Framework for fast, mostly static sites" }
+  # These two keep their own error log or send error emails, so the scanner counts them as error tracking.
+  - { id: vendor/rails, name: Ruby on Rails, url: https://rubyonrails.org, what: "Ruby web framework that writes its own error log", packages: { check/no-error-tracking: [rails] } }
+  - { id: vendor/django, name: Django, url: https://www.djangoproject.com, what: "Python web framework that can email you error reports", packages: { check/no-error-tracking: [Django, django] } }
   # Internal tools and no-code
   - { id: vendor/airtable, name: Airtable, url: https://www.airtable.com, what: "Spreadsheet-style database with simple apps on top" }
   - { id: vendor/retool, name: Retool, url: https://retool.com, what: "Builder for internal tools on top of your data" }
@@ -43,8 +46,21 @@ vendors:
   - { id: vendor/n8n, name: n8n, url: https://n8n.io, what: "Workflow tool you can host yourself" }
   - { id: vendor/github-actions, name: GitHub Actions, url: https://github.com/features/actions, what: "Runs scripts on a schedule or on each change" }
   - { id: vendor/cloudflare-workers, name: Cloudflare Workers, url: https://workers.cloudflare.com, what: "Small functions that run on a schedule or a request" }
-  # Running and watching apps
-  - { id: vendor/sentry, name: Sentry, url: https://sentry.io, what: "Error tracking for apps" }
+  # Running and watching apps. `packages` are the names the review scanner looks for in dependency files.
+  - { id: vendor/sentry, name: Sentry, url: https://sentry.io, what: "Error tracking for apps", packages: { check/no-error-tracking: ["@sentry/", sentry-sdk, sentry_sdk, sentry-ruby, sentry-rails, "github.com/getsentry/", sentry, "sentry/"] } }
+  - { id: vendor/bugsnag, name: Bugsnag, url: https://www.bugsnag.com, what: "Error tracking for apps", packages: { check/no-error-tracking: ["@bugsnag/", bugsnag, "github.com/bugsnag/", "bugsnag/"] } }
+  - { id: vendor/rollbar, name: Rollbar, url: https://rollbar.com, what: "Error tracking for apps", packages: { check/no-error-tracking: [rollbar, "rollbar/"] } }
+  - { id: vendor/honeybadger, name: Honeybadger, url: https://www.honeybadger.io, what: "Error tracking and uptime checks for apps", packages: { check/no-error-tracking: ["@honeybadger-io/", honeybadger, "honeybadger-io/"] } }
+  - { id: vendor/datadog, name: Datadog, url: https://www.datadoghq.com, what: "Logs, errors and performance for apps and servers", packages: { check/no-error-tracking: [dd-trace, "@datadog/", ddtrace, "github.com/DataDog/"] } }
+  - { id: vendor/new-relic, name: New Relic, url: https://newrelic.com, what: "Logs, errors and performance for apps", packages: { check/no-error-tracking: [newrelic, newrelic_rpm, "github.com/newrelic/"] } }
+  - { id: vendor/logrocket, name: LogRocket, url: https://logrocket.com, what: "Records errors and sessions in the browser", packages: { check/no-error-tracking: [logrocket] } }
+  - { id: vendor/better-stack, name: Better Stack, url: https://betterstack.com, what: "Logs and uptime checks for apps", packages: { check/no-error-tracking: ["@logtail/", logtail-python] } }
+  - { id: vendor/axiom, name: Axiom, url: https://axiom.co, what: "Stores and searches app logs", packages: { check/no-error-tracking: ["@axiomhq/", next-axiom, axiom-py] } }
+  - { id: vendor/opentelemetry, name: OpenTelemetry, url: https://opentelemetry.io, what: "Open standard for sending logs, errors and traces to any tool", packages: { check/no-error-tracking: ["@opentelemetry/", opentelemetry-sdk] } }
+  - { id: vendor/pino, name: Pino, url: https://getpino.io, what: "Logging library for Node.js", packages: { check/no-error-tracking: [pino] } }
+  - { id: vendor/winston, name: winston, url: https://github.com/winstonjs/winston, what: "Logging library for Node.js", packages: { check/no-error-tracking: [winston] } }
+  - { id: vendor/loguru, name: Loguru, url: https://github.com/Delgan/loguru, what: "Logging library for Python", packages: { check/no-error-tracking: [loguru] } }
+  - { id: vendor/structlog, name: structlog, url: https://www.structlog.org, what: "Logging library for Python", packages: { check/no-error-tracking: [structlog] } }
   # Assistants and coding agents
   - { id: vendor/chatgpt, name: ChatGPT, url: https://chatgpt.com, what: "Chat assistant from OpenAI" }
   - { id: vendor/claude, name: Claude, url: https://claude.ai, what: "Chat assistant from Anthropic" }

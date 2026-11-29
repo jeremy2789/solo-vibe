@@ -1,3 +1,4 @@
+import { scanData } from "@vibe-to-prod/engine";
 import type { Section } from "@vibe-to-prod/schema";
 import type { WebContent } from "./index.js";
 
@@ -30,7 +31,7 @@ export function skillFiles(
   }
   files["explain/SKILL.md"] = skill(
     "explain",
-    `Explains a file, an error message or a tech term in plain words for someone new to building software. Use when the user asks what something is or means, or meets a topic like ${web.concepts.map((c) => c.title.replace(/\s*\(.*\)$/, "").toLowerCase()).join(", ")}.`,
+    `Explains a file, an error message or a tech term in plain words for someone new to building software. Use when the user asks what something is or means, or meets a topic like ${web.concepts.map((c) => slugOf(c.id).replaceAll("-", " ")).join(", ")}.`,
     `# Explain
 
 Explain the thing the user asks about at their level, as a patient senior engineer would.
@@ -56,7 +57,8 @@ ${safety}`,
     `| ${c.title} | ${c.severity} | ${"script" in c.detect ? "bundled script" : "read the code (How to tell)"} | \`references/${slugOf(c.id)}.md\` |`;
   files["review/SKILL.md"] = skill(
     "review",
-    "Checks a project for common mistakes that hurt beginners in production: secrets in code, no .gitignore, a database open to anyone. Use when the user asks where they went wrong, whether their app is safe, or for a review of their project.",
+    // Lists every check by title, so a new check card shows up here without a code change.
+    `Checks a project for ${web.checks.length} common mistakes that hurt beginners in production: ${web.checks.map((c) => c.title.charAt(0).toLowerCase() + c.title.slice(1)).join("; ")}. Use when the user asks where they went wrong, whether their app is safe, or for a review of their project.`,
     `# Review
 
 Check the user's project against the checks below and report what you find in plain words.
@@ -85,6 +87,8 @@ ${safety}`,
   // The marker goes after a shebang line, which must stay first.
   for (const [name, text] of Object.entries(scripts)) files[`review/scripts/${name}`] = text.replace(/^(#!.*\n)?/, `$1${generatedJs}\n`);
   files["review/scripts/package.json"] = `${JSON.stringify({ type: "module", private: true })}\n`;
+  // Package names the scanner looks for, from content/vendors.yaml. JSON has no comments: see the key.
+  files["review/scripts/scan-data.json"] = `${JSON.stringify({ generated: "by packages/build from content/vendors.yaml; do not edit", ...scanData(web.vendors) }, null, 2)}\n`;
 
   for (const p of web.playbooks) {
     const name = slugOf(p.id);

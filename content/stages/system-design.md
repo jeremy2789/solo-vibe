@@ -4,7 +4,7 @@ title: System design
 order: 3
 question: What shape should the system be?
 output: An architecture decision record
-concepts: []
+concepts: [concept/frontend-backend, concept/database, concept/hosting, concept/managed-services, concept/architecture-decision-record]
 decisions: [decision/choose-stack-tier]
 checklist: []
 review: draft

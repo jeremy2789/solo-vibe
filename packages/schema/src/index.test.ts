@@ -238,6 +238,10 @@ describe("picker inputs", () => {
     expect(() => parseYamlFile(VendorFile, vendors.replace("https://", "http://"))).toThrow(ContentError);
     const dup = `${vendors}  - { id: vendor/stripe, name: Stripe 2, url: https://stripe.com, what: Payments }\n`;
     expect(() => parseYamlFile(VendorFile, dup)).toThrow(/unique/);
+    const pk = vendors.replace("what: Payments }", 'what: Payments, packages: { check/x: ["@stripe/"] } }');
+    expect(parseYamlFile(VendorFile, pk).vendors[0]?.packages).toEqual({ "check/x": ["@stripe/"] });
+    expect(() => parseYamlFile(VendorFile, pk.replace("check/x", "x"))).toThrow(ContentError);
+    expect(() => parseYamlFile(VendorFile, pk.replace('["@stripe/"]', "[]"))).toThrow(ContentError);
   });
 });
 

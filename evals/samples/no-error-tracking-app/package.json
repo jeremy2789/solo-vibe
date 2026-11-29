@@ -1,0 +1,7 @@
+{
+  "name": "no-error-tracking-app",
+  "private": true,
+  "type": "module",
+  "_note": "Seeded mistake: no error tracking or logging package. pino-pretty alone does not count.",
+  "dependencies": { "express": "^5.1.0", "pino-pretty": "^13.0.0" }
+}

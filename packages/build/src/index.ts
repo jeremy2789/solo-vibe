@@ -146,6 +146,13 @@ export function crossCheck(items: Loaded[]): string[] {
     }
     if (i.type === "stage") for (const r of [...i.data.concepts, ...i.data.decisions, ...i.data.checklist]) need(i, r);
     if (i.type === "level") for (const r of i.data.tools) need(i, r);
+    if (i.type === "vendors") {
+      for (const v of i.data.vendors) {
+        for (const c of Object.keys(v.packages ?? {})) {
+          if (!(scriptedChecks as readonly string[]).includes(c)) errors.push(`content/${i.file}: ${v.id} lists packages for "${c}", which the bundled script does not check`);
+        }
+      }
+    }
     if (i.type === "picker") {
       const labels = new Map<string, string>();
       for (const c of i.data.constraints) {

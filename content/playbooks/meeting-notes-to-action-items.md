@@ -14,7 +14,7 @@ tools_needed:
   - A chat assistant your employer approves
 time_saved: 15 minutes per meeting
 review: draft
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 ## When to use
 After any meeting where people agreed to do things. Do not use it for meetings about hiring,
@@ -53,20 +53,20 @@ Then a list called "Open questions". Keep each action under 15 words and start i
 First ask me for three things: the meeting notes or transcript, the list of people who were
 there, and the meeting date. Wait until you have all three.
 
-Before I paste anything, remind me of the data rules: never paste passwords, customer personal
-data, health details or confidential contracts, and remove names of people outside the company
-unless my tool is approved for it.
+Before I paste anything, remind me of the data rules. Never paste passwords, customer personal
+data, health details or confidential contracts. Remove names of people outside the company, unless
+my tool is approved for it.
 
 Then find every task someone agreed to do. Only use what is in the notes. For each task, give
 the owner and the due date. If the notes do not say, write not set. Never guess a name or a
 date. Also list things that were discussed but not decided.
 
-Write the result as a short title with the meeting date, then a table with the columns Action,
-Owner, Due and Source quote, then a list called Open questions. Keep each action under 15 words
+Start the result with a short title and the meeting date. Then add a table with the columns Action,
+Owner, Due and Source quote. End with a list called Open questions. Keep each action under 15 words
 and start it with a verb.
 
-End by telling me to check every action, owner and date against my own memory of the meeting,
-fix anything wrong, and only then send it to the team."
+End by telling me to check every action, owner and date against my own memory of the meeting. Tell
+me to fix anything wrong, and only then send it to the team."
 
 ## Last step: human check
 You own the result. Read the list against your own memory of the meeting, fix anything wrong,

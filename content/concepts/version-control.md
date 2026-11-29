@@ -6,11 +6,11 @@ stage: setup
 level: beginner
 related: [concept/secrets, concept/deployment]
 review: draft
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 ## In plain words
 Version control is a save history for your project. Each time you save a step (a "commit"),
-Git keeps a snapshot. You can go back to any snapshot later. GitHub keeps a copy online, so
+Git keeps a snapshot. You can go back to any snapshot later. A code host keeps a copy online, so
 your work is safe even if your laptop dies.
 
 ## Why it matters
@@ -25,8 +25,8 @@ A `.gitignore` file is part of this. It lists files Git must never save, like pa
 huge folders of downloaded code.
 
 ## Your decision
-Will you use Git and GitHub for this project? Safe default: yes. Make a private GitHub repo,
-add a `.gitignore` before the first commit, and commit after every working step.
+Will you use Git and an online code host for this project? Safe default: yes. Make a private repo
+on a code host, add a `.gitignore` before the first commit, and commit after every working step.
 
 ## Tell your agent
 "Set up Git for this project with a .gitignore for our language and framework. Make sure .env

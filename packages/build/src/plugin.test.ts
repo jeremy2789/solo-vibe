@@ -18,6 +18,7 @@ describe("generated plugin script: node vibe-scan.js", () => {
   it("flags leaky-app and prints no secret value", () => {
     const out = run(sample("leaky-app"));
     expect(out.findings.map((f) => `${f.check} ${f.file}`).sort()).toEqual([
+      "check/no-error-tracking package.json",
       "check/no-gitignore .gitignore",
       "check/secrets-in-repo config.js",
       "check/secrets-in-repo db.js",

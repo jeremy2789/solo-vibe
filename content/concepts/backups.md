@@ -6,7 +6,7 @@ stage: operate
 level: beginner
 related: [concept/deployment]
 review: draft
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 ## In plain words
 A backup is a copy of your data, like your users' accounts and orders, stored in a second
@@ -21,9 +21,9 @@ An agent runs a "clean-up" on the live database and deletes every customer. Ther
 backup. The business loses its customers' trust in one afternoon.
 
 ## Your decision
-How often will you back up, and when will you test a restore? Safe default: turn on your
-database host's daily automatic backups, keep at least 7 days, and practise a restore into a
-test copy once a month.
+How often will you back up, and when will you test a restore? Safe default: turn on your database
+host's daily automatic backups and keep at least 7 days. Practise a restore into a test copy once a
+month.
 
 ## Tell your agent
 "Check whether this project's database has automatic backups. Tell me how often they run and

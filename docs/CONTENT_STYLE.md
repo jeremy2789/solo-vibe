@@ -17,13 +17,20 @@ who wants AI to take a weekly task. They are busy, a bit worried, and want to ge
 4. **No jargon without a plain meaning next to it.** If you need a term, explain it once, in
    brackets or in the same sentence.
 5. **One screen per card.** About 150 to 300 words of body. Cut what does not help a decision.
+   Playbooks run longer: about 400–650 words; the prompt repeats the steps by design.
 6. **Warn and explain, never shame.** Say what can happen and what it costs. No "obviously",
    no "simply", no "just".
-7. **Tool-neutral first, concrete second.** State the principle, then name one or two popular
-   tools as examples. Do not sell a product.
+7. **Tool-neutral, no brand names in the text.** State the principle in plain words ("a proven
+   sign-in service", "your code host"). Concrete examples are vendor ids that point at
+   `content/vendors.yaml` (in archetype `examples` or level `tools`); never write a product name
+   inline. Open tools the reader types or reads, such as Git, Postgres or an `npm` command, are
+   fine. Do not sell a product.
 8. **Decisions over tutorials.** Every card ends with a decision the reader can make now and the
    safe default if they are unsure.
 9. **The human stays accountable.** Playbooks draft; people decide about people, money and law.
+
+Long lists break the sentence rule fast. Split "First ask me for three things: a, b, c…" into
+short sentences, or a blank-line paragraph per item.
 
 ## Every file
 
@@ -137,6 +144,10 @@ Frontmatter: `id`, `title`, `summary`, `roles`, `tasks` (starter list: `task`, `
 - `content/vendors.yaml` is the only place product names live. Each vendor has `id`
   (`vendor/<name>`), `name`, `url` (https) and `what`. Other files point at the id, so updating a
   product is a one-file change.
+  A vendor may also list `packages`: package names per check id that a scripted check looks for
+  (for example `check/no-error-tracking: ["@sentry/"]`; a trailing `/` covers a whole scope). The
+  build rejects packages for a check that has no script and writes them to the review skill's
+  `scan-data.json`.
 - `content/picker-rules.yaml` lists the constraints the picker adds: `id`, `label`, `when` and
   `because`. The site says "We suggest <label> because <because>."
 

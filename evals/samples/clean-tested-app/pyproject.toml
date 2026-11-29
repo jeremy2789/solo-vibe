@@ -1,0 +1,4 @@
+[project]
+name = "clean-tested-app"
+version = "0.1.0"
+dependencies = ["fastapi>=0.115", "sentry-sdk[fastapi]>=2.0"]

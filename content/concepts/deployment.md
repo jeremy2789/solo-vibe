@@ -6,11 +6,11 @@ stage: ship
 level: beginner
 related: [concept/version-control, concept/secrets, concept/backups]
 review: draft
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 ## In plain words
 Deployment means copying your app to a computer on the internet (a server or host) so other
-people can use it. Most hosts can deploy for you every time you push to GitHub.
+people can use it. Most hosts can deploy for you every time you push to your code host.
 
 Keep two copies of your app: a test copy (staging) where you try changes, and the live copy
 (production) that real users see.
@@ -25,11 +25,11 @@ You try a new feature on the live app. It breaks checkout for two hours on a bus
 not know which change caused it, and there is no quick way back.
 
 ## Your decision
-Where will the app live, and will you have a test copy? Safe default: a host that deploys from
-GitHub (for example Cloudflare Pages, Vercel or Netlify), a separate staging copy with its own
-database, and secrets set in the host's settings, never in code.
+Where will the app live, and will you have a test copy? Safe default: a host that deploys from your
+code, and a separate staging copy with its own database. Set secrets in the host's settings, never
+in code.
 
 ## Tell your agent
-"Set up deployment from GitHub with two environments: staging and production, each with its
+"Set up deployment from my code host with two environments: staging and production, each with its
 own database and secrets. Explain how I check a change on staging and how I roll back
 production if something breaks."

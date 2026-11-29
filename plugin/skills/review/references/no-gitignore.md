@@ -16,12 +16,12 @@ leaks secrets and makes the project slow to share.
 
 ## How to fix
 
-1. Turn the folder into a Git repo and push it to a private GitHub repo.
+1. Turn the folder into a Git repo and push it to a private repo on a code host.
 2. Add a `.gitignore` for your language and framework. Include `.env`, `.env.*` and
    `node_modules/`.
 3. Commit after every step that works.
 
 ## Tell your agent
 
-"Set up Git for this project with a .gitignore for our language and framework, make sure .env
-files are ignored, make the first commit, and show me how to push it to a private GitHub repo."
+"Set up Git for this project with a .gitignore for our language and framework, make sure .env files
+are ignored, make the first commit, and show me how to push it to a private repo on a code host."

@@ -1,10 +1,11 @@
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { parseYamlFile, VendorFile } from "@vibe-to-prod/schema";
 import { readRepo } from "./read-repo.js";
-import { isIgnored, scanRepo } from "./scan.js";
+import { isIgnored, type ScanData, scanData, scanRepo as scanWith, usesPackage } from "./scan.js";
 
 // Fake tokens are built at runtime so this file never holds a real-looking secret.
 const fake = {
@@ -13,6 +14,12 @@ const fake = {
   anthropic: `sk-ant-${"x7".repeat(12)}`,
   pem: `-----BEGIN RSA ${"PRIVATE"} KEY-----`,
 };
+
+const vendorData = scanData(parseYamlFile(VendorFile, readFileSync(fileURLToPath(new URL("../../../content/vendors.yaml", import.meta.url)), "utf8")).vendors);
+const data: ScanData = { packages: { "check/no-error-tracking": ["@sentry/", "sentry-sdk", "pino"] } };
+const scanRepo = (snapshot: Parameters<typeof scanWith>[0]) => scanWith(snapshot, data);
+const only = (check: string, files: Record<string, string>) =>
+  scanRepo(repo({ ".gitignore": "", ...files })).filter((f) => f.check === check).map((f) => f.file);
 
 const repo = (files: Record<string, string>, hasGitDir = true) => ({
   hasGitDir,
@@ -81,6 +88,98 @@ describe("scanRepo", () => {
   });
 });
 
+describe("scanData", () => {
+  it("merges package names per check across vendors", () => {
+    expect(scanData([{ packages: { "check/a": ["x"] } }, {}, { packages: { "check/a": ["y"], "check/b": ["z"] } }])).toEqual({
+      packages: { "check/a": ["x", "y"], "check/b": ["z"] },
+    });
+  });
+});
+
+describe("usesPackage", () => {
+  it.each([
+    ['{ "dependencies": { "@sentry/nextjs": "^8.0.0" } }', "@sentry/", true],
+    ["sentry-sdk[fastapi]==2.1.0\n", "sentry-sdk", true],
+    ['dependencies = ["sentry-sdk>=2"]', "sentry-sdk", true],
+    ['"pino": "^9.0.0"', "pino", true],
+    ["pino = '^1'", "pino", true],
+    ['"pinot": "1.0.0"', "pino", false],
+    ['"pino-pretty": "1.0.0"', "pino", false],
+    ['"@sentry-internal/x": "1"', "@sentry/", false],
+    ['"description": "keeps a sentry-sdk-like log"', "sentry-sdk", false],
+  ])("%s has %s -> %s", (text, name, want) => {
+    expect(usesPackage(text, name)).toBe(want);
+  });
+});
+
+describe("check/no-error-tracking", () => {
+  const c = "check/no-error-tracking";
+  it("flags dependency files with no tracker or logger", () => {
+    expect(only(c, { "package.json": '{ "dependencies": { "express": "^5" } }', "api/requirements.txt": "flask\n", "server.js": "" })).toEqual(["package.json"]);
+  });
+  it.each(["app.py", "api/users.ts", "src/routes/+server.ts", "src/hooks.server.ts", "index.js", "app/controllers/home_controller.rb"])("counts %s as server code", (file) => {
+    expect(only(c, { "package.json": "{}", [file]: "" })).toEqual(["package.json"]);
+  });
+  it("stays quiet on a static site with no server code", () => {
+    expect(only(c, { "package.json": '{ "devDependencies": { "vite": "^6" } }', "index.html": "", "src/main.js": "", "public/server.js": "", "tests/api.test.js": "" })).toEqual([]);
+  });
+  it("passes when any dependency file has one, and skips folders with no dependency file", () => {
+    expect(only(c, { "package.json": "{}", "api/requirements.txt": "sentry-sdk==2\n", "server.js": "" })).toEqual([]);
+    expect(only(c, { "index.html": "<h1>hi</h1>" })).toEqual([]);
+  });
+  it("stays quiet when the build gave it no package names", () => {
+    expect(scanWith(repo({ ".gitignore": "", "package.json": "{}" }), { packages: {} })).toEqual([]);
+  });
+});
+
+describe("check/no-auth-payment-tests", () => {
+  const c = "check/no-auth-payment-tests";
+  it("flags login and payment code with no tests, once per area", () => {
+    expect(
+      only(c, { "src/auth/login.ts": "", "src/auth/session.ts": "", "src/useAuth.ts": "", "app/checkout/route.ts": "", "src/a.test.ts": "it('adds')" }),
+    ).toEqual(["src/auth/login.ts", "app/checkout/route.ts"]);
+  });
+  it.each([
+    ["src/auth/login.ts", "tests/login.spec.ts", ""],
+    ["src/SignUpForm.tsx", "src/__tests__/users.ts", "render(<SignUpForm />)"],
+    ["billing/invoices.py", "tests/test_invoices.py", ""],
+    ["handlers/pay.go", "handlers/pay_test.go", ""],
+  ])("%s is covered by %s", (codeFile, test, text) => {
+    expect(only(c, { [codeFile]: "", [test]: text })).toEqual([]);
+  });
+  it("ignores look-alike names", () => {
+    expect(only(c, { "src/author.ts": "", "src/display.ts": "", "src/payload.ts": "", "src/types/auth.d.ts": "", "docs/login.md": "" })).toEqual([]);
+  });
+  it("ignores files served as is or minified", () => {
+    expect(only(c, { "public/js/checkout.js": "", "static/auth/login.js": "", "src/pay.min.js": "" })).toEqual([]);
+  });
+});
+
+describe("check/no-privacy-policy", () => {
+  const c = "check/no-privacy-policy";
+  it.each([
+    ["join.html", '<input type="email" name="email">'],
+    ["src/Signup.tsx", "<input type={'password'} />"],
+    ["forms.py", "email = forms.EmailField()"],
+    ["src/auth/login.ts", "export {}"],
+  ])("flags personal data in %s with no policy", (file, text) => {
+    expect(only(c, { [file]: text })).toEqual([file]);
+  });
+  it("passes when a page or doc mentions privacy", () => {
+    expect(only(c, { "join.html": '<input type="email">', "privacy.md": "# Policy" })).toEqual([]);
+    expect(only(c, { "join.html": '<input type="email"> <a href="/privacy">Privacy</a>' })).toEqual([]);
+  });
+  it("ignores look-alikes: mailto links, text about email, fields in tests and READMEs", () => {
+    expect(
+      only(c, {
+        "contact.html": '<a href="mailto:hi@example.test">Email us</a><input type="text" name="search">',
+        "tests/form.test.js": '<input type="email">',
+        "README.md": '<input type="email">',
+      }),
+    ).toEqual([]);
+  });
+});
+
 describe("readRepo", () => {
   const asRoot = process.getuid?.() === 0;
   it.skipIf(process.platform === "win32" || asRoot)("skips and counts a folder it cannot read", () => {
@@ -108,17 +207,41 @@ describe("isIgnored", () => {
     ["deep/a/b.log", "**/*.log", true],
     [".env.example", ".env.*\n!.env.example", false],
     ["notes.txt", "# .env\n", false],
+    ["node_modules/x.js", "**/node_modules", true],
+    ["a/c.js", "a/**/c.js", true],
+    ["a/x/y/c.js", "a/**/c.js", true],
+    ["b/c.js", "a/**/c.js", false],
+    ["src/a.min.js", "src/*.min.?s", true],
   ])("%s with %j -> %s", (path, gitignore, want) => {
     expect(isIgnored(path, gitignore)).toBe(want);
   });
 });
 
+// Each pattern was once quadratic or exponential on this input; the repo is untrusted, so it must stay fast.
+describe("hostile input", () => {
+  const mb = 1_000_000;
+  it.each([
+    ["spaces after type=", { "a.html": `<input type=${" ".repeat(mb)}` }],
+    ["a long a.a.a line", { "a.js": "a.".repeat(mb / 2) }],
+    ["many stars in .gitignore", { ".gitignore": "*a*a*a*a*a*a*a*a*a*b\nx/*a*a*a*a*a*b/**/q\n", [`x/${"a".repeat(200)}/y.js`]: "" }],
+  ])("scans %s in under 200 ms", (_, files) => {
+    const start = performance.now();
+    scanRepo(repo({ ".gitignore": "", ...files }));
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+  it("still matches the personal-data field shapes", () => {
+    for (const field of ["type={'password'}", 'type = { "email"', 'type="tel"']) expect(only("check/no-privacy-policy", { "a.html": `<input ${field}>` })).toEqual(["a.html"]);
+  });
+});
+
 describe("eval samples", () => {
+  const scanRepo = (snapshot: Parameters<typeof scanWith>[0]) => scanWith(snapshot, vendorData);
   const sample = (name: string) => fileURLToPath(new URL(`../../../evals/samples/${name}`, import.meta.url));
 
   it("catches every seeded mistake in leaky-app", () => {
     const f = scanRepo(readRepo(sample("leaky-app")));
     expect(f.map((x) => `${x.check} ${x.file}:${x.line ?? ""}`).sort()).toEqual([
+      "check/no-error-tracking package.json:",
       "check/no-gitignore .gitignore:",
       "check/secrets-in-repo config.js:2",
       "check/secrets-in-repo db.js:2",
