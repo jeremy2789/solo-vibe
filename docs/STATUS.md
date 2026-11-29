@@ -1,6 +1,19 @@
 # Status
 
-Last updated: 2026-11-29. Plan: [PLAN.md](PLAN.md), "First two weeks".
+Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1.md).
+
+## v0.1 progress
+- M1 content model and engine (backend part done, awaiting QA and tech lead review):
+  - Schemas: `review: draft | reviewed` on every type; new stage, decision, domain and AI level
+    types; archetype gets match rules, three stack tiers, cost ranges and outgrow signals; vendor
+    and picker-rule data files. Glossary comes from concept cards, not a new type.
+  - Content: 8 stages, 6 AI levels, 3 domains, 6 archetypes, 1 decision guide, `vendors.yaml`,
+    `picker-rules.yaml`. All 36 files are `review: draft`.
+  - Engine: `pick` (system design picker) and `taskFit` (task-fit check), rule-based and
+    deterministic; see decision 0003.
+  - Build: content.json gains `decisions`, `levels`, `domains`, `vendors`, `constraints` and
+    filled `stages` and `archetypes`; the build prints how many files are still draft.
+  - Left for the frontend: the Draft label on pages.
 
 ## Done
 - Repo files: LICENSE (MIT), LICENSE-CONTENT (CC BY 4.0), README, CONTRIBUTING,

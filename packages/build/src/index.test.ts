@@ -3,7 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { compile, crossCheck, type Loaded, loadContent, staleFiles } from "./index.js";
+import { pick } from "@vibe-to-prod/engine/picker";
+import { taskFit } from "@vibe-to-prod/engine/task-fit";
+import type { PickerAnswers } from "@vibe-to-prod/schema";
+import { compile, crossCheck, draftFiles, type Loaded, loadContent, staleFiles } from "./index.js";
 
 const contentDir = fileURLToPath(new URL("../../../content", import.meta.url));
 
@@ -22,6 +25,30 @@ describe("content/", () => {
     expect(count("playbook")).toBeGreaterThanOrEqual(2);
   });
 
+  it("has the M1 slice: 8 stages, 6 levels, 3 domains, 6 archetypes, vendors and picker rules", () => {
+    const count = (t: string) => items.filter((i) => i.type === t).length;
+    expect([count("stage"), count("level"), count("domain"), count("archetype")]).toEqual([8, 6, 3, 6]);
+    expect([count("vendors"), count("picker")]).toEqual([1, 1]);
+  });
+
+  it("names a link to a missing domain, decision or vendor", () => {
+    const by = (t: string) => {
+      const i = items.find((x) => x.type === t);
+      if (!i) throw new Error(`no ${t} in content/`);
+      return i;
+    };
+    const p = by("playbook");
+    const s = by("stage");
+    const l = by("level");
+    const bad = [
+      { ...p, data: { ...p.data, domain: "domain/nope" } },
+      { ...s, data: { ...s.data, decisions: ["decision/nope"] } },
+      { ...l, data: { ...l.data, tools: ["vendor/nope"] } },
+    ] as Loaded[];
+    const errors = crossCheck([...items.filter((i) => !bad.some((b) => b.file === i.file)), ...bad]);
+    for (const ref of ["domain/nope", "decision/nope", "vendor/nope"]) expect(errors.some((e) => e.includes(`"${ref}"`))).toBe(true);
+  });
+
   it("rejects a playbook that takes a core skill name", () => {
     const p = items.find((i) => i.type === "playbook");
     if (!p) throw new Error("no playbook in content/");
@@ -35,7 +62,7 @@ describe("loadContent errors", () => {
   mkdirSync(join(dir, "checks"));
   mkdirSync(join(dir, "concepts"));
   const check = (id: string, extra = "") =>
-    `---\nid: ${id}\ntitle: T\nseverity: high\nstage: setup\ndetect:\n  script: scripts/vibe-scan.js\nconcept: concept/missing\nlast_reviewed: 2026-11-29\n${extra}---\n## What's wrong\nx\n## Why it matters\nx\n## How to fix\nx\n## Tell your agent\nx\n`;
+    `---\nid: ${id}\ntitle: T\nseverity: high\nstage: setup\ndetect:\n  script: scripts/vibe-scan.js\nconcept: concept/missing\nreview: draft\nlast_reviewed: 2026-11-29\n${extra}---\n## What's wrong\nx\n## Why it matters\nx\n## How to fix\nx\n## Tell your agent\nx\n`;
   writeFileSync(join(dir, "checks/a.md"), check("check/a"));
   writeFileSync(join(dir, "checks/b.md"), check("check/other"));
   writeFileSync(join(dir, "concepts/c.md"), check("check/c"));
@@ -91,6 +118,87 @@ describe("compile", () => {
   });
 });
 
+describe("data files", () => {
+  const dir = mkdtempSync(join(tmpdir(), "vtp-data-"));
+  writeFileSync(join(dir, "vendors.yaml"), "review: draft\nlast_reviewed: 2026-11-29\nvendors: []\n");
+  writeFileSync(join(dir, "picker-rules.yaml"), "review: draft\nlast_reviewed: 2026-11-29\nconstraints:\n  - { id: x, label: y, when: { shoe: [big] }, because: z }\n");
+  const { errors } = loadContent(dir);
+
+  it("names a broken vendors.yaml or picker-rules.yaml", () => {
+    expect(errors.some((e) => e.startsWith("content/vendors.yaml:"))).toBe(true);
+    expect(errors.some((e) => e.startsWith("content/picker-rules.yaml:") && e.includes("shoe"))).toBe(true);
+  });
+});
+
+describe("draftFiles", () => {
+  it("lists only files still marked draft", () => {
+    const item = (file: string, review: string) => ({ file, data: { review } }) as Loaded;
+    expect(draftFiles([item("concepts/a.md", "draft"), item("concepts/b.md", "reviewed")])).toEqual(["content/concepts/a.md"]);
+  });
+});
+
+describe("picker and task-fit on real content", () => {
+  const { items } = loadContent(contentDir);
+  const { web } = compile(items, {});
+  const best = (answers: PickerAnswers) => pick(answers, web).best.id;
+
+  it("orders stages and levels by number and exposes picker data", () => {
+    expect(web.stages.map((s) => s.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(web.levels.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(web.constraints.length).toBeGreaterThan(0);
+    expect(web.vendors.map((v) => v.id)).toContain("vendor/stripe");
+  });
+
+  it.each([
+    ["a landing page", { audience: "public", login: "none", data: "public", money: "none" }, "archetype/static-site"],
+    ["form to sheet to email", { audience: "just-me", login: "none", connects: ["spreadsheets", "email"] }, "archetype/automation"],
+    ["a shop stock tracker", { audience: "my-team", users: "under-100", login: "one-role", data: "personal", money: "none" }, "archetype/internal-tool"],
+    ["a salon booking app", { audience: "public", users: "hundreds", login: "one-role", data: "personal", money: "one-off" }, "archetype/standard-web-app"],
+    ["a B2B reporting tool", { audience: "public", login: "roles", data: "personal", money: "subscriptions" }, "archetype/subscription-saas"],
+    ["a chatbot over your docs", { audience: "public", login: "none", data: "public", ai: "search-docs" }, "archetype/ai-assistant"],
+  ] satisfies [string, PickerAnswers, string][])("%s → %s", (_, answers, id) => {
+    expect(best(answers)).toBe(id);
+  });
+
+  it("solo founder SaaS with payments → subscription SaaS; every archetype is reachable; same answers twice → deep equal", () => {
+    const saas: PickerAnswers = { audience: "public", users: "hundreds", login: "one-role", data: "personal", money: "subscriptions" };
+    expect(best(saas)).toBe("archetype/subscription-saas");
+    expect(pick(saas, web)).toEqual(pick({ ...saas }, web));
+    const wins = new Set(
+      [
+        { audience: "public", login: "none", data: "public", money: "none" },
+        { audience: "just-me", login: "none", connects: ["spreadsheets", "email"] },
+        { audience: "my-team", users: "under-100", login: "one-role", data: "personal", money: "none" },
+        { audience: "public", users: "hundreds", login: "one-role", data: "personal", money: "one-off" },
+        saas,
+        { audience: "public", login: "none", data: "public", ai: "search-docs" },
+      ].map((a) => best(a as PickerAnswers)),
+    );
+    expect([...wins].sort()).toEqual(web.archetypes.map((a) => a.id).sort());
+  });
+
+  it("salon booking with personal data suggests managed sign-in", () => {
+    const r = pick({ audience: "public", login: "one-role", data: "personal", money: "one-off" }, web);
+    expect(r.constraints.map((c) => c.id)).toContain("managed-auth");
+  });
+
+  it("explains constraints for sensitive data in the EU", () => {
+    const r = pick({ login: "roles", data: "sensitive", region: "eu-uk" }, web);
+    const ids = r.constraints.map((c) => c.id);
+    for (const id of ["managed-auth", "encryption", "backups", "data-region"]) expect(ids).toContain(id);
+    expect(r.constraints.find((c) => c.id === "managed-auth")?.reasons).toContain(
+      "We suggest a ready-made sign-in service (managed authentication) because you said you store sensitive data, such as health, money or children's details.",
+    );
+  });
+
+  it("every domain starter task gets a ladder level that exists", () => {
+    const levelIds = new Set(web.levels.map((l) => l.id));
+    for (const d of web.domains) {
+      for (const t of d.tasks) expect(levelIds.has(taskFit({ frequency: t.frequency, minutes: t.minutes, harm: "medium" }).levelId)).toBe(true);
+    }
+  });
+});
+
 describe("staleFiles", () => {
   it("flags files reviewed more than a year ago", () => {
     const item = (file: string, last_reviewed: string) => ({ file, data: { last_reviewed } }) as Loaded;
@@ -112,7 +220,7 @@ describe("loadContent: build must fail clearly", () => {
   const dir = mkdtempSync(join(tmpdir(), "vtp-edge-"));
   mkdirSync(join(dir, "concepts"));
   const concept = (id: string, opts: { reviewed?: boolean; related?: string } = {}) =>
-    `---\nid: ${id}\ntitle: T\nsummary: S\nstage: setup\nlevel: beginner\nrelated: [${opts.related ?? ""}]\n${opts.reviewed === false ? "" : "last_reviewed: 2026-11-29\n"}---\n## In plain words\nx\n## Why it matters\nx\n## What goes wrong without it\nx\n## Your decision\nx\n## Tell your agent\nx\n`;
+    `---\nid: ${id}\ntitle: T\nsummary: S\nstage: setup\nlevel: beginner\nrelated: [${opts.related ?? ""}]\nreview: draft\n${opts.reviewed === false ? "" : "last_reviewed: 2026-11-29\n"}---\n## In plain words\nx\n## Why it matters\nx\n## What goes wrong without it\nx\n## Your decision\nx\n## Tell your agent\nx\n`;
   writeFileSync(join(dir, "concepts/ok.md"), concept("concept/ok"));
   writeFileSync(join(dir, "concepts/broken.md"), concept("concept/broken", { related: "concept/nope" }));
   writeFileSync(join(dir, "concepts/old.md"), concept("concept/old", { reviewed: false }));

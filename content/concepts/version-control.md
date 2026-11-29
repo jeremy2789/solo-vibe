@@ -5,6 +5,7 @@ summary: A save history for your whole project, so you can undo any change and n
 stage: setup
 level: beginner
 related: [concept/secrets, concept/deployment]
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## In plain words

@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import DraftLabel from "../components/DraftLabel.astro";
 import Next from "../components/Next.astro";
 import { data, slug } from "../lib/content";
 ---
@@ -12,6 +13,7 @@ import { data, slug } from "../lib/content";
 			<li>
 				<a href={`/concepts/${slug(c.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
 					<span class="font-semibold text-ink">{c.title}</span>
+					<DraftLabel review={c.review} tag />
 					<span class="block text-muted">{c.summary}</span>
 				</a>
 			</li>
@@ -24,6 +26,7 @@ import { data, slug } from "../lib/content";
 			<li>
 				<a href={`/checks/${slug(c.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
 					<span class="font-semibold text-ink">{c.title}</span>
+					<DraftLabel review={c.review} tag />
 					<span class="block text-muted">How serious: <span class="capitalize">{c.severity}</span></span>
 				</a>
 			</li>

@@ -5,6 +5,7 @@ summary: Checking who someone is (login) and what they are allowed to see or cha
 stage: build
 level: beginner
 related: [concept/secrets]
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## In plain words

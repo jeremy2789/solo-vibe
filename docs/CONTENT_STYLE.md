@@ -31,6 +31,9 @@ Markdown with a YAML frontmatter block at the top. Required in every file:
 
 - `id`: `<type>/<file-name>`, lowercase words joined by `-`. It must match the file name.
 - `title`: short, plain.
+- `review`: `draft` or `reviewed`. New and agent-written files are `draft`, and the site shows a
+  "Draft" label on them. Only a person who has checked the file changes it to `reviewed`; agents
+  never do. The build prints how many files are still draft.
 - `last_reviewed`: `YYYY-MM-DD`. Update it whenever you check the file is still right.
   Files older than 12 months are flagged at build time.
 
@@ -86,6 +89,55 @@ Sections:
    and the output format, and ends by telling the person to check the result. Separate its
    paragraphs with a blank line; single line breaks are joined when the prompt is copied.
 7. `## Last step: human check`: the person reads, fixes and signs off. Always last.
+
+## Stage (`content/stages/`)
+
+Frontmatter: `id` (`stage/<one of the 8 stage names>`), `title`, `order` (1 to 8, the stage's
+place in the Build track), `question` (the plain question), `output` (what the user keeps),
+`concepts`, `decisions`, `checklist` (concept, decision and check ids), `review`, `last_reviewed`.
+Body: free-form `## ` sections (today: `## In plain words`).
+
+## Decision guide (`content/decisions/`)
+
+Frontmatter: `id`, `title`, `stage`, `question`, `options` (two or more, each with `name`,
+`good_for`, `watch_out`), `criteria`, `safe_default`, `revisit_when`, `review`, `last_reviewed`.
+Body: free-form.
+
+## Archetype (`content/archetypes/`)
+
+A system shape the picker can suggest. Frontmatter: `id`, `title`, `summary`, `example`, `order`
+(lower wins a tie; give simpler shapes lower numbers), `match`, `stack_tiers`, `monthly_cost`,
+`outgrow_signals`, `review`, `last_reviewed`.
+
+- `match` is a list of rules: `when` (picker questions and the answers that count), `points`
+  (plus for a good fit, minus for a poor one, never 0) and `because` (finishes the sentence
+  "Fits because …"). Question and answer names are in `pickerQuestions` in
+  `packages/schema/src/index.ts`.
+- `stack_tiers` has `simplest`, `standard` and `custom`, each with a `summary`, `parts` (`what`
+  plus `examples` as vendor ids) and `monthly_cost` (`min_usd`, `max_usd`).
+
+Add an archetype by adding a file; no code change is needed.
+
+## AI level (`content/levels/`)
+
+Frontmatter: `id` (`level/<name>`, one of the 6 ladder rungs), `title`, `order` (1 to 6),
+`what_it_is`, `good_for`, `example`, `risks`, `tools` (vendor ids), `review`, `last_reviewed`.
+
+## Domain (`content/domains/`)
+
+Frontmatter: `id`, `title`, `summary`, `roles`, `tasks` (starter list: `task`, `frequency` as
+`daily`, `weekly`, `monthly` or `rarely`, and `minutes` each time), `data_cautions`,
+`expert_reviewer` (`null` until a practising expert signs it off), `review`, `last_reviewed`.
+
+## Data files
+
+- `content/vendors.yaml` is the only place product names live. Each vendor has `id`
+  (`vendor/<name>`), `name`, `url` (https) and `what`. Other files point at the id, so updating a
+  product is a one-file change.
+- `content/picker-rules.yaml` lists the constraints the picker adds: `id`, `label`, `when` and
+  `because`. The site says "We suggest <label> because <because>."
+
+There is no glossary file: the glossary is built from concept card titles and summaries.
 
 ## Before you open a pull request
 

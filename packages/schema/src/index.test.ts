@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, parseContent, splitFrontmatter, splitSections } from "./index.js";
+import {
+  ContentError,
+  PickerAnswers,
+  PickerRules,
+  parseContent,
+  parseYamlFile,
+  splitFrontmatter,
+  splitSections,
+  TaskFitInput,
+  VendorFile,
+  When,
+} from "./index.js";
 
-const md = (front: string, body: string) => `---\n${front.trim()}\n---\n${body}`;
+const md = (front: string, body: string) => `---\n${front.trim()}\nreview: draft\nlast_reviewed: 2026-11-29\n---\n${body}`;
 const sections = (...h: string[]) => h.map((x) => `## ${x}\nSome text.\n`).join("\n");
+const tier = `
+    summary: Managed backend
+    parts:
+      - what: Database and sign-in
+        examples: [vendor/supabase]
+    monthly_cost: { min_usd: 0, max_usd: 25 }`;
 
 const valid = {
   concept: md(
@@ -12,7 +29,6 @@ title: Secrets
 summary: Passwords and keys your app uses.
 stage: setup
 level: beginner
-last_reviewed: 2026-11-29
 `,
     sections("In plain words", "Why it matters", "What goes wrong without it", "Your decision", "Tell your agent"),
   ),
@@ -25,7 +41,6 @@ stage: setup
 detect:
   script: scripts/scan.js
 concept: concept/secrets
-last_reviewed: 2026-11-29
 `,
     sections("What's wrong", "Why it matters", "How to fix", "Tell your agent"),
   ),
@@ -33,28 +48,47 @@ last_reviewed: 2026-11-29
     `
 id: stage/setup
 title: Setup
-number: 4
+order: 4
 question: How do I set up so I never lose work?
 concepts: [concept/version-control]
 decisions: []
 checklist: [check/no-gitignore]
-last_reviewed: 2026-11-29
+output: A repo with a rules file
 `,
     "## Anything\nFree text.",
+  ),
+  decision: md(
+    `
+id: decision/choose-database
+title: Choose a database
+stage: system-design
+question: Where will your data live?
+options:
+  - { name: Managed Postgres, good_for: Most apps, watch_out: Costs grow with data }
+  - { name: Spreadsheet, good_for: Tiny internal tools, watch_out: No access rules }
+criteria: [How much data you keep]
+safe_default: Managed Postgres
+revisit_when: [You pass 10 GB]
+`,
+    "",
   ),
   archetype: md(
     `
 id: archetype/subscription-saas
 title: Subscription app
 summary: Users pay monthly for an online tool.
-match: { payments: true, users: many }
+example: A reporting tool for small firms
+order: 6
+match:
+  - when: { money: [subscriptions] }
+    points: 6
+    because: people pay a monthly fee
 stack_tiers:
-  - name: simple
-    stack: [Astro, Supabase]
-    monthly_cost: $0-25
-cost_range: $0-100 a month
+  simplest:${tier}
+  standard:${tier}
+  custom:${tier}
+monthly_cost: { min_usd: 0, max_usd: 100 }
 outgrow_signals: [More than 10,000 users]
-last_reviewed: 2026-11-29
 `,
     "",
   ),
@@ -70,9 +104,34 @@ ladder_level: 1
 inputs: [Meeting notes]
 tools_needed: [A chat assistant]
 time_saved: 15 minutes a meeting
-last_reviewed: 2026-11-29
 `,
     sections("When to use", "Steps", "Output format", "Review checklist", "Data rules", "Tell your agent", "Last step: human check"),
+  ),
+  domain: md(
+    `
+id: domain/customer-support
+title: Customer support
+summary: Answering customers.
+roles: [Support agent]
+tasks:
+  - { task: Draft replies, frequency: daily, minutes: 60 }
+data_cautions: [No card numbers]
+expert_reviewer: null
+`,
+    "",
+  ),
+  level: md(
+    `
+id: level/playbook
+title: Playbook
+order: 3
+what_it_is: A saved skill
+good_for: Weekly tasks
+example: Monthly report
+risks: [It repeats a wrong step every time]
+tools: [vendor/claude]
+`,
+    "",
   ),
 };
 
@@ -81,12 +140,18 @@ const invalid: Record<keyof typeof valid, string> = {
   concept: valid.concept.replace("## Tell your agent", "## Extra"),
   // unknown severity
   check: valid.check.replace("severity: critical", "severity: scary"),
-  // stage number out of range
-  stage: valid.stage.replace("number: 4", "number: 9"),
-  // needs at least one stack tier
-  archetype: valid.archetype.replace(/stack_tiers:[\s\S]*?cost_range/, "stack_tiers: []\ncost_range"),
+  // order does not match the stage id
+  stage: valid.stage.replace("order: 4", "order: 5"),
+  // a decision needs at least two options
+  decision: valid.decision.replace(/  - \{ name: Spreadsheet.*\n/, ""),
+  // match rule names a question that does not exist
+  archetype: valid.archetype.replace("money: [subscriptions]", "colour: [red]"),
   // missing human check as the last step
   playbook: valid.playbook.replace("## Last step: human check\nSome text.\n", ""),
+  // unknown frequency
+  domain: valid.domain.replace("frequency: daily", "frequency: hourly"),
+  // vendor refs must be vendor/<slug>
+  level: valid.level.replace("vendor/claude", "Claude"),
 };
 
 describe("parseContent", () => {
@@ -126,5 +191,67 @@ describe("parseContent", () => {
       /empty/,
     );
     expect(() => splitFrontmatter("# no frontmatter")).toThrow(ContentError);
+  });
+});
+
+describe("review state", () => {
+  it("is required and only draft or reviewed", () => {
+    expect(() => parseContent(valid.concept.replace("review: draft\n", ""))).toThrow(/review/);
+    expect(() => parseContent(valid.concept.replace("review: draft", "review: done"))).toThrow(/review/);
+    expect(parseContent(valid.concept.replace("review: draft", "review: reviewed")).data.review).toBe("reviewed");
+  });
+
+  it("level id must match its order", () => {
+    expect(() => parseContent(valid.level.replace("order: 3", "order: 2"))).toThrow(/level\/playbook = 3/);
+    expect(() => parseContent(valid.stage.replace("stage/setup", "stage/unknown"))).toThrow(ContentError);
+  });
+
+  it("archetype costs need min <= max and a nonzero rule", () => {
+    expect(() => parseContent(valid.archetype.replace("max_usd: 100", "max_usd: -1"))).toThrow(ContentError);
+    expect(() => parseContent(valid.archetype.replace("min_usd: 0, max_usd: 100", "min_usd: 200, max_usd: 100"))).toThrow(/min_usd/);
+    expect(() => parseContent(valid.archetype.replace("points: 6", "points: 0"))).toThrow(/points/);
+  });
+});
+
+describe("picker inputs", () => {
+  it("accepts partial answers and rejects unknown questions or values", () => {
+    expect(PickerAnswers.parse({})).toEqual({});
+    expect(PickerAnswers.parse({ login: "roles", connects: ["email"] })).toEqual({ login: "roles", connects: ["email"] });
+    expect(PickerAnswers.safeParse({ colour: "red" }).success).toBe(false);
+    expect(PickerAnswers.safeParse({ login: "maybe" }).success).toBe(false);
+    expect(PickerAnswers.safeParse({ connects: "email" }).success).toBe(false);
+  });
+
+  it("When needs at least one question with at least one value", () => {
+    expect(When.safeParse({}).success).toBe(false);
+    expect(When.safeParse({ data: [] }).success).toBe(false);
+    expect(When.safeParse({ data: ["sensitive"], region: ["eu-uk"] }).success).toBe(true);
+  });
+
+  it("parses picker rules and vendor YAML", () => {
+    const rules = "review: draft\nlast_reviewed: 2026-11-29\nconstraints:\n  - id: managed-auth\n    label: a sign-in service\n    when: { login: [roles] }\n    because: people log in\n";
+    expect(parseYamlFile(PickerRules, rules).constraints[0]?.id).toBe("managed-auth");
+    expect(() => parseYamlFile(PickerRules, rules.replace("managed-auth", "Managed Auth"))).toThrow(ContentError);
+    const vendors = "review: draft\nlast_reviewed: 2026-11-29\nvendors:\n  - { id: vendor/stripe, name: Stripe, url: https://stripe.com, what: Payments }\n";
+    expect(parseYamlFile(VendorFile, vendors).vendors).toHaveLength(1);
+    expect(() => parseYamlFile(VendorFile, vendors.replace("https://", "http://"))).toThrow(ContentError);
+    const dup = `${vendors}  - { id: vendor/stripe, name: Stripe 2, url: https://stripe.com, what: Payments }\n`;
+    expect(() => parseYamlFile(VendorFile, dup)).toThrow(/unique/);
+  });
+});
+
+describe("TaskFitInput", () => {
+  it("fills data_tools and rejects bad values", () => {
+    expect(TaskFitInput.parse({ frequency: "weekly", minutes: 30, harm: "low" }).data_tools).toEqual([]);
+    for (const bad of [
+      { frequency: "hourly", minutes: 30, harm: "low" },
+      { frequency: "weekly", minutes: 0, harm: "low" },
+      { frequency: "weekly", minutes: 1441, harm: "low" },
+      { frequency: "weekly", minutes: 30, harm: "fatal" },
+      { frequency: "weekly", minutes: 30, harm: "low", data_tools: ["email", "email"] },
+      { frequency: "weekly", minutes: 30, harm: "low", extra: 1 },
+    ]) {
+      expect(TaskFitInput.safeParse(bad).success).toBe(false);
+    }
   });
 });

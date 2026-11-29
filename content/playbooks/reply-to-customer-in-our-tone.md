@@ -13,6 +13,7 @@ inputs:
 tools_needed:
   - A chat assistant your employer approves
 time_saved: 5 minutes per reply
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## When to use

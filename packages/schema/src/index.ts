@@ -4,6 +4,8 @@ import { z } from "zod";
 const slug = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const ref = (type: string) =>
   z.string().regex(new RegExp(`^${type}/${slug}$`), `must look like "${type}/some-name"`);
+const text = z.string().min(1);
+const list = z.array(text).min(1);
 
 export const stageSlugs = [
   "idea",
@@ -18,10 +20,139 @@ export const stageSlugs = [
 export const StageSlug = z.enum(stageSlugs);
 export const Severity = z.enum(["critical", "high", "medium", "low"]);
 
+/** AI ladder rungs, lowest first; a level's `order` is its position here plus one. */
+export const levelSlugs = ["ask", "assist-with-files", "playbook", "agent-that-acts", "scheduled-agent", "build-a-tool"] as const;
+
+/** Agents write "draft"; only a person changes a file to "reviewed". */
+export const Review = z.enum(["draft", "reviewed"]);
+
 const base = {
-  title: z.string().min(1),
+  title: text,
+  review: Review,
   last_reviewed: z.iso.date(),
 };
+
+/** `id` must be `<type>/<slug>` with the slug at position `order - 1` of `slugs`. */
+const fixedOrder =
+  (slugs: readonly string[]) =>
+  (v: { id: string; order: number }): boolean =>
+    slugs.indexOf(v.id.slice(v.id.indexOf("/") + 1)) + 1 === v.order;
+const orderMessage = (type: string, slugs: readonly string[]) => ({
+  message: `id and order must be one of: ${slugs.map((s, i) => `${type}/${s} = ${i + 1}`).join(", ")}`,
+  path: ["order"],
+});
+
+// ---- System design picker: the 12 questions (docs/PLAN.md) and the answers each one allows.
+
+export const pickerQuestions = {
+  audience: ["just-me", "my-team", "public"],
+  users: ["under-100", "hundreds", "thousands"],
+  login: ["none", "one-role", "roles"],
+  money: ["none", "one-off", "subscriptions", "payouts"],
+  data: ["public", "personal", "sensitive"],
+  region: ["eu-uk", "us", "other", "worldwide"],
+  phone: ["website", "app-store", "offline"],
+  live: ["no", "yes"],
+  ai: ["none", "call-model", "search-docs", "acts"],
+  connects: ["email", "calendar", "payments", "crm", "spreadsheets", "other"],
+  budget: ["free", "under-25", "under-100", "over-100"],
+  maintainer: ["me", "developer", "agency"],
+} as const;
+export type PickerQuestion = keyof typeof pickerQuestions;
+const q = pickerQuestions;
+
+/** Answers to the picker. Every question is optional (short intakes skip some); `connects` is multi-choice. */
+export const PickerAnswers = z.strictObject({
+  audience: z.enum(q.audience).optional(),
+  users: z.enum(q.users).optional(),
+  login: z.enum(q.login).optional(),
+  money: z.enum(q.money).optional(),
+  data: z.enum(q.data).optional(),
+  region: z.enum(q.region).optional(),
+  phone: z.enum(q.phone).optional(),
+  live: z.enum(q.live).optional(),
+  ai: z.enum(q.ai).optional(),
+  connects: z.array(z.enum(q.connects)).optional(),
+  budget: z.enum(q.budget).optional(),
+  maintainer: z.enum(q.maintainer).optional(),
+});
+
+const any = <T extends readonly [string, ...string[]]>(values: T) => z.array(z.enum(values)).min(1).optional();
+/** A rule fires when, for every question named, the answer is one of the listed values (AND of ORs). */
+export const When = z
+  .strictObject({
+    audience: any(q.audience),
+    users: any(q.users),
+    login: any(q.login),
+    money: any(q.money),
+    data: any(q.data),
+    region: any(q.region),
+    phone: any(q.phone),
+    live: any(q.live),
+    ai: any(q.ai),
+    connects: any(q.connects),
+    budget: any(q.budget),
+    maintainer: any(q.maintainer),
+  })
+  .refine((w) => Object.keys(w).length > 0, "name at least one question");
+
+/** Points an archetype gains (or loses, if negative) when `when` fires. `because` finishes "Fits because …". */
+export const MatchRule = z.strictObject({
+  when: When,
+  points: z
+    .int()
+    .min(-100)
+    .max(100)
+    .refine((n) => n !== 0, "points must not be 0"),
+  because: text,
+});
+
+/** content/picker-rules.yaml: answers that add a constraint, such as managed sign-in. */
+export const PickerRules = z.strictObject({
+  review: Review,
+  last_reviewed: z.iso.date(),
+  constraints: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(new RegExp(`^${slug}$`), "must be lowercase words joined by -"),
+        label: text,
+        when: When,
+        because: text,
+      }),
+    )
+    .min(1),
+});
+
+/** content/vendors.yaml: the only place product names live. Other files point at `vendor/<slug>` ids. */
+export const VendorFile = z.strictObject({
+  review: Review,
+  last_reviewed: z.iso.date(),
+  vendors: z
+    .array(z.strictObject({ id: ref("vendor"), name: text, url: z.url({ protocol: /^https$/ }), what: text }))
+    .min(1)
+    .refine((v) => new Set(v.map((x) => x.id)).size === v.length, "vendor ids must be unique"),
+});
+
+// ---- Task-fit check (Work track).
+
+export const taskFrequencies = ["daily", "weekly", "monthly", "rarely"] as const;
+export const TaskFrequency = z.enum(taskFrequencies);
+export const harmLevels = ["low", "medium", "high"] as const;
+export const dataTools = ["email", "calendar", "documents", "spreadsheets", "crm", "helpdesk", "chat", "other"] as const;
+
+/** One task in the task-fit check. `data_tools` empty means you paste everything in yourself. */
+export const TaskFitInput = z.strictObject({
+  task: z.string().max(200).optional(),
+  frequency: TaskFrequency,
+  minutes: z.number().positive().max(1440),
+  harm: z.enum(harmLevels),
+  data_tools: z
+    .array(z.enum(dataTools))
+    .refine((t) => new Set(t).size === t.length, "list each tool once")
+    .default([]),
+});
+
+// ---- Content types (one Markdown file each).
 
 export const Concept = z.strictObject({
   id: ref("concept"),
@@ -45,26 +176,50 @@ export const Check = z.strictObject({
   concept: ref("concept"),
 });
 
-export const Stage = z.strictObject({
-  id: ref("stage"),
+export const Stage = z
+  .strictObject({
+    id: ref("stage"),
+    ...base,
+    order: z.int().min(1).max(8),
+    question: text,
+    concepts: z.array(ref("concept")),
+    decisions: z.array(ref("decision")),
+    checklist: z.array(ref("check")),
+    output: text,
+  })
+  .refine(fixedOrder(stageSlugs), orderMessage("stage", stageSlugs));
+
+export const Decision = z.strictObject({
+  id: ref("decision"),
   ...base,
-  number: z.int().min(1).max(8),
-  question: z.string().min(1),
-  concepts: z.array(ref("concept")),
-  decisions: z.array(ref("decision")),
-  checklist: z.array(ref("check")),
+  stage: StageSlug,
+  question: text,
+  options: z.array(z.strictObject({ name: text, good_for: text, watch_out: text })).min(2),
+  criteria: list,
+  safe_default: text,
+  revisit_when: list,
+});
+
+const Cost = z
+  .strictObject({ min_usd: z.number().min(0), max_usd: z.number().min(0) })
+  .refine((c) => c.min_usd <= c.max_usd, "min_usd must not be above max_usd");
+const Tier = z.strictObject({
+  summary: text,
+  parts: z.array(z.strictObject({ what: text, examples: z.array(ref("vendor")) })).min(1),
+  monthly_cost: Cost,
 });
 
 export const Archetype = z.strictObject({
   id: ref("archetype"),
   ...base,
-  summary: z.string().min(1),
-  match: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])),
-  stack_tiers: z
-    .array(z.strictObject({ name: z.string(), stack: z.array(z.string()).min(1), monthly_cost: z.string() }))
-    .min(1),
-  cost_range: z.string().min(1),
-  outgrow_signals: z.array(z.string()).min(1),
+  summary: z.string().min(1).max(200),
+  example: text,
+  // Breaks a tie in the picker: the lower number (the simpler shape) wins.
+  order: z.int().min(1),
+  match: z.array(MatchRule).min(1),
+  stack_tiers: z.strictObject({ simplest: Tier, standard: Tier, custom: Tier }),
+  monthly_cost: Cost,
+  outgrow_signals: list,
 });
 
 export const Playbook = z.strictObject({
@@ -80,11 +235,46 @@ export const Playbook = z.strictObject({
   time_saved: z.string().min(1),
 });
 
+export const Domain = z.strictObject({
+  id: ref("domain"),
+  ...base,
+  summary: z.string().min(1).max(200),
+  roles: list,
+  tasks: z.array(z.strictObject({ task: text, frequency: TaskFrequency, minutes: z.int().min(1).max(1440) })).min(1),
+  data_cautions: list,
+  // Placeholder until a practising expert signs the domain off.
+  expert_reviewer: text.nullable(),
+});
+
+export const Level = z
+  .strictObject({
+    id: ref("level"),
+    ...base,
+    order: z.int().min(1).max(6),
+    what_it_is: text,
+    good_for: text,
+    example: text,
+    risks: list,
+    tools: z.array(ref("vendor")),
+  })
+  .refine(fixedOrder(levelSlugs), orderMessage("level", levelSlugs));
+
 export type Concept = z.infer<typeof Concept>;
 export type Check = z.infer<typeof Check>;
 export type Stage = z.infer<typeof Stage>;
+export type Decision = z.infer<typeof Decision>;
 export type Archetype = z.infer<typeof Archetype>;
 export type Playbook = z.infer<typeof Playbook>;
+export type Domain = z.infer<typeof Domain>;
+export type Level = z.infer<typeof Level>;
+export type PickerAnswers = z.infer<typeof PickerAnswers>;
+export type When = z.infer<typeof When>;
+export type MatchRule = z.infer<typeof MatchRule>;
+export type PickerRules = z.infer<typeof PickerRules>;
+export type ConstraintRule = PickerRules["constraints"][number];
+export type VendorFile = z.infer<typeof VendorFile>;
+export type Vendor = VendorFile["vendors"][number];
+export type TaskFitInput = z.input<typeof TaskFitInput>;
 
 export interface Section {
   heading: string;
@@ -95,8 +285,11 @@ export type ContentItem =
   | { type: "concept"; data: Concept; sections: Section[] }
   | { type: "check"; data: Check; sections: Section[] }
   | { type: "stage"; data: Stage; sections: Section[] }
+  | { type: "decision"; data: Decision; sections: Section[] }
   | { type: "archetype"; data: Archetype; sections: Section[] }
-  | { type: "playbook"; data: Playbook; sections: Section[] };
+  | { type: "playbook"; data: Playbook; sections: Section[] }
+  | { type: "domain"; data: Domain; sections: Section[] }
+  | { type: "level"; data: Level; sections: Section[] };
 
 export type ContentType = ContentItem["type"];
 
@@ -151,6 +344,11 @@ function validate<T>(schema: z.ZodType<T>, data: unknown): T {
   return r.data;
 }
 
+/** Parses and validates a plain YAML data file (vendors.yaml, picker-rules.yaml). */
+export function parseYamlFile<T>(schema: z.ZodType<T>, raw: string): T {
+  return validate(schema, parseYaml(raw));
+}
+
 /** Parses and validates one content file. Throws ContentError with a readable message. */
 export function parseContent(raw: string): ContentItem {
   const { data, body } = splitFrontmatter(raw);
@@ -173,6 +371,15 @@ export function parseContent(raw: string): ContentItem {
       break;
     case "playbook":
       item = { type, data: validate(Playbook, data), sections };
+      break;
+    case "decision":
+      item = { type, data: validate(Decision, data), sections };
+      break;
+    case "domain":
+      item = { type, data: validate(Domain, data), sections };
+      break;
+    case "level":
+      item = { type, data: validate(Level, data), sections };
       break;
     default:
       throw new ContentError(`unknown or missing id "${id}"`);

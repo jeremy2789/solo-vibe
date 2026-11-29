@@ -1,6 +1,7 @@
 # Vibe to Prod — idea-to-production guide for vibe coders
 
-Codename "Vibe to Prod"; repo `solo-vibe`. Plan: docs/PLAN.md. Current state: docs/STATUS.md.
+Codename "Vibe to Prod"; repo `solo-vibe`. Plan: docs/PLAN.md. Current release plan: docs/V0.1.md.
+Current state: docs/STATUS.md.
 Best practices: docs/BEST_PRACTICES.md. Content rules: docs/CONTENT_STYLE.md.
 Read docs/decisions/ before changing the content model, build step, engine or plugin formats.
 Packages and apps with rules of their own have an AGENTS.md; read it before editing there.
@@ -61,7 +62,9 @@ Defined in `.claude/agents/`: `backend-dev` (opus), `frontend-dev` (sonnet), `qa
 11. Always check that ponytail, CodeGraph, Graphify and Caveman are on for the session, and use them. If one is off, tell the user.
 12. This project uses GitHub (origin `https://github.com/jeremy2789/solo-vibe.git`), not Bitbucket.
     CI is GitHub Actions. Ask before every push.
-13. Whenever you need anything (a decision, a key, an account), ask the user.
+13. v0.1 exception to rules 6 and 12 (user decision): once the tech lead approves a milestone in
+    docs/V0.1.md, the orchestrator commits and pushes it without asking. Subagents still never commit.
+14. Whenever you need anything (a decision, a key, an account), ask the user.
 
 ## CodeGraph
 

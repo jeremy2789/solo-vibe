@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import DraftLabel from "../components/DraftLabel.astro";
 import Next from "../components/Next.astro";
 import { data, slug } from "../lib/content";
 ---
@@ -11,6 +12,7 @@ import { data, slug } from "../lib/content";
 			<li>
 				<a href={`/playbooks/${slug(p.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
 					<span class="font-semibold text-ink">{p.title}</span>
+					<DraftLabel review={p.review} tag />
 					<span class="block text-muted">{p.summary}</span>
 					<span class="block text-muted">Time saved: {p.time_saved}</span>
 				</a>

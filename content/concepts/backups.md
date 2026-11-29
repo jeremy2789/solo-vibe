@@ -5,6 +5,7 @@ summary: Copies of your data kept somewhere safe, and a tested way to put them b
 stage: operate
 level: beginner
 related: [concept/deployment]
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## In plain words

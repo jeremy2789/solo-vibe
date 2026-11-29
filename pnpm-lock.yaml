@@ -86,7 +86,11 @@ importers:
         specifier: workspace:*
         version: link:../schema
 
-  packages/engine: {}
+  packages/engine:
+    dependencies:
+      '@vibe-to-prod/schema':
+        specifier: workspace:*
+        version: link:../schema
 
   packages/schema:
     dependencies:

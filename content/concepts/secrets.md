@@ -5,6 +5,7 @@ summary: The passwords and keys your app uses to reach other services. Keep them
 stage: setup
 level: beginner
 related: [concept/version-control, concept/deployment]
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## In plain words

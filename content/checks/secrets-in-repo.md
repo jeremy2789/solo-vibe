@@ -6,6 +6,7 @@ stage: setup
 detect:
   script: scripts/vibe-scan.js
 concept: concept/secrets
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## What's wrong

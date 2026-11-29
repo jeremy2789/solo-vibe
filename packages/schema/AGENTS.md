@@ -1,7 +1,12 @@
 # packages/schema
 
-- One Zod schema per content type (`Concept`, `Check`, `Stage`, `Archetype`, `Playbook`), all
-  strict: unknown frontmatter keys fail.
+- One Zod schema per content type (`Concept`, `Check`, `Stage`, `Decision`, `Archetype`,
+  `Playbook`, `Domain`, `Level`), all strict: unknown frontmatter keys fail. Every type requires
+  `review: draft | reviewed`; agents only ever write `draft`.
+- Data files: `VendorFile` (content/vendors.yaml) and `PickerRules` (content/picker-rules.yaml),
+  parsed with `parseYamlFile`. Engine inputs live here too: `PickerAnswers` (the 12 questions in
+  `pickerQuestions`), `When`, `TaskFitInput`. Archetype match rules and picker rules use `When`,
+  so a typo in a question or answer fails the build.
 - `parseContent(raw)` picks the schema from the `id` prefix, then checks the body's `## `
   sections against `requiredSections` (exact names, exact order, none empty).
 - Changing a schema or the required sections changes the content format: update

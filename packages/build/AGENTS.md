@@ -25,29 +25,69 @@ import content from "@vibe-to-prod/build/content.json" with { type: "json" };
 const data = content as WebContent;
 ```
 
-Shape (`WebContent` in `src/index.ts`; every list sorted by `id`; dates are `YYYY-MM-DD` strings):
+Shape (`WebContent` in `src/index.ts`; lists sorted by `id`, except `stages` and `levels` sorted by
+`order` and `constraints` in file order; dates are `YYYY-MM-DD` strings). Every entry from a
+Markdown file also carries `review: "draft" | "reviewed"` (shown as `Review` below); show the Draft
+label when it is `"draft"`:
 
 ```ts
 {
   concepts: Array<{
-    id: "concept/secrets"; title: string; summary: string; stage: StageSlug;
+    id: "concept/secrets"; title: string; review: Review; summary: string; stage: StageSlug;
     level: "beginner" | "intermediate" | "advanced"; related: string[]; last_reviewed: string;
     sections: { heading: string; markdown: string }[];   // In plain words … Tell your agent
   }>;
   checks: Array<{
-    id: "check/secrets-in-repo"; title: string; severity: "critical" | "high" | "medium" | "low";
+    id: "check/secrets-in-repo"; title: string; review: Review; severity: "critical" | "high" | "medium" | "low";
     stage: StageSlug; detect: { script: string } | { guidance: true }; concept: string;
     last_reviewed: string; sections: Section[];          // What's wrong … Tell your agent
   }>;
   playbooks: Array<{
-    id: "playbook/…"; title: string; summary: string; domain: string; role: string; task: string;
+    id: "playbook/…"; title: string; review: Review; summary: string; domain: string; role: string; task: string;
     ladder_level: 1-6; inputs: string[]; tools_needed: string[]; time_saved: string;
     last_reviewed: string; sections: Section[];          // When to use … Tell your agent, Last step: human check
   }>;
-  stages: [];       // schema ready, no content yet
-  archetypes: [];   // schema ready, no content yet
+  stages: Array<{   // 8, sorted by order 1-8; id is stage/<StageSlug>
+    id: "stage/setup"; title: string; review: Review; last_reviewed: string; order: number;
+    question: string; output: string; concepts: string[]; decisions: string[]; checklist: string[];
+    sections: Section[];                                 // free-form (today: "In plain words")
+  }>;
+  archetypes: Array<{
+    id: "archetype/static-site"; title: string; review: Review; last_reviewed: string;
+    summary: string; example: string; order: number;     // order breaks picker ties (lower wins)
+    match: Array<{ when: Partial<Record<PickerQuestion, string[]>>; points: number; because: string }>;
+    stack_tiers: Record<"simplest" | "standard" | "custom", {
+      summary: string; parts: Array<{ what: string; examples: string[] }>;  // examples: vendor ids
+      monthly_cost: { min_usd: number; max_usd: number };
+    }>;
+    monthly_cost: { min_usd: number; max_usd: number }; outgrow_signals: string[]; sections: Section[];
+  }>;
+  decisions: Array<{
+    id: "decision/…"; title: string; review: Review; last_reviewed: string; stage: StageSlug;
+    question: string; options: Array<{ name: string; good_for: string; watch_out: string }>;
+    criteria: string[]; safe_default: string; revisit_when: string[]; sections: Section[];
+  }>;
+  levels: Array<{   // AI ladder, 6, sorted by order 1-6
+    id: "level/ask"; title: string; review: Review; last_reviewed: string; order: number;
+    what_it_is: string; good_for: string; example: string; risks: string[];
+    tools: string[];                                     // vendor ids
+    sections: Section[];
+  }>;
+  domains: Array<{
+    id: "domain/customer-support"; title: string; review: Review; last_reviewed: string;
+    summary: string; roles: string[];
+    tasks: Array<{ task: string; frequency: "daily" | "weekly" | "monthly" | "rarely"; minutes: number }>;
+    data_cautions: string[]; expert_reviewer: string | null; sections: Section[];
+  }>;
+  vendors: Array<{ id: "vendor/stripe"; name: string; url: string; what: string }>;  // content/vendors.yaml
+  constraints: Array<{ id: string; label: string; when: When; because: string }>; // content/picker-rules.yaml
 }
 ```
+
+Glossary: there is no glossary type. Build it from `concepts` (`title` + `summary`).
+Picker and task-fit: `pick(answers, data)` from `@vibe-to-prod/engine/picker` takes `data` as is
+(it reads `archetypes` and `constraints`); `taskFit(task)` from `@vibe-to-prod/engine/task-fit`
+returns a `levelId` that matches a `levels[].id`. Look up vendor ids in `vendors`.
 
 `StageSlug` is one of `idea, requirements, system-design, setup, build, ship, operate, evolve`.
 Section `markdown` is raw Markdown (lists, tables, inline code); the web app renders it.
@@ -60,6 +100,9 @@ playbook it is the copy-paste version for assistants without skills, and it sits
 ## Rules
 - Keep `compile()` pure; file I/O stays in `loadContent` and `cli.ts`.
 - Per-file rules (schema, folder matches type, id matches file name, so ids are unique) live in
-  `loadContent`. Cross-file rules (links resolve, scripted checks exist, playbook slugs do not
-  take a core skill name) live in `crossCheck`. Each rule has a test.
+  `loadContent`; it also reads the two YAML data files `content/vendors.yaml` and
+  `content/picker-rules.yaml`. Cross-file rules (links resolve, including playbook domains, stage
+  decisions and every `vendor/…` id; scripted checks exist; playbook slugs do not take a core
+  skill name) live in `crossCheck`. Each rule has a test.
+- The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.

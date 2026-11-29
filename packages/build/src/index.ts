@@ -5,25 +5,40 @@ import {
   type Archetype,
   type Check,
   type Concept,
+  type ConstraintRule,
   ContentError,
   type ContentItem,
   type ContentType,
+  type Decision,
+  type Domain,
+  type Level,
   type Playbook,
+  PickerRules,
   parseContent,
+  parseYamlFile,
   type Section,
   type Stage,
+  type Vendor,
+  VendorFile,
 } from "@vibe-to-prod/schema";
 import { skillFiles } from "./skills.js";
 
 export type Entry<T> = T & { sections: Section[] };
 
-/** Shape of dist/data/content.json, the file the web app imports. Every list is sorted by id. */
+/** Shape of dist/data/content.json, the file the web app imports. Lists are sorted by id; stages and levels by order. */
 export interface WebContent {
   concepts: Entry<Concept>[];
   checks: Entry<Check>[];
   playbooks: Entry<Playbook>[];
   stages: Entry<Stage>[];
   archetypes: Entry<Archetype>[];
+  decisions: Entry<Decision>[];
+  levels: Entry<Level>[];
+  domains: Entry<Domain>[];
+  /** From content/vendors.yaml; every `vendor/…` id in other content resolves here. */
+  vendors: Vendor[];
+  /** From content/picker-rules.yaml, in file order. `{ archetypes, constraints }` is the picker's data. */
+  constraints: ConstraintRule[];
 }
 
 export interface Lesson {
@@ -44,14 +59,24 @@ export const folders: Record<ContentType, string> = {
   concept: "concepts",
   check: "checks",
   stage: "stages",
+  decision: "decisions",
   archetype: "archetypes",
   playbook: "playbooks",
+  domain: "domains",
+  level: "levels",
 };
+
+/** Plain YAML data files at the top of content/. */
+export const dataFiles = { vendors: "vendors.yaml", picker: "picker-rules.yaml" } as const;
 
 /** Scripts the review skill ships; a check's detect.script must name one of the runnable ones. */
 export const shippedScripts = ["scripts/vibe-scan.js"] as const;
 
-export type Loaded = ContentItem & { file: string };
+export type Loaded = (
+  | ContentItem
+  | { type: "vendors"; data: VendorFile; sections: Section[] }
+  | { type: "picker"; data: PickerRules; sections: Section[] }
+) & { file: string };
 
 /** Reads and validates every Markdown file in the known content folders. */
 export function loadContent(dir: string): { items: Loaded[]; errors: string[] } {
@@ -75,6 +100,21 @@ export function loadContent(dir: string): { items: Loaded[]; errors: string[] } 
       }
     }
   }
+  const read = (file: string) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), "utf8") : null);
+  try {
+    const raw = read(dataFiles.vendors);
+    if (raw !== null) items.push({ type: "vendors", data: parseYamlFile(VendorFile, raw), sections: [], file: dataFiles.vendors });
+  } catch (e) {
+    if (!(e instanceof Error)) throw e;
+    errors.push(`content/${dataFiles.vendors}: ${e.message}`);
+  }
+  try {
+    const raw = read(dataFiles.picker);
+    if (raw !== null) items.push({ type: "picker", data: parseYamlFile(PickerRules, raw), sections: [], file: dataFiles.picker });
+  } catch (e) {
+    if (!(e instanceof Error)) throw e;
+    errors.push(`content/${dataFiles.picker}: ${e.message}`);
+  }
   return { items, errors: [...errors, ...crossCheck(items)] };
 }
 
@@ -85,17 +125,28 @@ export const coreSkills = ["explain", "review"] as const;
 export function crossCheck(items: Loaded[]): string[] {
   const errors: string[] = [];
   // Ids are unique because loadContent requires id = folder type + file name.
-  const ids = new Set(items.map((i) => i.data.id));
+  // Vendor ids are unique inside vendors.yaml (schema rule).
+  const ids = new Set(
+    items.flatMap((i) => (i.type === "vendors" ? i.data.vendors.map((v) => v.id) : i.type === "picker" ? [] : [i.data.id])),
+  );
   const need = (i: Loaded, ref: string) => {
     if (!ids.has(ref)) errors.push(`content/${i.file}: links to "${ref}", which does not exist`);
   };
   for (const i of items) {
     if (i.type === "concept") for (const r of i.data.related) need(i, r);
-    const slug = i.data.id.slice(i.data.id.indexOf("/") + 1);
-    if (i.type === "playbook" && (coreSkills as readonly string[]).includes(slug)) {
-      errors.push(`content/${i.file}: playbook "${slug}" would overwrite the core ${slug} skill; pick another file name`);
+    if (i.type === "playbook") {
+      need(i, i.data.domain);
+      const slug = i.data.id.slice(i.data.id.indexOf("/") + 1);
+      if ((coreSkills as readonly string[]).includes(slug)) {
+        errors.push(`content/${i.file}: playbook "${slug}" would overwrite the core ${slug} skill; pick another file name`);
+      }
     }
-    if (i.type === "stage") for (const r of [...i.data.concepts, ...i.data.checklist]) need(i, r);
+    if (i.type === "stage") for (const r of [...i.data.concepts, ...i.data.decisions, ...i.data.checklist]) need(i, r);
+    if (i.type === "level") for (const r of i.data.tools) need(i, r);
+    if (i.type === "archetype") {
+      const t = i.data.stack_tiers;
+      for (const r of [t.simplest, t.standard, t.custom].flatMap((x) => x.parts.flatMap((p) => p.examples))) need(i, r);
+    }
     if (i.type === "check") {
       need(i, i.data.concept);
       const d = i.data.detect;
@@ -112,6 +163,11 @@ export function crossCheck(items: Loaded[]): string[] {
   return errors;
 }
 
+/** Files no person has checked yet (`review: draft`). */
+export function draftFiles(items: Loaded[]): string[] {
+  return items.filter((i) => i.data.review === "draft").map((i) => `content/${i.file}`);
+}
+
 /** Files reviewed more than a year before `now` (YYYY-MM-DD). */
 export function staleFiles(items: Loaded[], now: string): string[] {
   const cutoff = `${Number(now.slice(0, 4)) - 1}${now.slice(4)}`;
@@ -120,24 +176,39 @@ export function staleFiles(items: Loaded[], now: string): string[] {
 
 const entry = <T>(data: T, sections: Section[]): Entry<T> => ({ ...data, sections });
 const byId = <T extends { id: string }>(a: T, b: T) => a.id.localeCompare(b.id);
+const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 const firstParagraph = (sections: Section[]) => (sections[0]?.markdown ?? "").split(/\n\s*\n/)[0] ?? "";
 const toMarkdown = (sections: Section[]) => sections.map((s) => `## ${s.heading}\n\n${s.markdown}`).join("\n\n");
 
 /** Pure: turns validated content into every build output. Skill paths are relative to plugin/skills/. */
 export function compile(items: Loaded[], scripts: Record<string, string>) {
-  const web: WebContent = { concepts: [], checks: [], playbooks: [], stages: [], archetypes: [] };
+  const web: WebContent = {
+    concepts: [],
+    checks: [],
+    playbooks: [],
+    stages: [],
+    archetypes: [],
+    decisions: [],
+    levels: [],
+    domains: [],
+    vendors: [],
+    constraints: [],
+  };
   for (const i of items) {
     if (i.type === "concept") web.concepts.push(entry(i.data, i.sections));
     if (i.type === "check") web.checks.push(entry(i.data, i.sections));
     if (i.type === "playbook") web.playbooks.push(entry(i.data, i.sections));
     if (i.type === "stage") web.stages.push(entry(i.data, i.sections));
     if (i.type === "archetype") web.archetypes.push(entry(i.data, i.sections));
+    if (i.type === "decision") web.decisions.push(entry(i.data, i.sections));
+    if (i.type === "level") web.levels.push(entry(i.data, i.sections));
+    if (i.type === "domain") web.domains.push(entry(i.data, i.sections));
+    if (i.type === "vendors") web.vendors.push(...i.data.vendors);
+    if (i.type === "picker") web.constraints.push(...i.data.constraints);
   }
-  web.concepts.sort(byId);
-  web.checks.sort(byId);
-  web.playbooks.sort(byId);
-  web.stages.sort(byId);
-  web.archetypes.sort(byId);
+  for (const list of [web.concepts, web.checks, web.playbooks, web.archetypes, web.decisions, web.domains, web.vendors]) list.sort(byId);
+  web.stages.sort(byOrder);
+  web.levels.sort(byOrder);
 
   const lessons: Lesson[] = [
     ...web.concepts.map((c) => ({ id: c.id, type: "concept" as const, title: c.title, summary: c.summary, markdown: toMarkdown(c.sections) })),

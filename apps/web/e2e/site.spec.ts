@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-type Item = { id: string; title: string; concept?: string };
+type Item = { id: string; title: string; concept?: string; review?: "draft" | "reviewed" };
 const data = JSON.parse(readFileSync(new URL("../../../packages/build/dist/data/content.json", import.meta.url), "utf8")) as {
 	concepts: Item[];
 	checks: Item[];
@@ -110,5 +110,19 @@ for (const path of allPaths) {
 		await page.goto(path);
 		const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
 		expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
+	});
+}
+
+const draftLabel = "Draft: not yet checked by a person";
+for (const p of pages) {
+	test(`${p.path} review label matches review state`, async ({ page }) => {
+		await page.goto(p.path);
+		const label = page.locator('[data-review="draft"]');
+		if (p.review === "draft") {
+			await expect(label.first()).toContainText(draftLabel);
+		} else {
+			// Draft label must not appear on reviewed pages. (No reviewed content exists yet, so this half is dormant.)
+			await expect(page.getByText(draftLabel)).toHaveCount(0);
+		}
 	});
 }

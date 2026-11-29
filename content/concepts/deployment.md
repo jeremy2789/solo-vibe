@@ -5,6 +5,7 @@ summary: Moving your app from your computer to a server so real people can use i
 stage: ship
 level: beginner
 related: [concept/version-control, concept/secrets, concept/backups]
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## In plain words

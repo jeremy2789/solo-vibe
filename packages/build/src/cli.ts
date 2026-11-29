@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compile, loadContent, staleFiles } from "./index.js";
+import { compile, draftFiles, loadContent, staleFiles } from "./index.js";
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkg, "../..");
@@ -37,3 +37,4 @@ rmSync(skillsDir, { recursive: true, force: true });
 for (const [path, text] of Object.entries(out.skills)) write(join(skillsDir, path), text);
 
 console.log(`Built ${items.length} content files and ${Object.keys(out.skills).length} skill files.`);
+console.log(`${draftFiles(items).length} files still draft (review: draft). Only a person marks a file reviewed.`);

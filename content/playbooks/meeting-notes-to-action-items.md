@@ -2,7 +2,7 @@
 id: playbook/meeting-notes-to-action-items
 title: Meeting notes to action items
 summary: Turns rough meeting notes into a clear list of who does what by when.
-domain: domain/operations-admin
+domain: domain/operations-and-admin
 role: Anyone who runs or takes notes in meetings
 task: Turn meeting notes into a list of action items with owners and due dates
 ladder_level: 1
@@ -13,6 +13,7 @@ inputs:
 tools_needed:
   - A chat assistant your employer approves
 time_saved: 15 minutes per meeting
+review: draft
 last_reviewed: 2026-11-29
 ---
 ## When to use
