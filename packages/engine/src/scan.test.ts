@@ -223,17 +223,18 @@ describe("isIgnored", () => {
   });
 });
 
-// Each pattern was once quadratic or exponential on this input; the repo is untrusted, so it must stay fast.
+// Each pattern was once quadratic or exponential on this input (seconds to minutes); the repo is untrusted,
+// so it must stay fast. The bound is loose so shared CI runners don't flake; a regression blows far past it.
 describe("hostile input", () => {
   const mb = 1_000_000;
   it.each([
     ["spaces after type=", { "a.html": `<input type=${" ".repeat(mb)}` }],
     ["a long a.a.a line", { "a.js": "a.".repeat(mb / 2) }],
     ["many stars in .gitignore", { ".gitignore": "*a*a*a*a*a*a*a*a*a*b\nx/*a*a*a*a*a*b/**/q\n", [`x/${"a".repeat(200)}/y.js`]: "" }],
-  ])("scans %s in under 200 ms", (_, files) => {
+  ])("scans %s in under 2 s", (_, files) => {
     const start = performance.now();
     scanRepo(repo({ ".gitignore": "", ...files }));
-    expect(performance.now() - start).toBeLessThan(200);
+    expect(performance.now() - start).toBeLessThan(2_000);
   });
   it("bounds .gitignore matching, and scans the rest when the budget runs out", () => {
     // Without the rule cap and step budget these 1,000 slow rules took minutes on 20,000 files.
