@@ -4,6 +4,11 @@
 Where a project is on the way from idea to a running product. Each stage has a question, what
 you keep at the end, the concept cards that teach it and the checks that guard it.
 
+## Where to begin
+- Just an idea: start at Idea (stage 1).
+- A prototype: start at Requirements (stage 2).
+- Already live: start at Ship (stage 6).
+
 ## 1. Idea
 - Question: What problem, for whom, and how will I know it works?
 - You keep: A one-page brief

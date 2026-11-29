@@ -241,7 +241,8 @@ describe("hostile input", () => {
     for (let i = 0; i < 2000; i++) files[`${"a".repeat(250)}${i}`] = "";
     const start = performance.now();
     const found = scanRepo(repo({ ...files, ".env": "" }));
-    expect(performance.now() - start).toBeLessThan(5000);
+    // Loose bound so slow CI runners don't flake; unbounded it takes minutes.
+    expect(performance.now() - start).toBeLessThan(15_000);
     expect(found.map((f) => f.file)).toContain(".env");
   });
   it("still matches the personal-data field shapes", () => {

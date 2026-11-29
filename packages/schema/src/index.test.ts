@@ -54,6 +54,7 @@ concepts: [concept/version-control]
 decisions: []
 checklist: [check/no-gitignore]
 output: A repo with a rules file
+entry_for: [prototype]
 `,
     "## Anything\nFree text.",
   ),
@@ -203,6 +204,13 @@ describe("review state", () => {
   it("level id must match its order", () => {
     expect(() => parseContent(valid.level.replace("order: 3", "order: 2"))).toThrow(/level\/playbook = 3/);
     expect(() => parseContent(valid.stage.replace("stage/setup", "stage/unknown"))).toThrow(ContentError);
+  });
+
+  it("stage entry_for only takes idea, prototype or live, and is optional", () => {
+    expect(() => parseContent(valid.stage.replace("entry_for: [prototype]", "entry_for: [launched]"))).toThrow(/entry_for/);
+    expect(() => parseContent(valid.stage.replace("entry_for: [prototype]", "entry_for: []"))).toThrow(/entry_for/);
+    const item = parseContent(valid.stage.replace("entry_for: [prototype]\n", ""));
+    expect(item.type === "stage" && item.data.entry_for).toBeUndefined();
   });
 
   it("archetype costs need min <= max and a nonzero rule", () => {

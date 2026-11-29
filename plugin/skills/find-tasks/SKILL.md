@@ -20,11 +20,11 @@ hype. The user decides; you show the trade-offs.
 4. For each task, ask where its data lives: `email`, `calendar`, `documents`, `spreadsheets`, `crm`, `helpdesk`, `chat`, `other`. None means they paste it in.
 5. Run the task-fit check on all tasks at once (needs Node.js 22 or later; it only reads its own data file and prints JSON):
    `node <this skill's folder>/scripts/vibe-task-fit.js '<tasks as a JSON list>'`
-   Each task is `{"task":"<short name>","frequency":"weekly","minutes":30,"harm":"low","data_tools":["email"]}`.
-   Use a short, general task name with no apostrophes (the command wraps it in single quotes).
-   Never put names, customer details or other private data in it.
+   Each task is `{"frequency":"weekly","minutes":30,"harm":"low","data_tools":["email"]}`.
+   Leave the task name out of the command: results come back in the same order as the tasks,
+   each with `task: null`, so match them by position. `rank` 1 is the task to hand over first.
    On an error, fix the JSON and run it again. Never work out the result yourself.
-6. Show the job map, one block per task, Start here, then Add checks, then Nice to have, then Keep it yours:
+6. Show the job map, one block per task, in `rank` order (Start here, then Add checks, then Nice to have, then Keep it yours):
 
    ```
    <task>: <quadrant name>
@@ -35,8 +35,9 @@ hype. The user decides; you show the trade-offs.
 
    Show `reason` and `why` as they are. Always put the level title next to the reason, as
    above. Never write a level number without its title.
-7. Suggest a playbook for a task when one in `references/domains.md` does the same job. Say it
-   is a skill they can run by asking for it. If none fits, say so.
+7. For a starter task, suggest the playbook `references/domains.md` names for it. For a task of
+   their own, suggest one only when it does the same job. Say it is a skill they can run by
+   asking for it. If none fits, say so.
 8. Remind them of the data cautions for their domain. Decisions about people, money and law
    stay with them: the AI drafts, they decide.
 

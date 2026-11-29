@@ -1,0 +1,11 @@
+---
+import type { WebContent } from "@vibe-to-prod/build";
+interface Props { href: string; title: string; review?: WebContent["concepts"][number]["review"] }
+const { href, title, review } = Astro.props;
+import DraftLabel from "./DraftLabel.astro";
+---
+<a href={href} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+	<span class="font-semibold text-ink">{title}</span>
+	{review && <DraftLabel review={review} tag />}
+	<slot />
+</a>

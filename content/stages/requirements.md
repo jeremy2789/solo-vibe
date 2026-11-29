@@ -4,6 +4,7 @@ title: Requirements
 order: 2
 question: What must it do, and what must never go wrong?
 output: A requirement profile that feeds the system design picker
+entry_for: [prototype]
 concepts: [concept/user-stories, concept/non-functional-needs, concept/data-sensitivity]
 decisions: []
 checklist: []

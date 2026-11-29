@@ -8,11 +8,11 @@ roles:
   - Social media manager
   - Small business owner who does their own marketing
 tasks:
-  - { task: Draft social posts for the week, frequency: weekly, minutes: 60 }
-  - { task: Turn a blog post into a newsletter, frequency: weekly, minutes: 45 }
-  - { task: Write a campaign recap with results, frequency: monthly, minutes: 90 }
-  - { task: Repurpose a long piece into short posts, frequency: weekly, minutes: 30 }
-  - { task: Write product or event descriptions, frequency: weekly, minutes: 30 }
+  - { task: Draft social posts for the week, frequency: weekly, minutes: 60, playbook: playbook/weekly-social-calendar }
+  - { task: Turn a blog post into a newsletter, frequency: weekly, minutes: 45, playbook: playbook/blog-post-to-newsletter }
+  - { task: Write a campaign recap with results, frequency: monthly, minutes: 90, playbook: playbook/campaign-recap }
+  - { task: Repurpose a long piece into short posts, frequency: weekly, minutes: 30, playbook: playbook/long-piece-to-short-posts }
+  - { task: Write product or event descriptions, frequency: weekly, minutes: 30, playbook: playbook/product-or-event-description }
   - { task: Reply to comments and messages, frequency: daily, minutes: 20 }
 data_cautions:
   - Keep customer lists and email addresses out of unapproved tools

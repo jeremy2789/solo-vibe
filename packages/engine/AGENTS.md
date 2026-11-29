@@ -14,6 +14,8 @@
 - `pick` returns `best: null` (and `runnerUp: null`) when no archetype scores above 0, so an
   empty intake never suggests a shape. `taskFit` returns `reason`, one fixed line per quadrant
   with the level as a ceiling; web and plugin show that line as is, never their own wording.
+  `rankTasks` (in `task-fit-core.ts`) is the one task order: web takes its top 3, the plugin CLI
+  prints each task's `rank`.
 - `src/scan.ts` is pure: `scanRepo(snapshot, data)` takes file paths and text, returns findings. No I/O.
   `data` holds package names per check (`scanData(vendors)` from the `packages` lists in
   content/vendors.yaml); never hard-code a product or package name in a rule.

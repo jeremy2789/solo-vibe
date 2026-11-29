@@ -9,8 +9,9 @@ description: "Checks a project for 10 common mistakes that hurt beginners in pro
 Check the user's project against the checks below and report what you find in plain words.
 
 ## Steps
-1. Run the bundled scanner from this skill's folder on the project root (needs Node.js 22 or later):
-   `node <this skill's folder>/scripts/vibe-scan.js <project folder>`
+1. From the project root, run the bundled scanner from this skill's folder (needs Node.js 22 or later):
+   `node <this skill's folder>/scripts/vibe-scan.js`
+   It scans the folder you run it in. Never add the folder name to the command.
    It only reads files and prints JSON findings. It never runs anything from the project.
 2. For each check marked "read the code", read its reference file and follow its "How to tell" notes.
 3. Write the report in the format below, most severe first: critical, high, medium, then low.

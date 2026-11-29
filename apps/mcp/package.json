@@ -1,6 +1,7 @@
 {
   "name": "@vibe-to-prod/mcp",
   "version": "0.0.0",
+  "private": true,
   "description": "Read-only MCP server for Vibe to Prod lessons, checks, the system design picker and the task-fit check",
   "license": "MIT",
   "type": "module",

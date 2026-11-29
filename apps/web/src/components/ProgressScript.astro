@@ -1,0 +1,32 @@
+---
+// Progress lives only in this browser (localStorage key "vtp-progress"): a list of ticked lesson and check ids.
+---
+<script>
+	const KEY = "vtp-progress";
+	const read = (): string[] => {
+		try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
+	};
+	const write = (v: string[]) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode: progress just won't stick */ } };
+	const count = () => {
+		const done = new Set(read());
+		document.querySelectorAll<HTMLElement>("[data-stage-ids]").forEach((el) => {
+			const ids = (el.dataset.stageIds ?? "").split(" ").filter(Boolean);
+			const n = ids.filter((i) => done.has(i)).length;
+			const out = el.querySelector("[data-stage-count]");
+			if (out) out.textContent = ids.length ? `${n} of ${ids.length} done` : "";
+		});
+	};
+	const boxes = document.querySelectorAll<HTMLInputElement>("input[data-progress-id]");
+	const done = new Set(read());
+	boxes.forEach((b) => {
+		b.hidden = false; // ticks only show once this script can save them
+		b.checked = done.has(b.dataset.progressId ?? "");
+		b.addEventListener("change", () => {
+			const s = new Set(read());
+			if (b.checked) s.add(b.dataset.progressId ?? ""); else s.delete(b.dataset.progressId ?? "");
+			write([...s]);
+			count();
+		});
+	});
+	count();
+</script>

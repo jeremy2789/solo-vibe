@@ -71,7 +71,6 @@ for (const path of allPaths) {
 
 test("Tell your agent copies the prompt and announces status", async ({ page }) => {
 	await page.goto(`/checks/${slugOf(data.checks[0].id)}`);
-	// biome-ignore lint/performance/useDomNodeTextContent: Playwright locator API; rendered text (with paragraph breaks) is what the clipboard must match.
 	const shown = (await page.locator("[data-copy-text]").innerText()).trim();
 	expect(shown.length).toBeGreaterThan(0);
 	await page.getByRole("button", { name: "Copy prompt" }).click();

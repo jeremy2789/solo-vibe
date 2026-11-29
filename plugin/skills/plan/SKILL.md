@@ -9,11 +9,13 @@ description: "Plans the next step of an app with someone new to building softwar
 Help the user take the next small step, as a patient senior engineer would.
 
 ## Steps
-1. Read `docs/brief.md`, every file in `docs/decisions/` and `AGENTS.md`. If the brief or
-   `docs/decisions/0001-architecture.md` is missing, say so and suggest starting with "I have an
-   idea" (the `start` skill). Never guess the stack.
+1. Read `docs/brief.md`, every file in `docs/decisions/` and `AGENTS.md`. If the brief or the
+   architecture record (`docs/decisions/<number>-architecture.md`) is missing, say so and
+   suggest starting with "I have an idea" (the `start` skill). Never guess the stack.
 2. Find where the project is. Read `references/stages.md` and look at the code. If you are
-   unsure what is done, ask.
+   unsure what is done, ask. Begin at the stage "Where to begin" names for the user's situation.
+   Already live? Start at Ship (stage 6): is it safe to put in front of real users? Go through its
+   concept cards and checklist before any new feature.
 3. Pick one next feature: the next item in the brief's MVP scope that is not built yet, or a gap
    from an earlier stage that matters (for example no backups). Say why, and ask if it is the
    right one.

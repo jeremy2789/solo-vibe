@@ -7,11 +7,11 @@ roles:
   - Support team lead
   - Small business owner who answers customers
 tasks:
-  - { task: Draft replies to customer messages, frequency: daily, minutes: 60 }
-  - { task: Sort and tag new tickets, frequency: daily, minutes: 30 }
-  - { task: Write a digest of the day's tickets, frequency: daily, minutes: 20 }
-  - { task: Update help pages from recent questions, frequency: monthly, minutes: 90 }
-  - { task: Write a weekly summary of top issues, frequency: weekly, minutes: 45 }
+  - { task: Draft replies to customer messages, frequency: daily, minutes: 60, playbook: playbook/reply-to-customer-in-our-tone }
+  - { task: Sort and tag new tickets, frequency: daily, minutes: 30, playbook: playbook/sort-and-tag-tickets }
+  - { task: Write a digest of the day's tickets, frequency: daily, minutes: 20, playbook: playbook/daily-ticket-digest }
+  - { task: Update help pages from recent questions, frequency: monthly, minutes: 90, playbook: playbook/faq-from-recent-tickets }
+  - { task: Write a weekly summary of top issues, frequency: weekly, minutes: 45, playbook: playbook/weekly-top-issues-summary }
 data_cautions:
   - Remove names, emails, addresses and order numbers before pasting into an unapproved tool
   - Never paste card numbers, passwords or ID documents

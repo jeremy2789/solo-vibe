@@ -10,9 +10,10 @@ Help the user turn an idea into a short plan, as a patient senior engineer would
 assume. Plain words first, real term second. Ask a few questions at a time, never a long form.
 
 ## Before you write anything
-Look for `docs/brief.md`, `docs/requirements.md`, `docs/decisions/0001-architecture.md` and
-`AGENTS.md` in the project. If one exists, show the user what it says and ask before you
+Look for `docs/brief.md`, `docs/requirements.md`, any `docs/decisions/<number>-architecture.md`
+and `AGENTS.md` in the project. If one exists, show the user what it says and ask before you
 overwrite it. Without a clear yes, leave that file alone and say so.
+Create and edit files with your file-writing tool, never with shell commands such as `>` or `cat <<EOF`.
 
 ## Steps
 1. **Brief.** Ask about the problem, the target user, the smallest first version (MVP scope)
@@ -35,6 +36,8 @@ overwrite it. Without a clear yes, leave that file alone and say so.
    `references/decision-record-template.md`. Copy the picker's reasons and constraints word for
    word. Copy the cost lines and the review line from the archetype file as they are, so every
    cost says "rough range, check current prices" and the record says whether a person has checked the archetype.
+   If another `docs/decisions/0001-*.md` already exists, use the next free number instead, in
+   the file name and the title.
 7. **AGENTS.md.** Write `AGENTS.md` at the project root from `references/agents-md-template.md`.
    Fill it in from the brief and the decision record. If the project has no commands yet,
    write "not set up yet" for them.

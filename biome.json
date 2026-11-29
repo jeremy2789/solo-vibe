@@ -11,15 +11,41 @@
 			"!**/*.astro"
 		]
 	},
-	"css": { "parser": { "tailwindDirectives": true } },
-	"formatter": { "enabled": false },
-	"assist": { "enabled": false },
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
+	"formatter": {
+		"enabled": false
+	},
+	"assist": {
+		"enabled": false
+	},
 	"linter": {
 		"enabled": true,
 		"rules": {
 			"preset": "recommended",
-			"suspicious": { "noExplicitAny": "error" },
-			"style": { "noNonNullAssertion": "error" }
+			"suspicious": {
+				"noExplicitAny": "error"
+			},
+			"style": {
+				"noNonNullAssertion": "error"
+			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"apps/web/e2e/**"
+			],
+			"linter": {
+				"rules": {
+					"performance": {
+						"useDomNodeTextContent": "off"
+					}
+				}
+			}
+		}
+	]
 }

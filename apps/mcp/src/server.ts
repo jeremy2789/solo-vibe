@@ -13,7 +13,7 @@ export function createServer(index: McpIndex): McpServer {
     "search_lessons",
     {
       description: "Search Vibe to Prod lessons (concept cards, checks, playbooks) by keywords.",
-      inputSchema: searchInput.shape,
+      inputSchema: searchInput,
       annotations: readOnly,
     },
     async (args) => json(searchLessons(index, args)),
@@ -23,7 +23,7 @@ export function createServer(index: McpIndex): McpServer {
     "get_check",
     {
       description: "Get one check: what's wrong, how to tell, why it matters, how to fix, and a prompt for your agent.",
-      inputSchema: getCheckInput.shape,
+      inputSchema: getCheckInput,
       annotations: readOnly,
     },
     async (args) => {
@@ -43,7 +43,7 @@ export function createServer(index: McpIndex): McpServer {
     {
       description:
         "Run the system design picker: answers about an app (who uses it, logins, money, data…) give the best-fitting shape, a runner-up and the constraints, each with its reasons. Same answers, same result. best is null when no shape fits yet: ask more questions.",
-      inputSchema: pickerInput.shape,
+      inputSchema: pickerInput,
       annotations: readOnly,
     },
     async (args) => json(runPicker(index, args)),
@@ -54,7 +54,7 @@ export function createServer(index: McpIndex): McpServer {
     {
       description:
         "Run the task-fit check on one work task: how often, minutes each time, harm if the AI gets it wrong, and the tools its data lives in. Returns the quadrant, a reason line to show as is, and the highest AI level that fits, with its title.",
-      inputSchema: taskFitInput.shape,
+      inputSchema: taskFitInput,
       annotations: readOnly,
     },
     async (args) => json(checkTaskFit(index, args)),

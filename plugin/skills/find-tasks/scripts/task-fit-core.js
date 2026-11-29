@@ -55,3 +55,14 @@ export function taskFitChecked(t) {
         why: line,
     };
 }
+const quadrantOrder = { "start-here": 0, "add-checks": 1, "nice-to-have": 2, "keep-it-yours": 3 };
+/**
+ * Best tasks to hand over first: Start here, then Add checks, Nice to have, Keep it yours; inside a
+ * quadrant, more minutes a month first. Ties keep input order (the sort is stable). Returns at most
+ * `n`; extra fields on each item pass through, so callers can carry their own task data.
+ */
+export function rankTasks(results, n = results.length) {
+    return [...results]
+        .sort((a, b) => quadrantOrder[a.quadrant] - quadrantOrder[b.quadrant] || b.minutesPerMonth - a.minutesPerMonth)
+        .slice(0, Math.max(0, n));
+}

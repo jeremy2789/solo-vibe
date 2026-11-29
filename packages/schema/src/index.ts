@@ -19,6 +19,8 @@ export const stageSlugs = [
 ] as const;
 export const StageSlug = z.enum(stageSlugs);
 export const Severity = z.enum(["critical", "high", "medium", "low"]);
+/** Where a builder can be when they arrive; each one is marked on exactly one stage (`entry_for`). */
+export const entryPoints = ["idea", "prototype", "live"] as const;
 
 /** AI ladder rungs, lowest first; a level's `order` is its position here plus one. */
 export const levelSlugs = ["ask", "assist-with-files", "playbook", "agent-that-acts", "scheduled-agent", "build-a-tool"] as const;
@@ -196,6 +198,7 @@ export const Stage = z
     decisions: z.array(ref("decision")),
     checklist: z.array(ref("check")),
     output: text,
+    entry_for: z.array(z.enum(entryPoints)).min(1).optional(),
   })
   .refine(fixedOrder(stageSlugs), orderMessage("stage", stageSlugs));
 
@@ -250,7 +253,8 @@ export const Domain = z.strictObject({
   ...base,
   summary: z.string().min(1).max(200),
   roles: list,
-  tasks: z.array(z.strictObject({ task: text, frequency: TaskFrequency, minutes: z.int().min(1).max(1440) })).min(1),
+  // `playbook`: the playbook that does this task, in this domain (the build checks both).
+  tasks: z.array(z.strictObject({ task: text, frequency: TaskFrequency, minutes: z.int().min(1).max(1440), playbook: ref("playbook").optional() })).min(1),
   data_cautions: list,
   // Placeholder until a practising expert signs the domain off.
   expert_reviewer: text.nullable(),

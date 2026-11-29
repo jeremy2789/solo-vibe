@@ -12,6 +12,7 @@ import {
   type ContentType,
   type Decision,
   type Domain,
+  entryPoints,
   type Level,
   type Playbook,
   PickerRules,
@@ -140,8 +141,17 @@ export function crossCheck(items: Loaded[]): string[] {
   const need = (i: Loaded, ref: string) => {
     if (!ids.has(ref)) errors.push(`content/${i.file}: links to "${ref}", which does not exist`);
   };
+  const playbookDomain = new Map(items.flatMap((i) => (i.type === "playbook" ? [[i.data.id, i.data.domain] as const] : [])));
   for (const i of items) {
     if (i.type === "concept") for (const r of i.data.related) need(i, r);
+    if (i.type === "domain") {
+      for (const t of i.data.tasks) {
+        if (!t.playbook) continue;
+        need(i, t.playbook);
+        const d = playbookDomain.get(t.playbook);
+        if (d && d !== i.data.id) errors.push(`content/${i.file}: task "${t.task}" links to ${t.playbook}, which belongs to ${d}`);
+      }
+    }
     if (i.type === "playbook") {
       need(i, i.data.domain);
       const slug = i.data.id.slice(i.data.id.indexOf("/") + 1);
@@ -182,6 +192,11 @@ export function crossCheck(items: Loaded[]): string[] {
         }
       }
     }
+  }
+  // Web and plugin read the start stage from here, so each situation needs exactly one stage.
+  for (const e of entryPoints) {
+    const marked = items.flatMap((i) => (i.type === "stage" && i.data.entry_for?.includes(e) ? [`content/${i.file}`] : []));
+    if (marked.length !== 1) errors.push(`content/stages/: entry_for "${e}" must be on exactly one stage, found ${marked.length}${marked.length ? ` (${marked.join(", ")})` : ""}`);
   }
   return errors;
 }

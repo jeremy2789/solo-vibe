@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+import Next from "../components/Next.astro";
+---
+<Base title="Search | Vibe to Prod">
+	<h1 class="mt-6 text-4xl">Search</h1>
+	<div class="mt-6" data-pagefind-ignore>
+		<label for="q" class="block font-semibold">Search lessons, checks and playbooks</label>
+		<input id="q" type="search" autocomplete="off" class="mt-2 min-h-12 w-full rounded-lg border-2 border-line bg-card px-3" />
+		<p id="status" role="status" class="mt-3 text-muted"></p>
+		<ul id="results" class="mt-4 grid gap-3"></ul>
+		<noscript><p class="mt-3 rounded-lg border border-line bg-tint p-4">Search needs JavaScript. You can still browse the <a href="/glossary">glossary</a> or follow <a href="/journey">the journey</a>.</p></noscript>
+	</div>
+	<Next links={[
+		{ href: "/glossary", label: "Browse the glossary", note: "Every term in plain words." },
+		{ href: "/journey", label: "Follow the journey" },
+	]} />
+</Base>
+<script>
+	const input = document.querySelector<HTMLInputElement>("#q");
+	const status = document.querySelector<HTMLElement>("#status");
+	const list = document.querySelector<HTMLElement>("#results");
+	type Hit = { url: string; meta: { title?: string }; excerpt: string };
+	let pf: { search: (q: string) => Promise<{ results: { data: () => Promise<Hit> }[] }> } | undefined;
+	const PF_URL: string = "/pagefind/pagefind.js";
+	let timer: number | undefined;
+	let runId = 0;
+	// Decode entities such as &amp; as text only (never parsed into the page).
+	const decode = (h: string) => new DOMParser().parseFromString(h.replace(/<[^>]+>/g, ""), "text/html").documentElement.textContent ?? "";
+	const run = async () => {
+		const my = ++runId;
+		const q = input?.value.trim() ?? "";
+		if (!list || !status) return;
+		list.replaceChildren();
+		if (!q) { status.textContent = ""; return; }
+		try {
+			pf ??= await import(/* @vite-ignore */ PF_URL);
+		} catch {
+			if (my !== runId) return;
+			status.textContent = "Search is built with the site. Run a full build to try it here.";
+			return;
+		}
+		const found = await pf?.search(q);
+		if (my !== runId) return;
+		const hits = await Promise.all((found?.results ?? []).slice(0, 8).map((r) => r.data()));
+		if (my !== runId) return; // a newer search started: drop this one
+		status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? "" : "s"}` : "Nothing found. Try a simpler word.";
+		for (const h of hits) {
+			const li = document.createElement("li");
+			const a = document.createElement("a");
+			a.href = h.url;
+			a.className = "block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent";
+			const t = document.createElement("span");
+			t.className = "font-semibold text-ink";
+			t.textContent = h.meta.title ?? h.url;
+			const ex = document.createElement("span");
+			ex.className = "block text-muted";
+			ex.textContent = decode(h.excerpt);
+			a.append(t, ex);
+			li.append(a);
+			list.append(li);
+		}
+	};
+	input?.addEventListener("input", () => { window.clearTimeout(timer); timer = window.setTimeout(run, 200); });
+</script>

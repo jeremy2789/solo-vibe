@@ -50,6 +50,7 @@ label when it is `"draft"`:
   stages: Array<{   // 8, sorted by order 1-8; id is stage/<StageSlug>
     id: "stage/setup"; title: string; review: Review; last_reviewed: string; order: number;
     question: string; output: string; concepts: string[]; decisions: string[]; checklist: string[];
+    entry_for?: ("idea" | "prototype" | "live")[];      // where a builder starts; each value on exactly one stage
     sections: Section[];                                 // free-form (today: "In plain words")
   }>;
   archetypes: Array<{
@@ -77,7 +78,7 @@ label when it is `"draft"`:
   domains: Array<{
     id: "domain/customer-support"; title: string; review: Review; last_reviewed: string;
     summary: string; roles: string[];
-    tasks: Array<{ task: string; frequency: "daily" | "weekly" | "monthly" | "rarely"; minutes: number }>;
+    tasks: Array<{ task: string; frequency: "daily" | "weekly" | "monthly" | "rarely"; minutes: number; playbook?: "playbook/…" }>;
     data_cautions: string[]; expert_reviewer: string | null; sections: Section[];
   }>;
   vendors: Array<{ id: "vendor/stripe"; name: string; url: string; what: string }>;  // content/vendors.yaml
@@ -105,8 +106,9 @@ playbook it is the copy-paste version for assistants without skills, and it sits
 - Per-file rules (schema, folder matches type, id matches file name, so ids are unique) live in
   `loadContent`; it also reads the two YAML data files `content/vendors.yaml` and
   `content/picker-rules.yaml`. Cross-file rules (links resolve, including playbook domains, stage
-  decisions and every `vendor/…` id; scripted checks exist; playbook slugs do not take a core
-  skill name; one picker constraint id has one label) live in `crossCheck`. Each rule has a test.
+  decisions and every `vendor/…` id; a starter task's `playbook` is in the same domain; scripted checks exist; playbook slugs do not take a core
+  skill name; one picker constraint id has one label; each stage entry point `idea`, `prototype`,
+  `live` is on exactly one stage) live in `crossCheck`. Each rule has a test.
 - The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.
 - Core skills: `explain`, `review`, `start`, `plan`, `find-tasks` (`coreSkills`; a playbook can't

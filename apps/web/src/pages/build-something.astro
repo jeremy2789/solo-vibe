@@ -7,6 +7,10 @@ import { data, slug } from "../lib/content";
 <Base title="Build something | Vibe to Prod">
 	<h1 class="mt-6 text-4xl">Build something</h1>
 	<p class="mt-4 text-muted">Short lessons for people who built with AI and want it safe to share. Each ends with a prompt to give your agent.</p>
+	<a href="/start/build" class="mt-6 block min-h-12 rounded-xl border-2 border-accent bg-tint p-4 no-underline hover:brightness-95">
+		<span class="font-semibold text-ink">Not sure where to start? Get my path</span>
+		<span class="block text-muted">A few quick questions. We suggest a shape, your stages and your first steps.</span>
+	</a>
 	<h2 class="mt-10 text-2xl">Lessons</h2>
 	<ul class="mt-4 grid gap-4">
 		{data.concepts.map((c) => (
@@ -33,6 +37,7 @@ import { data, slug } from "../lib/content";
 		))}
 	</ul>
 	<Next links={[
+		{ href: "/journey", label: "Follow the journey", note: "All 8 stages from idea to a product you can grow." },
 		{ href: "/concepts/version-control", label: "Start with version control", note: "Save your work so you can always go back." },
 		{ href: "/checks/secrets-in-repo", label: "Run the secrets check", note: "Make sure no passwords are saved in your project." },
 	]} />

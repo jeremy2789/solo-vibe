@@ -13,7 +13,9 @@ Explain the thing the user asks about at their level, as a patient senior engine
 2. Plain words first, real term second: "a lock on who can see what (authorization)".
 3. Keep it to one screen: short sentences, everyday words, about a grade-8 reading level.
 4. End with the decision the user can make now and the safe default if they are unsure.
-5. If no card matches, explain it the same way and say there is no card for it yet.
+5. End with two short lines: "Learn more: <card title> (`<card id>`)", with the id from the
+   card's `id:` line, then "This is education, not professional advice."
+6. If no card matches, explain it the same way and say there is no card for it yet.
 
 ## Cards
 - `references/agents-md.md`: Rules for your agent (AGENTS.md). A file in your project that tells every AI agent your rules, so you do not repeat them each session.

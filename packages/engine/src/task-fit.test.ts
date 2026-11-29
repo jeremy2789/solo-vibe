@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TaskFitInput } from "@vibe-to-prod/schema";
-import { taskFit } from "./task-fit.js";
+import { rankTasks, taskFit } from "./task-fit.js";
 
 describe("taskFit quadrant", () => {
   it.each([
@@ -101,5 +101,35 @@ describe("taskFit exhaustive", () => {
     expect(taskFit({ frequency: "weekly", minutes: 60, harm: "medium", data_tools: ["spreadsheets"] })).toMatchObject({ quadrant: "add-checks", level: 3 });
     // Form to spreadsheet, daily, low harm.
     expect(taskFit({ frequency: "daily", minutes: 10, harm: "low", data_tools: ["spreadsheets"] })).toMatchObject({ quadrant: "start-here", level: 5 });
+  });
+});
+
+describe("rankTasks", () => {
+  const r = (id: string, quadrant: "start-here" | "add-checks" | "nice-to-have" | "keep-it-yours", minutesPerMonth: number) => ({ id, quadrant, minutesPerMonth });
+  const tasks = [r("keep", "keep-it-yours", 900), r("nice", "nice-to-have", 50), r("checks", "add-checks", 400), r("small", "start-here", 60), r("big", "start-here", 600)];
+
+  it("puts Start here first, then Add checks, Nice to have, Keep it yours; more minutes first inside one", () => {
+    expect(rankTasks(tasks).map((t) => t.id)).toEqual(["big", "small", "checks", "nice", "keep"]);
+  });
+
+  it("keeps input order on a tie and leaves the input alone", () => {
+    const tie = [r("a", "add-checks", 100), r("b", "add-checks", 100), r("c", "add-checks", 100)];
+    expect(rankTasks(tie).map((t) => t.id)).toEqual(["a", "b", "c"]);
+    expect(rankTasks([...tie].reverse()).map((t) => t.id)).toEqual(["c", "b", "a"]);
+    const before = tasks.map((t) => t.id);
+    rankTasks(tasks, 2);
+    expect(tasks.map((t) => t.id)).toEqual(before);
+  });
+
+  it.each([[0, []], [2, ["big", "small"]], [99, ["big", "small", "checks", "nice", "keep"]], [-1, []]] as const)("n = %s returns the top %o", (n, ids) => {
+    expect(rankTasks(tasks, n).map((t) => t.id)).toEqual(ids);
+  });
+
+  it("ranks real taskFit results and passes extra fields through", () => {
+    const fits = [
+      { name: "rare", ...taskFit({ frequency: "monthly", minutes: 10, harm: "high" }) },
+      { name: "daily", ...taskFit({ frequency: "daily", minutes: 30, harm: "low" }) },
+    ];
+    expect(rankTasks(fits, 1)).toEqual([fits[1]]);
   });
 });

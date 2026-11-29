@@ -57,6 +57,28 @@ describe("content/", () => {
   });
 });
 
+describe("crossCheck stage entry points", () => {
+  const { items } = loadContent(contentDir);
+  const stages = items.filter((i) => i.type === "stage");
+
+  it("marks idea, prototype and live on exactly one stage each: idea, requirements, ship", () => {
+    const at = (e: string) => stages.filter((i) => i.type === "stage" && i.data.entry_for?.includes(e as never)).map((i) => i.data.id);
+    expect([at("idea"), at("prototype"), at("live")]).toEqual([["stage/idea"], ["stage/requirements"], ["stage/ship"]]);
+  });
+
+  it("rejects an entry point on two stages or on none", () => {
+    const ship = stages.find((i) => i.data.id === "stage/ship");
+    const operate = stages.find((i) => i.data.id === "stage/operate");
+    if (ship?.type !== "stage" || operate?.type !== "stage") throw new Error("no ship or operate stage");
+    const twice = { ...operate, data: { ...operate.data, entry_for: ["live"] } } as Loaded;
+    expect(crossCheck([...items.filter((i) => i !== operate), twice])).toEqual([
+      'content/stages/: entry_for "live" must be on exactly one stage, found 2 (content/stages/ship.md, content/stages/operate.md)',
+    ]);
+    const none = { ...ship, data: { ...ship.data, entry_for: undefined } } as Loaded;
+    expect(crossCheck([...items.filter((i) => i !== ship), none])).toEqual(['content/stages/: entry_for "live" must be on exactly one stage, found 0']);
+  });
+});
+
 describe("crossCheck picker rules", () => {
   const { items } = loadContent(contentDir);
   it("rejects one constraint id with two labels", () => {
@@ -67,6 +89,30 @@ describe("crossCheck picker rules", () => {
     const bad = { ...p, data: { ...p.data, constraints: [...p.data.constraints, { ...first, label: "another name" }] } } as Loaded;
     expect(crossCheck([...items.filter((i) => i !== p), bad])).toEqual([
       `content/picker-rules.yaml: constraint "${first.id}" has two labels, "${first.label}" and "another name"; use one`,
+    ]);
+  });
+});
+
+describe("crossCheck task playbooks", () => {
+  const { items } = loadContent(contentDir);
+  const domains = items.filter((i) => i.type === "domain");
+
+  it("links every playbook from exactly one starter task in its own domain", () => {
+    const linked = domains.flatMap((d) => (d.type === "domain" ? d.data.tasks.flatMap((t) => (t.playbook ? [t.playbook] : [])) : []));
+    const playbooks = items.flatMap((i) => (i.type === "playbook" ? [i.data.id] : []));
+    expect([...linked].sort()).toEqual([...playbooks].sort());
+  });
+
+  it("rejects a task linked to a missing playbook or one from another domain", () => {
+    const [a, b] = domains;
+    if (a?.type !== "domain" || b?.type !== "domain") throw new Error("need two domains in content/");
+    const other = b.data.tasks.find((t) => t.playbook)?.playbook;
+    if (!other) throw new Error("no linked task");
+    const [t0, t1] = a.data.tasks;
+    const bad = { ...a, data: { ...a.data, tasks: [{ ...t0, playbook: "playbook/nope" }, { ...t1, playbook: other }, ...a.data.tasks.slice(2)] } } as Loaded;
+    expect(crossCheck([...items.filter((i) => i !== a), bad])).toEqual([
+      `content/${a.file}: links to "playbook/nope", which does not exist`,
+      `content/${a.file}: task "${t1?.task}" links to ${other}, which belongs to ${b.data.id}`,
     ]);
   });
 });
@@ -161,6 +207,21 @@ describe("compile", () => {
     expect(out.skills["meeting-notes-to-action-items/SKILL.md"]).toMatch(/## Tell your agent\n\n"[\s\S]*## Last step: human check[\s\S]*## Safety/);
   });
 
+  it("puts no user free text in a shell command: only the skill folder and JSON of fixed choices", () => {
+    // The two JSON arguments are checked by the scripts to hold only allowed answers (script-input.ts).
+    const allowed = new Set(["<this skill's folder>", "<answers as JSON>", "<tasks as a JSON list>"]);
+    let commands = 0;
+    for (const [p, text] of Object.entries(out.skills).filter(([p]) => p.endsWith("SKILL.md"))) {
+      for (const [cmd] of text.matchAll(/`(?:node|npx|bash|sh|python3?)\s[^`]*`/g)) {
+        commands++;
+        for (const [ph] of cmd.matchAll(/<[^>]*>/g)) expect(allowed, `${p}: ${cmd}`).toContain(ph);
+      }
+    }
+    expect(commands).toBe(3);
+    // The task name is free text: the example task JSON must not carry it.
+    expect(out.skills["find-tasks/SKILL.md"]).not.toContain('"task":');
+  });
+
   it("generates the start, plan and find-tasks skills with their references and data", () => {
     const paths = Object.keys(out.skills);
     for (const p of [
@@ -185,6 +246,13 @@ describe("compile", () => {
     expect(Object.keys(data.questions)).toHaveLength(12);
   });
 
+  it("plan: begins at the stage content marks for the user's situation", () => {
+    expect(out.skills["plan/references/stages.md"]).toContain(
+      "## Where to begin\n- Just an idea: start at Idea (stage 1).\n- A prototype: start at Requirements (stage 2).\n- Already live: start at Ship (stage 6).",
+    );
+    expect(out.skills["plan/SKILL.md"]).toContain("Already live? Start at Ship (stage 6): is it safe to put in front of real users?");
+  });
+
   it("start: the decision record carries rough costs and the archetype's draft state (M4 done when)", () => {
     for (const a of out.web.archetypes) {
       const ref = out.skills[`start/references/archetypes/${a.id.slice(10)}.md`] ?? "";
@@ -197,6 +265,10 @@ describe("compile", () => {
     expect(start).toContain("Copy the cost lines and the review line from the archetype file");
     expect(start).toContain("**If `best` is null**");
     expect(start).toContain("ask before you\noverwrite it");
+    expect(start).toContain("use the next free number");
+    expect(start).toContain("file-writing tool, never with shell commands");
+    expect(out.skills["explain/SKILL.md"]).toContain('"Learn more: <card title> (`<card id>`)"');
+    expect(out.skills["explain/SKILL.md"]).toContain('"This is education, not professional advice."');
   });
 
   it("find-tasks: shows the level title next to every reason, never a bare level number (M4 done when)", () => {
@@ -225,6 +297,9 @@ describe("compile", () => {
       const slug = p.id.slice(9);
       expect(out.skills[`${slug}/SKILL.md`]).toMatch(new RegExp(`^---\\nname: ${slug}\\ndescription: ".*"\\nmetadata:\\n  domain: "${p.domain.slice(7)}"\\n---\\n`));
       expect(out.skills["find-tasks/references/domains.md"]).toContain(`\`${slug}\``);
+    }
+    for (const t of out.web.domains.flatMap((d) => d.tasks)) {
+      expect(out.skills["find-tasks/references/domains.md"]).toContain(`- ${t.task} (${t.frequency}, about ${t.minutes} minutes). Playbook: ${t.playbook ? `\`${t.playbook.slice(9)}\`` : "none yet"}.`);
     }
   });
 });

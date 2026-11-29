@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pick } from "@vibe-to-prod/engine/picker";
-import { taskFit } from "@vibe-to-prod/engine/task-fit";
+import { rankTasks, taskFit } from "@vibe-to-prod/engine/task-fit";
 import { harmLevels, type PickerAnswers, type TaskFitInput } from "@vibe-to-prod/schema";
 import { describe, expect, it } from "vitest";
 import { compile, loadContent } from "./index.js";
@@ -46,7 +46,10 @@ describe("plugin scripts stay dependency-free", () => {
     for (const dir of ["review", "start", "find-tasks"]) {
       const folder = join(skills, dir, "scripts");
       for (const f of readdirSync(folder).filter((n) => n.endsWith(".js"))) {
-        for (const m of readFileSync(join(folder, f), "utf8").matchAll(/^\s*(?:import|export)\b[^;]*?from\s+["']([^"']+)["']/gm)) {
+        const text = readFileSync(join(folder, f), "utf8");
+        // Dynamic loads could take any specifier, so none are allowed.
+        expect(text, `${dir}/scripts/${f}`).not.toMatch(/\bimport\(|\brequire\(/);
+        for (const m of text.matchAll(/^\s*(?:(?:import|export)\b[^;]*?from\s+|import\s+)["']([^"']+)["']/gm)) {
           expect(m[1], `${dir}/scripts/${f}`).toMatch(/^(?:node:|\.\/)/);
           if (m[1]?.startsWith("./")) expect(readdirSync(folder), `${dir}/scripts/${f}`).toContain(m[1].slice(2));
         }
@@ -95,18 +98,19 @@ describe("generated plugin script: node vibe-task-fit.js", () => {
     d.tasks.flatMap((t) => harmLevels.map((harm) => ({ task: t.task, frequency: t.frequency, minutes: t.minutes, harm, data_tools: harm === "low" ? ["email", "crm"] : [] }))),
   );
 
-  it("gives every domain starter task the engine's result, plus its level title", () => {
+  it("gives every domain starter task the engine's result and rank, plus its level title", () => {
     const r = node("find-tasks/scripts/vibe-task-fit.js", JSON.stringify(tasks));
     expect(r.status, r.stderr).toBe(0);
     const titles = new Map(web.levels.map((l) => [l.id, l.title]));
     const out = JSON.parse(r.stdout) as Record<string, unknown>[];
-    expect(out).toEqual(tasks.map((t) => ({ task: t.task, ...taskFit(t), levelTitle: titles.get(taskFit(t).levelId) })));
+    const rank = new Map(rankTasks(tasks.map((t, i) => ({ i, ...taskFit(t) }))).map((f, n) => [f.i, n + 1]));
+    expect(out).toEqual(tasks.map((t, i) => ({ task: t.task, ...taskFit(t), levelTitle: titles.get(taskFit(t).levelId), rank: rank.get(i) })));
     for (const row of out) expect(row.levelTitle).toEqual(expect.any(String));
   });
 
   it("takes one task without a list or tools", () => {
     const r = node("find-tasks/scripts/vibe-task-fit.js", '{"frequency":"weekly","minutes":30,"harm":"low"}');
-    expect(JSON.parse(r.stdout)).toEqual([{ task: null, ...taskFit({ frequency: "weekly", minutes: 30, harm: "low" }), levelTitle: "Playbook" }]);
+    expect(JSON.parse(r.stdout)).toEqual([{ task: null, ...taskFit({ frequency: "weekly", minutes: 30, harm: "low" }), levelTitle: "Playbook", rank: 1 }]);
   });
 
   it.each([

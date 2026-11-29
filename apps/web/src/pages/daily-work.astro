@@ -3,22 +3,38 @@ import Base from "../layouts/Base.astro";
 import DraftLabel from "../components/DraftLabel.astro";
 import Next from "../components/Next.astro";
 import { data, slug } from "../lib/content";
+const levelOf = (n: number) => data.levels.find((l) => l.order === n)?.title ?? "";
+const groups = data.domains.map((d) => ({ d, items: data.playbooks.filter((p) => p.domain === d.id) }));
 ---
 <Base title="Make my daily work easier with AI | Vibe to Prod">
 	<h1 class="mt-6 text-4xl">Make my daily work easier with AI</h1>
 	<p class="mt-4 text-muted">Step-by-step playbooks for one task each. AI drafts. You decide.</p>
-	<ul class="mt-8 grid gap-4">
-		{data.playbooks.map((p) => (
-			<li>
-				<a href={`/playbooks/${slug(p.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
-					<span class="font-semibold text-ink">{p.title}</span>
-					<DraftLabel review={p.review} tag />
-					<span class="block text-muted">{p.summary}</span>
-					<span class="block text-muted">Time saved: {p.time_saved}</span>
-				</a>
-			</li>
-		))}
-	</ul>
+	<a href="/start/work" class="mt-6 block min-h-12 rounded-xl border-2 border-accent bg-tint p-4 no-underline hover:brightness-95">
+		<span class="font-semibold text-ink">Not sure where to start? Find my tasks</span>
+		<span class="block text-muted">Tick what you repeat each week. We show the best 3 to hand over.</span>
+	</a>
+	{groups.map(({ d, items }) => (
+		<section class="mt-10" aria-labelledby={`d-${slug(d.id)}`}>
+			<h2 id={`d-${slug(d.id)}`} class="text-2xl">{d.title}</h2>
+			<p class="mt-1 text-muted">{d.summary}</p>
+			<ul class="mt-4 grid gap-4">
+				{items.map((p) => (
+					<li>
+						<a href={`/playbooks/${slug(p.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+							<span class="font-semibold text-ink">{p.title}</span>
+							<DraftLabel review={p.review} tag />
+							<span class="block text-muted">{p.summary}</span>
+							<span class="block text-muted">AI level: {levelOf(p.ladder_level)} (step {p.ladder_level} of 6). Time saved: {p.time_saved}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	))}
 	<p class="mt-8 text-muted">More playbooks are coming soon.</p>
-	{data.playbooks[0] && <Next links={[{ href: `/playbooks/${slug(data.playbooks[0].id)}`, label: `Try the first playbook: ${data.playbooks[0].title}`, note: data.playbooks[0].summary }]} />}
+	<Next links={[
+		{ href: "/start/work", label: "Find the best tasks to hand over", note: "A short quiz about your own work." },
+		{ href: "/ai-ladder", label: "Learn the 6 levels of AI help", note: "Know how much to hand over." },
+		...(data.playbooks[0] ? [{ href: `/playbooks/${slug(data.playbooks[0].id)}`, label: `Try the first playbook: ${data.playbooks[0].title}`, note: data.playbooks[0].summary }] : []),
+	]} />
 </Base>

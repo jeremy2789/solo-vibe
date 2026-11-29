@@ -32,6 +32,13 @@ mark content that no person has checked yet?
   time and a mistake is costly, so it is fine to keep doing it yourself. If you hand it over,
   stop at level 3." Web and plugin show this line, so they say the same thing. `why` only
   describes what the level gives, so it never contradicts the quadrant.
+- **Ranking and playbook links.** `rankTasks` (Start here first, then more minutes a month; ties keep
+  input order) picks the tasks to hand over first, and a domain starter task names its playbook
+  (`playbook: playbook/<id>`), so web and plugin suggest the same tasks and playbooks, not a guess by level.
+- **Where a builder starts is content.** A stage's `entry_for` names the situations that begin
+  there: just an idea at Idea, a prototype at Requirements, already live at Ship (not Operate),
+  because a vibe-coded live app's biggest gap is secrets and the security checklist. The build
+  checks each situation is on exactly one stage; web and plugin read it, so they agree.
 - **Draft state.** Every content file has `review: draft | reviewed`. Agents only write `draft`;
   only a person flips it. The site labels drafts and the build counts them.
 - **Content model changes in M1.** Stage `number` became `order`, and stages gained `output`.

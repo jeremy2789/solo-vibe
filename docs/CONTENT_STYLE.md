@@ -102,6 +102,9 @@ Sections:
 Frontmatter: `id` (`stage/<one of the 8 stage names>`), `title`, `order` (1 to 8, the stage's
 place in the Build track), `question` (the plain question), `output` (what the user keeps),
 `concepts`, `decisions`, `checklist` (concept, decision and check ids), `review`, `last_reviewed`.
+Optional `entry_for`: the situations (`idea`, `prototype`, `live`) that start at this stage. Each
+value sits on exactly one stage (today: idea, requirements, ship); the web and the `plan` skill
+read it, so they always agree.
 Body: free-form `## ` sections (today: `## In plain words`).
 
 ## Decision guide (`content/decisions/`)
@@ -136,7 +139,8 @@ Frontmatter: `id` (`level/<name>`, one of the 6 ladder rungs), `title`, `order` 
 ## Domain (`content/domains/`)
 
 Frontmatter: `id`, `title`, `summary`, `roles`, `tasks` (starter list: `task`, `frequency` as
-`daily`, `weekly`, `monthly` or `rarely`, and `minutes` each time), `data_cautions`,
+`daily`, `weekly`, `monthly` or `rarely`, `minutes` each time, and `playbook` (`playbook/<name>`,
+optional) for the playbook in this domain that does the task; web and plugin suggest it), `data_cautions`,
 `expert_reviewer` (`null` until a practising expert signs it off), `review`, `last_reviewed`.
 
 ## Data files

@@ -4,6 +4,7 @@ title: Ship
 order: 6
 question: Is it safe to put in front of real users?
 output: A passed launch checklist
+entry_for: [live]
 concepts: [concept/security-checklist, concept/domain-and-https, concept/privacy-basics, concept/payments, concept/deployment]
 decisions: []
 checklist: [check/no-privacy-policy]
