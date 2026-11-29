@@ -1,17 +1,17 @@
 # Graph Report - solo-vibe  (2026-11-30)
 
 ## Corpus Check
-- 278 files · ~91,589 words
+- 314 files · ~105,518 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 18 file(s) not represented in the graph (top: (none) 14, .css 2, .example 2)
+- Unclassified: 19 file(s) not represented in the graph (top: (none) 15, .css 2, .example 2)
 
 ## Summary
-- 1781 nodes · 1783 edges · 238 communities (182 shown, 56 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.94)
+- 1987 nodes · 2081 edges · 259 communities (197 shown, 62 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `429a8374`
+- Built from commit: `9198c002`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,7 @@
 - Development plan: idea-to-production guide for vibe coders
 - Vibe to Prod — idea-to-production guide for vibe coders
 - scan.ts
-- index.test.ts
+- clean-vite-spa/package.json
 - package.json
 - mcp/package.json
 - Blog post to newsletter
@@ -66,11 +66,11 @@
 - clean-app/config.js
 - leaky-app/config.js
 - scripts/package.json
-- mcp/AGENTS.md
+- tools.ts
 - evals/README.md
 - clean-app/db.js
 - leaky-app/db.js
-- task-fit.ts
+- task-fit-core.ts
 - plugin/README.md
 - pnpm-workspace.yaml
 - web/package.json
@@ -87,9 +87,9 @@
 - schema/src/index.ts
 - when
 - auth.js
-- picker.ts
+- picker-core.ts
 - Content style guide
-- packages/schema
+- find-tasks/scripts/script-input.js
 - no-error-tracking-app/package.json
 - vendors
 - no-privacy-app/package.json
@@ -235,12 +235,32 @@
 - author.js
 - clean-tested-app
 - clean-static-site/package.json
-- Status
+- start/scripts/script-input.js
 - Vibe to Prod
 - ApplicationController
 - 0004: Package names for scripted checks live in vendors.yaml
 - production
 - main.js
+- script-input.ts
+- The 8 stages
+- AI assistant
+- Automation
+- Internal tool
+- Standard web app
+- Static site
+- Subscription app (SaaS)
+- Start
+- 0005: Plugin skills: flat playbook folders, dependency-free rule scripts
+- Find tasks
+- Contributing
+- Domains, starter tasks and playbooks
+- Plan
+- find-tasks/scripts/package.json
+- start/scripts/package.json
+- +layout.js
+- agents-md-template.md
+- brief-template.md
+- decision-record-template.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `Development plan: idea-to-production guide for vibe coders` - 20 edges
@@ -255,21 +275,21 @@
 10. `FAQ from recent tickets` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Decision` --references--> `pick()`  [INFERRED]
-  docs/decisions/0003-picker-and-task-fit.md → packages/engine/src/picker.ts
+- `apps/mcp` --references--> `pick()`  [INFERRED]
+  apps/mcp/AGENTS.md → packages/engine/src/picker.ts
 - `v0.1 progress` --references--> `pick()`  [INFERRED]
   docs/STATUS.md → packages/engine/src/picker.ts
 - `Decision` --references--> `taskFit()`  [INFERRED]
   docs/decisions/0003-picker-and-task-fit.md → packages/engine/src/task-fit.ts
-- `v0.1 progress` --references--> `taskFit()`  [INFERRED]
-  docs/STATUS.md → packages/engine/src/task-fit.ts
-- `Decision` --references--> `When`  [INFERRED]
-  docs/decisions/0003-picker-and-task-fit.md → packages/schema/src/index.ts
+- `Decision` --references--> `pick()`  [INFERRED]
+  docs/decisions/0003-picker-and-task-fit.md → packages/engine/src/picker.ts
+- `apps/mcp` --references--> `taskFit()`  [INFERRED]
+  apps/mcp/AGENTS.md → packages/engine/src/task-fit.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (238 total, 56 thin omitted)
+## Communities (259 total, 62 thin omitted)
 
 ### Community 0 - "Development plan: idea-to-production guide for vibe coders"
 Cohesion: 0.10
@@ -280,20 +300,20 @@ Cohesion: 0.20
 Nodes (9): Agents, API keys and secrets, Architecture in one breath, CodeGraph, Commands, graphify, Rules, Rules for agents (+1 more)
 
 ### Community 2 - "scan.ts"
-Cohesion: 0.06
-Nodes (45): cases, data, root, hasGitAbove(), readRepo(), skipDirs, Finding, isIgnored() (+37 more)
+Cohesion: 0.05
+Nodes (48): cases, data, root, hasGitAbove(), readRepo(), skipDirs, Budget, Finding (+40 more)
 
-### Community 3 - "index.test.ts"
-Cohesion: 0.24
-Nodes (10): ContentError, parseContent(), parseYamlFile(), PickerRules, requiredSections(), splitFrontmatter(), splitSections(), invalid (+2 more)
+### Community 3 - "clean-vite-spa/package.json"
+Cohesion: 0.10
+Nodes (24): router, dependencies, react@^19.0.0, react-dom@^19.0.0, react-router-dom@^7.0.0, devDependencies, @sveltejs/adapter-static@^3.0.0, vite@^6.0.0 (+16 more)
 
 ### Community 4 - "package.json"
 Cohesion: 0.10
 Nodes (24): devDependencies, @biomejs/biome@2.6.9, @changesets/cli@3.1.0, turbo@2.11.13, @types/node@^22.0.0, typescript@7.0.2, vitest@5.1.2, engines (+16 more)
 
 ### Community 5 - "mcp/package.json"
-Cohesion: 0.08
-Nodes (31): bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, zod@4.6.7, description, devDependencies, @vibe-to-prod/build@workspace:* (+23 more)
+Cohesion: 0.10
+Nodes (23): bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, @vibe-to-prod/engine@workspace:*, @vibe-to-prod/schema@workspace:*, zod@4.6.7, description (+15 more)
 
 ### Community 6 - "Blog post to newsletter"
 Cohesion: 0.17
@@ -436,8 +456,8 @@ Cohesion: 0.40
 Nodes (4): Cards, Explain, How to explain, Safety
 
 ### Community 41 - "Review"
-Cohesion: 0.40
-Nodes (4): Checks, Review, Safety, Steps
+Cohesion: 0.33
+Nodes (5): Checks, Report format, Review, Safety, Steps
 
 ### Community 42 - "Security"
 Cohesion: 0.40
@@ -455,9 +475,13 @@ Nodes (6): dependencies, @sentry/node@^9.0.0, @sentry/node, name, private, type
 Cohesion: 0.50
 Nodes (3): name, private, type
 
-### Community 54 - "task-fit.ts"
-Cohesion: 0.22
-Nodes (9): highTimeMinutes, LadderLevel, Quadrant, reason, runsPerMonth, TaskFitResult, why, levelSlugs (+1 more)
+### Community 50 - "tools.ts"
+Cohesion: 0.20
+Nodes (16): index, createServer(), json(), readOnly, checkTaskFit(), count(), getCheck(), getCheckInput (+8 more)
+
+### Community 54 - "task-fit-core.ts"
+Cohesion: 0.15
+Nodes (15): apps/mcp, v0.1 progress, packages/engine, highTimeMinutes, LadderLevel, levelSlugs, Quadrant, reason (+7 more)
 
 ### Community 61 - "web/package.json"
 Cohesion: 0.06
@@ -496,24 +520,24 @@ Cohesion: 0.50
 Nodes (3): name, private, type
 
 ### Community 73 - "schema/src/index.ts"
-Cohesion: 0.08
-Nodes (20): base, ContentItem, ContentType, Cost, dataTools, harmLevels, list, MatchRule (+12 more)
+Cohesion: 0.06
+Nodes (39): packages/schema, base, Check, Concept, ContentError, ContentItem, ContentType, Cost (+31 more)
 
 ### Community 74 - "when"
 Cohesion: 0.10
 Nodes (19): constraints, because, id, label, when, last_reviewed, review, ai (+11 more)
 
-### Community 76 - "picker.ts"
-Cohesion: 0.21
-Nodes (11): ArchetypeMatch, Constraint, fires(), pick(), PickerData, PickerResult, score(), data (+3 more)
+### Community 76 - "picker-core.ts"
+Cohesion: 0.20
+Nodes (14): Decision, ArchetypeMatch, Constraint, fires(), pickChecked(), PickerData, PickerResult, score() (+6 more)
 
 ### Community 77 - "Content style guide"
 Cohesion: 0.14
 Nodes (14): AI level (`content/levels/`), Archetype (`content/archetypes/`), Before you open a pull request, Check (`content/checks/`), Concept card (`content/concepts/`), Content style guide, Data files, Decision guide (`content/decisions/`) (+6 more)
 
-### Community 78 - "packages/schema"
-Cohesion: 0.22
-Nodes (8): packages/schema, Check, Concept, Decision, Domain, Level, Playbook, Stage
+### Community 78 - "find-tasks/scripts/script-input.js"
+Cohesion: 0.20
+Nodes (14): checkAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf(), run(), taskKeys (+6 more)
 
 ### Community 79 - "no-error-tracking-app/package.json"
 Cohesion: 0.20
@@ -528,8 +552,8 @@ Cohesion: 0.33
 Nodes (6): dependencies, pino@^9.0.0, name, private, type, pino
 
 ### Community 82 - "0003: Picker and task-fit are rules over content data"
-Cohesion: 0.25
-Nodes (7): 0003: Picker and task-fit are rules over content data, Approved by the tech lead (2026-11-30), Decision, Question, Revisit when, Trade-offs, When
+Cohesion: 0.33
+Nodes (5): 0003: Picker and task-fit are rules over content data, Approved by the tech lead (2026-11-30), Question, Revisit when, Trade-offs
 
 ### Community 83 - "untested-auth-app/package.json"
 Cohesion: 0.33
@@ -924,8 +948,8 @@ Cohesion: 0.29
 Nodes (6): How to fix, How to tell, No backups, or a restore never tested, Tell your agent, What's wrong, Why it matters
 
 ### Community 205 - "Contributing"
-Cohesion: 0.20
-Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
+Cohesion: 0.22
+Nodes (4): Done, Known limits, Next, Status
 
 ### Community 206 - "Testing directly on the live app"
 Cohesion: 0.29
@@ -983,9 +1007,9 @@ Nodes (4): How to fix, Tell your agent, What's wrong, Why it matters
 Cohesion: 0.20
 Nodes (10): devDependencies, vite@^6.0.0, vite, name, private, scripts, build, dev (+2 more)
 
-### Community 228 - "Status"
-Cohesion: 0.25
-Nodes (7): Done, Known limits, Next, Status, v0.1 progress, packages/engine, taskFit()
+### Community 228 - "start/scripts/script-input.js"
+Cohesion: 0.30
+Nodes (11): fires(), pickChecked(), score(), checkAnswers(), checkTask(), isObject(), jsonArg(), listOf() (+3 more)
 
 ### Community 229 - "Vibe to Prod"
 Cohesion: 0.29
@@ -999,25 +1023,81 @@ Nodes (5): 0004: Package names for scripted checks live in vendors.yaml, Decisio
 Cohesion: 0.50
 Nodes (3): production, adapter, url
 
+### Community 238 - "script-input.ts"
+Cohesion: 0.36
+Nodes (9): Allowed, checkAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf(), run() (+1 more)
+
+### Community 239 - "The 8 stages"
+Cohesion: 0.20
+Nodes (9): 1. Idea, 2. Requirements, 3. System design, 4. Setup, 5. Build, 6. Ship, 7. Operate, 8. Evolve (+1 more)
+
+### Community 240 - "AI assistant"
+Cohesion: 0.20
+Nodes (9): AI assistant, Custom: Your own search pipeline and test sets for answer quality, only with a developer, In plain words, Lines for the decision record, Outgrow signals, Simplest: A web app that calls a model API, with usage limits, Stack tiers, Standard: A full-stack app with search by meaning over your documents and cost tracking (+1 more)
+
+### Community 241 - "Automation"
+Cohesion: 0.20
+Nodes (9): Automation, Custom: A self-hosted workflow server, only with a developer, In plain words, Lines for the decision record, Outgrow signals, Simplest: A no-code workflow tool that connects your apps, Stack tiers, Standard: Small scheduled functions in Git, with keys kept as secrets (+1 more)
+
+### Community 242 - "Internal tool"
+Cohesion: 0.20
+Nodes (9): Custom: A full web app with your own access rules, only with a developer, In plain words, Internal tool, Lines for the decision record, Outgrow signals, Simplest: A no-code app on a spreadsheet-style database, Stack tiers, Standard: A managed backend with sign-in, plus a simple screen (+1 more)
+
+### Community 243 - "Standard web app"
+Cohesion: 0.20
+Nodes (9): Custom: Your own servers and background workers, only with a developer, In plain words, Lines for the decision record, Outgrow signals, Simplest: A managed backend with sign-in, and a hosted front end, Stack tiers, Standard: A full-stack framework, managed Postgres and a sign-in service, Standard web app (+1 more)
+
+### Community 244 - "Static site"
+Cohesion: 0.20
+Nodes (9): Custom: A hand-built site with your own build steps, only with a developer, In plain words, Lines for the decision record, Outgrow signals, Simplest: A site builder or static hosting, plus a form service, Stack tiers, Standard: A static site framework in Git, deployed on each change, Static site (+1 more)
+
+### Community 245 - "Subscription app (SaaS)"
+Cohesion: 0.20
+Nodes (9): Custom: Your own billing logic, audit logs and company sign-in, only with a developer, In plain words, Lines for the decision record, Outgrow signals, Simplest: A managed backend with sign-in, plus a hosted payment page, Stack tiers, Standard: A full-stack framework with each customer's data kept apart (multi-tenant), Subscription app (SaaS) (+1 more)
+
+### Community 246 - "Start"
+Cohesion: 0.22
+Nodes (8): Before you write anything, How much to run yourself (stack tier), Learn more, Questions, Safety, Shapes the picker knows, Start, Steps
+
+### Community 247 - "0005: Plugin skills: flat playbook folders, dependency-free rule scripts"
+Cohesion: 0.33
+Nodes (5): 0005: Plugin skills: flat playbook folders, dependency-free rule scripts, Decision, Question, Revisit when, Trade-offs
+
+### Community 248 - "Find tasks"
+Cohesion: 0.33
+Nodes (5): AI levels, Find tasks, Quadrants, Safety, Steps
+
+### Community 249 - "Contributing"
+Cohesion: 0.40
+Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
+
+### Community 250 - "Domains, starter tasks and playbooks"
+Cohesion: 0.40
+Nodes (4): Customer support, Domains, starter tasks and playbooks, Marketing and content, Operations and admin
+
+### Community 251 - "Plan"
+Cohesion: 0.40
+Nodes (4): Output format, Plan, Safety, Steps
+
 ## Knowledge Gaps
 - **8 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict`, `clean-tested-app`, `./tsconfig.json` (+3 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1331 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **56 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1436 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **62 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Status` connect `Status` to `Contributing`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `Status` connect `Contributing` to `task-fit-core.ts`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `packages/schema` (e.g. with `Archetype` and `Check`) actually correct?**
   _`packages/schema` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Development plan: idea-to-production guide for vibe coders` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `v0.1 progress` connect `Status` to `picker.ts`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `v0.1 progress` connect `task-fit-core.ts` to `picker-core.ts`, `Contributing`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `scan.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.058469945355191254 - nodes in this community are weakly interconnected._
-- **Why does `taskFit()` connect `Status` to `0003: Picker and task-fit are rules over content data`, `task-fit.ts`?**
-  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+  _Cohesion score 0.05427547363031234 - nodes in this community are weakly interconnected._
+- **Why does `pick()` connect `picker-core.ts` to `tools.ts`, `task-fit-core.ts`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
