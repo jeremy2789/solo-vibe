@@ -1,17 +1,17 @@
 # Graph Report - solo-vibe  (2026-11-30)
 
 ## Corpus Check
-- 141 files · ~39,277 words
+- 141 files · ~40,243 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 6, .example 2, .css 1)
 
 ## Summary
-- 868 nodes · 962 edges · 110 communities (67 shown, 43 thin omitted)
+- 869 nodes · 965 edges · 109 communities (66 shown, 43 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 23 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6a6d8507`
+- Built from commit: `7f306b8c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,6 @@
 - index.test.ts
 - package.json
 - mcp/package.json
-- server.ts
 - steps
 - schema/package.json
 - biome.json
@@ -148,7 +147,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (110 total, 43 thin omitted)
+## Communities (109 total, 43 thin omitted)
 
 ### Community 0 - "Development plan: idea-to-production guide for vibe coders"
 Cohesion: 0.10
@@ -171,12 +170,8 @@ Cohesion: 0.10
 Nodes (24): devDependencies, @biomejs/biome@2.6.9, @changesets/cli@3.1.0, turbo@2.11.13, @types/node@^22.0.0, typescript@7.0.2, vitest@5.1.2, engines (+16 more)
 
 ### Community 5 - "mcp/package.json"
-Cohesion: 0.11
-Nodes (20): bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, zod@4.6.7, description, devDependencies, @vibe-to-prod/build@workspace:* (+12 more)
-
-### Community 6 - "server.ts"
-Cohesion: 0.22
-Nodes (11): index, createServer(), json(), readOnly, count(), getCheck(), getCheckInput, listChecks() (+3 more)
+Cohesion: 0.08
+Nodes (31): bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, zod@4.6.7, description, devDependencies, @vibe-to-prod/build@workspace:* (+23 more)
 
 ### Community 7 - "steps"
 Cohesion: 0.10
@@ -336,7 +331,7 @@ Nodes (3): name, private, type
 
 ### Community 54 - "task-fit.ts"
 Cohesion: 0.16
-Nodes (12): packages/engine, cap, capWhy, highTimeMinutes, LadderLevel, Quadrant, runsPerMonth, taskFit() (+4 more)
+Nodes (12): v0.1 progress, packages/engine, highTimeMinutes, LadderLevel, Quadrant, reason, runsPerMonth, taskFit() (+4 more)
 
 ### Community 61 - "web/package.json"
 Cohesion: 0.06
@@ -403,8 +398,8 @@ Cohesion: 0.25
 Nodes (7): last_reviewed, review, vendors, id, name, url, what
 
 ### Community 82 - "0003: Picker and task-fit are rules over content data"
-Cohesion: 0.29
-Nodes (6): 0003: Picker and task-fit are rules over content data, Decision, Question, Revisit when, Trade-offs, When
+Cohesion: 0.25
+Nodes (7): 0003: Picker and task-fit are rules over content data, Approved by the tech lead (2026-11-30), Decision, Question, Revisit when, Trade-offs, When
 
 ### Community 83 - "Vibe to Prod"
 Cohesion: 0.29
@@ -415,8 +410,8 @@ Cohesion: 0.40
 Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
 
 ### Community 85 - "Status"
-Cohesion: 0.40
-Nodes (5): Done, Known limits, Next, Status, v0.1 progress
+Cohesion: 0.50
+Nodes (4): Done, Known limits, Next, Status
 
 ## Knowledge Gaps
 - **7 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict`, `./tsconfig.json`, `../../tsconfig.base.json` (+2 more)
@@ -426,7 +421,7 @@ Nodes (5): Done, Known limits, Next, Status, v0.1 progress
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Status` connect `Status` to `CONTRIBUTING.md`?**
+- **Why does `Status` connect `Status` to `CONTRIBUTING.md`, `task-fit.ts`?**
   _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `packages/schema` (e.g. with `Archetype` and `Check`) actually correct?**
   _`packages/schema` has 15 INFERRED edges - model-reasoned connections that need verification._
@@ -434,9 +429,9 @@ _Questions this graph is uniquely positioned to answer:_
   _7 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Development plan: idea-to-production guide for vibe coders` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `v0.1 progress` connect `Status` to `picker.ts`, `task-fit.ts`?**
+- **Why does `v0.1 progress` connect `task-fit.ts` to `picker.ts`, `Status`?**
   _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Should `scan.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.07641196013289037 - nodes in this community are weakly interconnected._
-- **Why does `taskFit()` connect `task-fit.ts` to `0003: Picker and task-fit are rules over content data`, `Status`?**
+- **Why does `taskFit()` connect `task-fit.ts` to `0003: Picker and task-fit are rules over content data`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
