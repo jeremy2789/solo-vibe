@@ -1,17 +1,17 @@
 # Graph Report - solo-vibe  (2026-11-30)
 
 ## Corpus Check
-- 141 files · ~40,243 words
+- 278 files · ~91,589 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 9 file(s) not represented in the graph (top: (none) 6, .example 2, .css 1)
+- Unclassified: 18 file(s) not represented in the graph (top: (none) 14, .css 2, .example 2)
 
 ## Summary
-- 869 nodes · 965 edges · 109 communities (66 shown, 43 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 23 edges (avg confidence: 0.95)
+- 1781 nodes · 1783 edges · 238 communities (182 shown, 56 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7f306b8c`
+- Built from commit: `429a8374`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,6 +22,7 @@
 - index.test.ts
 - package.json
 - mcp/package.json
+- Blog post to newsletter
 - steps
 - schema/package.json
 - biome.json
@@ -89,12 +90,13 @@
 - picker.ts
 - Content style guide
 - packages/schema
-- Milestones (each: build → QA → tech lead review loop → commit + push)
+- no-error-tracking-app/package.json
 - vendors
+- no-privacy-app/package.json
 - 0003: Picker and task-fit are rules over content data
-- Vibe to Prod
-- Contributing
-- Status
+- untested-auth-app/package.json
+- Campaign recap
+- Destructive database change without a migration
 - ai-assistant.md
 - automation.md
 - internal-tool.md
@@ -119,6 +121,126 @@
 - setup.md
 - ship.md
 - system-design.md
+- Clean a spreadsheet
+- Daily ticket digest
+- FAQ from recent tickets
+- Find meeting times
+- Long piece to short posts
+- Product or event description
+- Sort and tag new tickets
+- Weekly social calendar
+- Weekly status update
+- Weekly top issues summary
+- Write an SOP
+- blog-post-to-newsletter.md
+- campaign-recap.md
+- clean-a-spreadsheet.md
+- daily-ticket-digest.md
+- faq-from-recent-tickets.md
+- find-meeting-times.md
+- long-piece-to-short-posts.md
+- product-or-event-description.md
+- sort-and-tag-tickets.md
+- weekly-social-calendar.md
+- weekly-status-update.md
+- weekly-top-issues-summary.md
+- write-an-sop.md
+- Rules for your agent (AGENTS.md)
+- Seeing how people use it (analytics)
+- How programs talk to each other (APIs)
+- Writing down big choices (architecture decision record)
+- Who can see and change what (authorization)
+- What it costs to run (running costs)
+- The shape of your data (data model)
+- How private your data is (data sensitivity)
+- Where data lives (database)
+- Keeping add-ons up to date (dependency updates)
+- Bringing in a developer (developer handoff)
+- Your web address and the padlock (domain and HTTPS)
+- Test and live environments
+- Error tracking (knowing when it breaks)
+- Front end and back end
+- Where your app runs (hosting)
+- When things break (incidents)
+- Your app's diary (logs)
+- Build it or rent it (managed services)
+- Database changes (migrations)
+- The smallest useful version (MVP scope)
+- How well it must work (non-functional needs)
+- Taking payments safely
+- Privacy basics (personal data and a privacy policy)
+- The problem you solve (problem statement)
+- Handling more users (scaling)
+- Security checklist before launch
+- Building in small steps
+- Describing what to build (specs)
+- How you know it works (success metric)
+- Who it is for (target user)
+- Shortcuts that cost you later (tech debt)
+- Automatic tests (testing basics)
+- Knowing when it is down (uptime monitoring)
+- What users need to do (user stories)
+- concepts/agents-md.md
+- concepts/analytics.md
+- concepts/apis.md
+- concepts/architecture-decision-record.md
+- concepts/authorization.md
+- concepts/costs.md
+- concepts/data-model.md
+- concepts/data-sensitivity.md
+- concepts/database.md
+- concepts/dependency-updates.md
+- concepts/developer-handoff.md
+- concepts/domain-and-https.md
+- concepts/environments.md
+- concepts/error-tracking.md
+- concepts/frontend-backend.md
+- concepts/hosting.md
+- concepts/incidents.md
+- concepts/logs.md
+- concepts/managed-services.md
+- concepts/migrations.md
+- concepts/mvp-scope.md
+- concepts/non-functional-needs.md
+- concepts/payments.md
+- concepts/privacy-basics.md
+- concepts/problem-statement.md
+- concepts/scaling.md
+- concepts/security-checklist.md
+- concepts/small-steps.md
+- concepts/specs.md
+- concepts/success-metric.md
+- concepts/target-user.md
+- concepts/tech-debt.md
+- concepts/testing-basics.md
+- concepts/uptime-monitoring.md
+- concepts/user-stories.md
+- No backups, or a restore never tested
+- Contributing
+- Testing directly on the live app
+- Dependencies with known security holes
+- checks/destructive-migration.md
+- checks/no-backups.md
+- checks/single-environment.md
+- checks/vulnerable-dependencies.md
+- No tests on login or payment code
+- No error tracking or logs
+- Personal data without a privacy policy
+- Milestones (each: build → QA → tech lead review loop → commit + push)
+- checks/no-auth-payment-tests.md
+- checks/no-error-tracking.md
+- checks/no-privacy-policy.md
+- check_password
+- total
+- author.js
+- clean-tested-app
+- clean-static-site/package.json
+- Status
+- Vibe to Prod
+- ApplicationController
+- 0004: Package names for scripted checks live in vendors.yaml
+- production
+- main.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `Development plan: idea-to-production guide for vibe coders` - 20 edges
@@ -126,11 +248,11 @@
 3. `compilerOptions` - 15 edges
 4. `Content style guide` - 14 edges
 5. `when` - 13 edges
-6. `Meeting notes to action items` - 11 edges
-7. `Reply to a customer in our tone` - 11 edges
-8. `slug()` - 9 edges
-9. `Best practices` - 9 edges
-10. `Contributor Covenant Code of Conduct` - 8 edges
+6. `Blog post to newsletter` - 11 edges
+7. `Campaign recap` - 11 edges
+8. `Clean a spreadsheet` - 11 edges
+9. `Daily ticket digest` - 11 edges
+10. `FAQ from recent tickets` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Decision` --references--> `pick()`  [INFERRED]
@@ -147,7 +269,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (109 total, 43 thin omitted)
+## Communities (238 total, 56 thin omitted)
 
 ### Community 0 - "Development plan: idea-to-production guide for vibe coders"
 Cohesion: 0.10
@@ -158,12 +280,12 @@ Cohesion: 0.20
 Nodes (9): Agents, API keys and secrets, Architecture in one breath, CodeGraph, Commands, graphify, Rules, Rules for agents (+1 more)
 
 ### Community 2 - "scan.ts"
-Cohesion: 0.08
-Nodes (27): cases, root, hasGitAbove(), readRepo(), skipDirs, Finding, isIgnored(), RepoFile (+19 more)
+Cohesion: 0.06
+Nodes (45): cases, data, root, hasGitAbove(), readRepo(), skipDirs, Finding, isIgnored() (+37 more)
 
 ### Community 3 - "index.test.ts"
-Cohesion: 0.31
-Nodes (8): ContentError, parseContent(), parseYamlFile(), splitFrontmatter(), splitSections(), invalid, valid, validate()
+Cohesion: 0.24
+Nodes (10): ContentError, parseContent(), parseYamlFile(), PickerRules, requiredSections(), splitFrontmatter(), splitSections(), invalid (+2 more)
 
 ### Community 4 - "package.json"
 Cohesion: 0.10
@@ -172,6 +294,10 @@ Nodes (24): devDependencies, @biomejs/biome@2.6.9, @changesets/cli@3.1.0, turbo@
 ### Community 5 - "mcp/package.json"
 Cohesion: 0.08
 Nodes (31): bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, zod@4.6.7, description, devDependencies, @vibe-to-prod/build@workspace:* (+23 more)
+
+### Community 6 - "Blog post to newsletter"
+Cohesion: 0.17
+Nodes (11): Blog post to newsletter, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
 
 ### Community 7 - "steps"
 Cohesion: 0.10
@@ -235,7 +361,7 @@ Nodes (7): Data rules, Last step: human check, Output format, Review checklist, 
 
 ### Community 22 - "Login and access rules (authentication and authorization)"
 Cohesion: 0.29
-Nodes (6): In plain words, Login and access rules (authentication and authorization), Tell your agent, What goes wrong without it, Why it matters, Your decision
+Nodes (6): In plain words, Logging in (authentication), Tell your agent, What goes wrong without it, Why it matters, Your decision
 
 ### Community 23 - "Backups and restore"
 Cohesion: 0.29
@@ -322,16 +448,16 @@ Cohesion: 0.40
 Nodes (3): About this project, Commands, Rules
 
 ### Community 44 - "clean-app/package.json"
-Cohesion: 0.50
-Nodes (3): name, private, type
+Cohesion: 0.33
+Nodes (6): dependencies, @sentry/node@^9.0.0, @sentry/node, name, private, type
 
 ### Community 45 - "leaky-app/package.json"
 Cohesion: 0.50
 Nodes (3): name, private, type
 
 ### Community 54 - "task-fit.ts"
-Cohesion: 0.16
-Nodes (12): v0.1 progress, packages/engine, highTimeMinutes, LadderLevel, Quadrant, reason, runsPerMonth, taskFit() (+4 more)
+Cohesion: 0.22
+Nodes (9): highTimeMinutes, LadderLevel, Quadrant, reason, runsPerMonth, TaskFitResult, why, levelSlugs (+1 more)
 
 ### Community 61 - "web/package.json"
 Cohesion: 0.06
@@ -362,8 +488,8 @@ Cohesion: 0.33
 Nodes (5): 0002: Copy-paste prompt on every playbook, Decision, Question, Revisit when, Trade-offs
 
 ### Community 69 - "clean-lookalikes/package.json"
-Cohesion: 0.50
-Nodes (3): name, private, type
+Cohesion: 0.33
+Nodes (6): dependencies, winston@^3.17.0, name, private, type, winston
 
 ### Community 70 - "leaky-nested/package.json"
 Cohesion: 0.50
@@ -386,52 +512,512 @@ Cohesion: 0.14
 Nodes (14): AI level (`content/levels/`), Archetype (`content/archetypes/`), Before you open a pull request, Check (`content/checks/`), Concept card (`content/concepts/`), Content style guide, Data files, Decision guide (`content/decisions/`) (+6 more)
 
 ### Community 78 - "packages/schema"
-Cohesion: 0.17
-Nodes (11): packages/schema, Check, Concept, Decision, Domain, Level, PickerRules, Playbook (+3 more)
+Cohesion: 0.22
+Nodes (8): packages/schema, Check, Concept, Decision, Domain, Level, Playbook, Stage
 
-### Community 79 - "Milestones (each: build → QA → tech lead review loop → commit + push)"
+### Community 79 - "no-error-tracking-app/package.json"
 Cohesion: 0.20
-Nodes (9): Decisions for this release, M1 Content model and engine, M2 Build-track content, M3 Work-track content, M4 Agent plugin skills, M5 Web platform, M6 Release gate, Milestones (each: build → QA → tech lead review loop → commit + push) (+1 more)
+Nodes (10): dependencies, express@^5.1.0, pino-pretty@^13.0.0, name, _note, private, type, app (+2 more)
 
 ### Community 80 - "vendors"
-Cohesion: 0.25
-Nodes (7): last_reviewed, review, vendors, id, name, url, what
+Cohesion: 0.20
+Nodes (9): last_reviewed, check/no-error-tracking, review, vendors, id, name, packages, url (+1 more)
+
+### Community 81 - "no-privacy-app/package.json"
+Cohesion: 0.33
+Nodes (6): dependencies, pino@^9.0.0, name, private, type, pino
 
 ### Community 82 - "0003: Picker and task-fit are rules over content data"
 Cohesion: 0.25
 Nodes (7): 0003: Picker and task-fit are rules over content data, Approved by the tech lead (2026-11-30), Decision, Question, Revisit when, Trade-offs, When
 
-### Community 83 - "Vibe to Prod"
+### Community 83 - "untested-auth-app/package.json"
+Cohesion: 0.33
+Nodes (6): dependencies, @sentry/node@^9.0.0, @sentry/node, name, private, type
+
+### Community 84 - "Campaign recap"
+Cohesion: 0.17
+Nodes (11): Campaign recap, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 85 - "Destructive database change without a migration"
+Cohesion: 0.29
+Nodes (6): Destructive database change without a migration, How to fix, How to tell, Tell your agent, What's wrong, Why it matters
+
+### Community 110 - "Clean a spreadsheet"
+Cohesion: 0.17
+Nodes (11): Clean a spreadsheet, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 111 - "Daily ticket digest"
+Cohesion: 0.17
+Nodes (11): Daily ticket digest, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 112 - "FAQ from recent tickets"
+Cohesion: 0.17
+Nodes (11): Data rules, FAQ from recent tickets, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 113 - "Find meeting times"
+Cohesion: 0.17
+Nodes (11): Data rules, Find meeting times, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 114 - "Long piece to short posts"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Long piece to short posts, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 115 - "Product or event description"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Product or event description, Review checklist, Safety, Steps (+3 more)
+
+### Community 116 - "Sort and tag new tickets"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Sort and tag new tickets, Steps (+3 more)
+
+### Community 117 - "Weekly social calendar"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps, Tell your agent (+3 more)
+
+### Community 118 - "Weekly status update"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps, Tell your agent (+3 more)
+
+### Community 119 - "Weekly top issues summary"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps, Tell your agent (+3 more)
+
+### Community 120 - "Write an SOP"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps, Tell your agent (+3 more)
+
+### Community 121 - "blog-post-to-newsletter.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 122 - "campaign-recap.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 123 - "clean-a-spreadsheet.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 124 - "daily-ticket-digest.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 125 - "faq-from-recent-tickets.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 126 - "find-meeting-times.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 127 - "long-piece-to-short-posts.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 128 - "product-or-event-description.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 129 - "sort-and-tag-tickets.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 130 - "weekly-social-calendar.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 131 - "weekly-status-update.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 132 - "weekly-top-issues-summary.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 133 - "write-an-sop.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 134 - "Rules for your agent (AGENTS.md)"
+Cohesion: 0.29
+Nodes (6): In plain words, Rules for your agent (AGENTS.md), Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 135 - "Seeing how people use it (analytics)"
+Cohesion: 0.29
+Nodes (6): In plain words, Seeing how people use it (analytics), Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 136 - "How programs talk to each other (APIs)"
+Cohesion: 0.29
+Nodes (6): How programs talk to each other (APIs), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 137 - "Writing down big choices (architecture decision record)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, Why it matters, Writing down big choices (architecture decision record), Your decision
+
+### Community 138 - "Who can see and change what (authorization)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, Who can see and change what (authorization), Why it matters, Your decision
+
+### Community 139 - "What it costs to run (running costs)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, What it costs to run (running costs), Why it matters, Your decision
+
+### Community 140 - "The shape of your data (data model)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, The shape of your data (data model), What goes wrong without it, Why it matters, Your decision
+
+### Community 141 - "How private your data is (data sensitivity)"
+Cohesion: 0.29
+Nodes (6): How private your data is (data sensitivity), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 142 - "Where data lives (database)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, Where data lives (database), Why it matters, Your decision
+
+### Community 143 - "Keeping add-ons up to date (dependency updates)"
+Cohesion: 0.29
+Nodes (6): In plain words, Keeping add-ons up to date (dependency updates), Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 144 - "Bringing in a developer (developer handoff)"
+Cohesion: 0.29
+Nodes (6): Bringing in a developer (developer handoff), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 145 - "Your web address and the padlock (domain and HTTPS)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision, Your web address and the padlock (domain and HTTPS)
+
+### Community 146 - "Test and live environments"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, Test and live environments, What goes wrong without it, Why it matters, Your decision
+
+### Community 147 - "Error tracking (knowing when it breaks)"
+Cohesion: 0.29
+Nodes (6): Error tracking (knowing when it breaks), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 148 - "Front end and back end"
+Cohesion: 0.29
+Nodes (6): Front end and back end, In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 149 - "Where your app runs (hosting)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, Where your app runs (hosting), Why it matters, Your decision
+
+### Community 150 - "When things break (incidents)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, When things break (incidents), Why it matters, Your decision
+
+### Community 151 - "Your app's diary (logs)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your app's diary (logs), Your decision
+
+### Community 152 - "Build it or rent it (managed services)"
+Cohesion: 0.29
+Nodes (6): Build it or rent it (managed services), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 153 - "Database changes (migrations)"
+Cohesion: 0.29
+Nodes (6): Database changes (migrations), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 154 - "The smallest useful version (MVP scope)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, The smallest useful version (MVP scope), What goes wrong without it, Why it matters, Your decision
+
+### Community 155 - "How well it must work (non-functional needs)"
+Cohesion: 0.29
+Nodes (6): How well it must work (non-functional needs), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 156 - "Taking payments safely"
+Cohesion: 0.29
+Nodes (6): In plain words, Taking payments safely, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 157 - "Privacy basics (personal data and a privacy policy)"
+Cohesion: 0.29
+Nodes (6): In plain words, Privacy basics (personal data and a privacy policy), Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 158 - "The problem you solve (problem statement)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, The problem you solve (problem statement), What goes wrong without it, Why it matters, Your decision
+
+### Community 159 - "Handling more users (scaling)"
+Cohesion: 0.29
+Nodes (6): Handling more users (scaling), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 160 - "Security checklist before launch"
+Cohesion: 0.29
+Nodes (6): In plain words, Security checklist before launch, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 161 - "Building in small steps"
+Cohesion: 0.29
+Nodes (6): Building in small steps, In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 162 - "Describing what to build (specs)"
+Cohesion: 0.29
+Nodes (6): Describing what to build (specs), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 163 - "How you know it works (success metric)"
+Cohesion: 0.29
+Nodes (6): How you know it works (success metric), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 164 - "Who it is for (target user)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, Who it is for (target user), Why it matters, Your decision
+
+### Community 165 - "Shortcuts that cost you later (tech debt)"
+Cohesion: 0.29
+Nodes (6): In plain words, Shortcuts that cost you later (tech debt), Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 166 - "Automatic tests (testing basics)"
+Cohesion: 0.29
+Nodes (6): Automatic tests (testing basics), In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 167 - "Knowing when it is down (uptime monitoring)"
+Cohesion: 0.29
+Nodes (6): In plain words, Knowing when it is down (uptime monitoring), Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 168 - "What users need to do (user stories)"
+Cohesion: 0.29
+Nodes (6): In plain words, Tell your agent, What goes wrong without it, What users need to do (user stories), Why it matters, Your decision
+
+### Community 169 - "concepts/agents-md.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 170 - "concepts/analytics.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 171 - "concepts/apis.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 172 - "concepts/architecture-decision-record.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 173 - "concepts/authorization.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 174 - "concepts/costs.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 175 - "concepts/data-model.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 176 - "concepts/data-sensitivity.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 177 - "concepts/database.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 178 - "concepts/dependency-updates.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 179 - "concepts/developer-handoff.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 180 - "concepts/domain-and-https.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 181 - "concepts/environments.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 182 - "concepts/error-tracking.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 183 - "concepts/frontend-backend.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 184 - "concepts/hosting.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 185 - "concepts/incidents.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 186 - "concepts/logs.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 187 - "concepts/managed-services.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 188 - "concepts/migrations.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 189 - "concepts/mvp-scope.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 190 - "concepts/non-functional-needs.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 191 - "concepts/payments.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 192 - "concepts/privacy-basics.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 193 - "concepts/problem-statement.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 194 - "concepts/scaling.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 195 - "concepts/security-checklist.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 196 - "concepts/small-steps.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 197 - "concepts/specs.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 198 - "concepts/success-metric.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 199 - "concepts/target-user.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 200 - "concepts/tech-debt.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 201 - "concepts/testing-basics.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 202 - "concepts/uptime-monitoring.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 203 - "concepts/user-stories.md"
+Cohesion: 0.33
+Nodes (5): In plain words, Tell your agent, What goes wrong without it, Why it matters, Your decision
+
+### Community 204 - "No backups, or a restore never tested"
+Cohesion: 0.29
+Nodes (6): How to fix, How to tell, No backups, or a restore never tested, Tell your agent, What's wrong, Why it matters
+
+### Community 205 - "Contributing"
+Cohesion: 0.20
+Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
+
+### Community 206 - "Testing directly on the live app"
+Cohesion: 0.29
+Nodes (6): How to fix, How to tell, Tell your agent, Testing directly on the live app, What's wrong, Why it matters
+
+### Community 207 - "Dependencies with known security holes"
+Cohesion: 0.29
+Nodes (6): Dependencies with known security holes, How to fix, How to tell, Tell your agent, What's wrong, Why it matters
+
+### Community 208 - "checks/destructive-migration.md"
+Cohesion: 0.33
+Nodes (5): How to fix, How to tell, Tell your agent, What's wrong, Why it matters
+
+### Community 209 - "checks/no-backups.md"
+Cohesion: 0.33
+Nodes (5): How to fix, How to tell, Tell your agent, What's wrong, Why it matters
+
+### Community 210 - "checks/single-environment.md"
+Cohesion: 0.33
+Nodes (5): How to fix, How to tell, Tell your agent, What's wrong, Why it matters
+
+### Community 211 - "checks/vulnerable-dependencies.md"
+Cohesion: 0.33
+Nodes (5): How to fix, How to tell, Tell your agent, What's wrong, Why it matters
+
+### Community 212 - "No tests on login or payment code"
+Cohesion: 0.33
+Nodes (5): How to fix, No tests on login or payment code, Tell your agent, What's wrong, Why it matters
+
+### Community 213 - "No error tracking or logs"
+Cohesion: 0.33
+Nodes (5): How to fix, No error tracking or logs, Tell your agent, What's wrong, Why it matters
+
+### Community 214 - "Personal data without a privacy policy"
+Cohesion: 0.33
+Nodes (5): How to fix, Personal data without a privacy policy, Tell your agent, What's wrong, Why it matters
+
+### Community 215 - "Milestones (each: build → QA → tech lead review loop → commit + push)"
+Cohesion: 0.18
+Nodes (10): Decisions for this release, Fixed content lists (so parallel agents agree on ids), M1 Content model and engine, M2 Build-track content, M3 Work-track content, M4 Agent plugin skills, M5 Web platform, M6 Release gate (+2 more)
+
+### Community 216 - "checks/no-auth-payment-tests.md"
+Cohesion: 0.40
+Nodes (4): How to fix, Tell your agent, What's wrong, Why it matters
+
+### Community 217 - "checks/no-error-tracking.md"
+Cohesion: 0.40
+Nodes (4): How to fix, Tell your agent, What's wrong, Why it matters
+
+### Community 218 - "checks/no-privacy-policy.md"
+Cohesion: 0.40
+Nodes (4): How to fix, Tell your agent, What's wrong, Why it matters
+
+### Community 227 - "clean-static-site/package.json"
+Cohesion: 0.20
+Nodes (10): devDependencies, vite@^6.0.0, vite, name, private, scripts, build, dev (+2 more)
+
+### Community 228 - "Status"
+Cohesion: 0.25
+Nodes (7): Done, Known limits, Next, Status, v0.1 progress, packages/engine, taskFit()
+
+### Community 229 - "Vibe to Prod"
 Cohesion: 0.29
 Nodes (7): Contribute, Develop, Licence, Status, Try the plugin (Claude Code), Vibe to Prod, What it does
 
-### Community 84 - "Contributing"
-Cohesion: 0.40
-Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
+### Community 231 - "0004: Package names for scripted checks live in vendors.yaml"
+Cohesion: 0.33
+Nodes (5): 0004: Package names for scripted checks live in vendors.yaml, Decision, Question, Revisit when, Trade-offs
 
-### Community 85 - "Status"
+### Community 234 - "production"
 Cohesion: 0.50
-Nodes (4): Done, Known limits, Next, Status
+Nodes (3): production, adapter, url
 
 ## Knowledge Gaps
-- **7 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict`, `./tsconfig.json`, `../../tsconfig.base.json` (+2 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 584 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict`, `clean-tested-app`, `./tsconfig.json` (+3 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1331 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **56 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Status` connect `Status` to `CONTRIBUTING.md`, `task-fit.ts`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Why does `Status` connect `Status` to `Contributing`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `packages/schema` (e.g. with `Archetype` and `Check`) actually correct?**
   _`packages/schema` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict` to the rest of the system?**
-  _7 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Development plan: idea-to-production guide for vibe coders` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `v0.1 progress` connect `task-fit.ts` to `picker.ts`, `Status`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Why does `v0.1 progress` connect `Status` to `picker.ts`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `scan.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07641196013289037 - nodes in this community are weakly interconnected._
-- **Why does `taskFit()` connect `task-fit.ts` to `0003: Picker and task-fit are rules over content data`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _Cohesion score 0.058469945355191254 - nodes in this community are weakly interconnected._
+- **Why does `taskFit()` connect `Status` to `0003: Picker and task-fit are rules over content data`, `task-fit.ts`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
