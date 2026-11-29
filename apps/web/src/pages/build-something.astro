@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import Next from "../components/Next.astro";
+import { data, slug } from "../lib/content";
+---
+<Base title="Build something | Vibe to Prod">
+	<h1 class="mt-6 text-4xl">Build something</h1>
+	<p class="mt-4 text-muted">Short lessons for people who built with AI and want it safe to share. Each ends with a prompt to give your agent.</p>
+	<h2 class="mt-10 text-2xl">Lessons</h2>
+	<ul class="mt-4 grid gap-4">
+		{data.concepts.map((c) => (
+			<li>
+				<a href={`/concepts/${slug(c.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+					<span class="font-semibold text-ink">{c.title}</span>
+					<span class="block text-muted">{c.summary}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+	<h2 class="mt-10 text-2xl">Checks</h2>
+	<p class="mt-2 text-muted">Quick questions to ask about your project. Each one links to the lesson behind it.</p>
+	<ul class="mt-4 grid gap-4">
+		{data.checks.map((c) => (
+			<li>
+				<a href={`/checks/${slug(c.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+					<span class="font-semibold text-ink">{c.title}</span>
+					<span class="block text-muted">How serious: <span class="capitalize">{c.severity}</span></span>
+				</a>
+			</li>
+		))}
+	</ul>
+	<Next links={[
+		{ href: "/concepts/version-control", label: "Start with version control", note: "Save your work so you can always go back." },
+		{ href: "/checks/secrets-in-repo", label: "Run the secrets check", note: "Make sure no passwords are saved in your project." },
+	]} />
+</Base>

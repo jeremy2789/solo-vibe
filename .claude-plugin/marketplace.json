@@ -1,0 +1,12 @@
+{
+  "name": "vibe-to-prod",
+  "description": "Vibe to Prod: an idea-to-production guide for vibe coders",
+  "owner": { "name": "Vibe to Prod contributors" },
+  "plugins": [
+    {
+      "name": "vibe-to-prod",
+      "source": "./plugin",
+      "description": "Plain-word explanations, a beginner-mistake review and work playbooks"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.astro/
+.turbo/
+coverage/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local tool state and indexes (dot-folders stay out of git).
+.codegraph/
+.impeccable/
+.taste-skill/
+.playwright-mcp/
+.wrangler/
+.dev.vars
+graphify-out/.graphify_*
+graphify-out/cache/
+
+# Claude Code local state. Shared agent definitions in .claude/agents/ are committed.
+.claude/worktrees/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

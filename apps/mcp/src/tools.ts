@@ -1,0 +1,48 @@
+import type { McpIndex } from "@vibe-to-prod/build";
+import { z } from "zod";
+
+// Tool inputs come from any MCP client, so they are validated here before use.
+export const searchInput = z.strictObject({
+  query: z.string().trim().min(1).max(200).describe("Words to search for, e.g. 'api key leaked'"),
+  limit: z.int().min(1).max(20).default(5).describe("Most results to return (1-20)"),
+});
+export const getCheckInput = z.strictObject({
+  id: z
+    .string()
+    .regex(/^(check\/)?[a-z0-9-]+$/)
+    .describe("Check id, e.g. 'check/secrets-in-repo' or 'secrets-in-repo'"),
+});
+
+const count = (text: string, word: string) => text.split(word).length - 1;
+
+/** Simple word-count ranking: title hits weigh most, then summary, then body. */
+export function searchLessons(index: McpIndex, input: z.input<typeof searchInput>) {
+  const { query, limit } = searchInput.parse(input);
+  const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 1);
+  return index.lessons
+    .map((l) => {
+      const [t, s, m] = [l.title.toLowerCase(), l.summary.toLowerCase(), l.markdown.toLowerCase()];
+      const score = words.reduce((n, w) => n + 3 * count(t, w) + 2 * count(s, w) + count(m, w), 0);
+      return { id: l.id, type: l.type, title: l.title, summary: l.summary, score };
+    })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .slice(0, limit);
+}
+
+export function getCheck(index: McpIndex, input: z.input<typeof getCheckInput>) {
+  const { id } = getCheckInput.parse(input);
+  const full = id.startsWith("check/") ? id : `check/${id}`;
+  return index.checks.find((c) => c.id === full) ?? null;
+}
+
+export function listChecks(index: McpIndex) {
+  return index.checks.map(({ id, title, severity, stage, detect, concept }) => ({
+    id,
+    title,
+    severity,
+    stage,
+    detection: "script" in detect ? "bundled script" : "guidance",
+    concept,
+  }));
+}

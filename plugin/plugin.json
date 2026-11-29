@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vibe-to-prod",
+  "version": "0.0.0",
+  "description": "A patient senior engineer inside your agent: explains terms in plain words, reviews your project for beginner mistakes, and runs work playbooks.",
+  "author": { "name": "Vibe to Prod contributors" },
+  "repository": "https://github.com/jeremy2789/solo-vibe",
+  "license": "MIT",
+  "keywords": ["beginners", "review", "security", "playbooks", "vibe-coding"]
+}

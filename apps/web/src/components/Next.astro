@@ -1,0 +1,17 @@
+---
+interface Props { links: { href: string; label: string; note?: string }[] }
+const { links } = Astro.props;
+---
+<section class="mt-12 border-t border-line pt-8" aria-labelledby="next-h">
+	<h2 id="next-h" class="text-2xl">What to do next</h2>
+	<ul class="mt-4 grid gap-4">
+		{links.map((l) => (
+			<li>
+				<a href={l.href} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+					<span class="font-semibold text-ink">{l.label}</span>
+					{l.note && <span class="block text-muted">{l.note}</span>}
+				</a>
+			</li>
+		))}
+	</ul>
+</section>

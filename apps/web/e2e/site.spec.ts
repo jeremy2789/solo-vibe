@@ -1,0 +1,114 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+type Item = { id: string; title: string; concept?: string };
+const data = JSON.parse(readFileSync(new URL("../../../packages/build/dist/data/content.json", import.meta.url), "utf8")) as {
+	concepts: Item[];
+	checks: Item[];
+	playbooks: Item[];
+};
+const slugOf = (id: string) => id.split("/")[1];
+const pages = [
+	...data.concepts.map((c) => ({ ...c, path: `/concepts/${slugOf(c.id)}` })),
+	...data.checks.map((c) => ({ ...c, path: `/checks/${slugOf(c.id)}` })),
+	...data.playbooks.map((c) => ({ ...c, path: `/playbooks/${slugOf(c.id)}` })),
+];
+const allPaths = ["/", "/build-something", "/daily-work", ...pages.map((p) => p.path)];
+
+test("home shows the fork and each choice navigates", async ({ page }) => {
+	for (const [name, url] of [
+		["Build something", "/build-something"],
+		["Make my daily work easier with AI", "/daily-work"],
+	]) {
+		await page.goto("/");
+		await expect(page.getByRole("heading", { level: 1, name: "What brings you here?" })).toBeVisible();
+		await page.getByRole("main").getByRole("link", { name: new RegExp(name) }).click();
+		await expect(page).toHaveURL(url);
+		await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+	}
+});
+
+test("header nav marks the exact page and the section", async ({ page }) => {
+	const nav = page.getByRole("banner").getByRole("link", { name: "Build something" });
+	await page.goto("/build-something");
+	await expect(nav).toHaveAttribute("aria-current", "page");
+	await page.goto(`/concepts/${slugOf(data.concepts[0].id)}`);
+	await expect(nav).toHaveAttribute("aria-current", "true");
+});
+
+test("content data is non-empty", () => {
+	expect(data.concepts.length).toBeGreaterThan(0);
+	expect(data.checks.length).toBeGreaterThan(0);
+	expect(data.playbooks.length).toBeGreaterThan(0);
+});
+
+for (const p of pages) {
+	test(`renders ${p.path}`, async ({ page }) => {
+		const res = await page.goto(p.path);
+		expect(res?.status()).toBe(200);
+		await expect(page.getByRole("heading", { level: 1 })).toContainText(p.title.split(" (")[0]);
+	});
+}
+
+for (const c of data.checks) {
+	test(`${c.id} links to its concept`, async ({ page }) => {
+		const concept = data.concepts.find((x) => x.id === c.concept);
+		if (!concept) throw new Error(`${c.id}: concept ${c.concept} missing from content.json`);
+		await page.goto(`/checks/${slugOf(c.id)}`);
+		await page.getByRole("main").getByRole("link", { name: concept.title.split(" (")[0] }).first().click();
+		await expect(page).toHaveURL(`/concepts/${slugOf(concept.id)}`);
+	});
+}
+
+for (const path of allPaths) {
+	test(`${path} ends with "What to do next" and has footer disclaimer`, async ({ page }) => {
+		await page.goto(path);
+		await expect(page.locator("main h2").last()).toHaveText("What to do next");
+		await expect(page.getByRole("contentinfo")).toContainText("not a security audit or legal advice");
+	});
+}
+
+test("Tell your agent copies the prompt and announces status", async ({ page }) => {
+	await page.goto(`/checks/${slugOf(data.checks[0].id)}`);
+	// biome-ignore lint/performance/useDomNodeTextContent: Playwright locator API; rendered text (with paragraph breaks) is what the clipboard must match.
+	const shown = (await page.locator("[data-copy-text]").innerText()).trim();
+	expect(shown.length).toBeGreaterThan(0);
+	await page.getByRole("button", { name: "Copy prompt" }).click();
+	await expect(page.getByRole("status")).toHaveText(/^Copied\./);
+	expect((await page.evaluate(() => navigator.clipboard.readText())).trim()).toBe(shown);
+});
+
+test("no horizontal scroll at 375px", async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 800 });
+	for (const path of allPaths) {
+		await page.goto(path);
+		const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+		expect(over, path).toBeLessThanOrEqual(0);
+	}
+});
+
+test("keyboard: skip link works and focus is visible", async ({ page }) => {
+	await page.goto("/");
+	await page.keyboard.press("Tab");
+	const skip = page.getByRole("link", { name: "Skip to content" });
+	await expect(skip).toBeFocused();
+	await expect(skip).toBeInViewport();
+	await page.keyboard.press("Enter");
+	await expect(page).toHaveURL(/#main$/);
+	await page.keyboard.press("Tab");
+	const o = await page.evaluate(() => {
+		const s = getComputedStyle(document.activeElement ?? document.body);
+		return { w: parseFloat(s.outlineWidth), style: s.outlineStyle, shadow: s.boxShadow };
+	});
+	expect((o.style !== "none" && o.w > 0) || o.shadow !== "none").toBe(true);
+});
+
+// axe: one small dep (@axe-core/playwright) catches contrast/label/landmark bugs the other tests can't see.
+for (const path of allPaths) {
+	test(`axe: ${path}`, async ({ page }) => {
+		await page.goto(path);
+		const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+		expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
+	});
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@vibe-to-prod/mcp",
+  "version": "0.0.0",
+  "description": "Read-only MCP server for Vibe to Prod lessons and checks",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "vibe-to-prod-mcp": "./dist/index.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc && node -e \"require('node:fs').cpSync(require.resolve('@vibe-to-prod/build/mcp-index.json'), 'dist/mcp-index.json')\"",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@vibe-to-prod/build": "workspace:*"
+  }
+}

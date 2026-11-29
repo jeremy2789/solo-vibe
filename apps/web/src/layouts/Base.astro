@@ -1,0 +1,37 @@
+---
+import "../styles/global.css";
+// Static build paths end in "/"; strip it so exact-page matching works in dev and build alike.
+const path = Astro.url.pathname.replace(/(.)\/$/, "$1");
+const on = (...p: string[]) => p.some((x) => path === x || path.startsWith(x + "/"));
+const cur = (base: string, ...more: string[]) => (path === base ? "page" : on(base, ...more) ? "true" : undefined);
+const cls = "inline-flex min-h-11 items-center border-b-4 border-transparent aria-[current]:border-accent aria-[current]:font-semibold";
+interface Props { title: string; description?: string }
+const { title, description = "Plain-language help to take your idea from prototype to a safe, working product." } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<title>{title}</title>
+	</head>
+	<body class="flex min-h-screen flex-col">
+		<a href="#main" class="sr-only focus:not-sr-only focus:m-2 focus:inline-block focus:rounded focus:bg-card focus:p-3">Skip to content</a>
+		<header class="mx-auto w-full max-w-3xl px-4 py-5">
+			<nav aria-label="Main" class="flex flex-wrap items-center justify-between gap-x-6">
+				<a href="/" class="inline-flex min-h-11 items-center font-bold text-ink no-underline">Vibe to Prod</a>
+				<span class="flex gap-5 text-base">
+					<a href="/build-something" class={cls} aria-current={cur("/build-something", "/concepts", "/checks")}>Build something</a>
+					<a href="/daily-work" class={cls} aria-current={cur("/daily-work", "/playbooks")}>Daily work</a>
+				</span>
+			</nav>
+		</header>
+		<main id="main" class="mx-auto w-full max-w-3xl flex-1 px-4 pb-16"><slot /></main>
+		<footer class="border-t border-line">
+			<p class="mx-auto max-w-3xl px-4 py-6 text-base text-muted">
+				This site is education. It is not a security audit or legal advice. For anything high-stakes, ask a qualified person.
+			</p>
+		</footer>
+	</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "typecheck": "astro check",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@vibe-to-prod/build": "workspace:*",
+    "astro": "6.4.8",
+    "marked": "18.3.0",
+    "tailwindcss": "4.3.5",
+    "vite": "7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

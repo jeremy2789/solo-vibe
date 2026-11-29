@@ -1,0 +1,23 @@
+{
+  "name": "@vibe-to-prod/build",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Compiles content/ into web JSON, plugin skills and the MCP index",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./content.json": "./dist/data/content.json",
+    "./mcp-index.json": "./dist/data/mcp-index.json"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc && node dist/cli.js",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vibe-to-prod/engine": "workspace:*",
+    "@vibe-to-prod/schema": "workspace:*"
+  }
+}
