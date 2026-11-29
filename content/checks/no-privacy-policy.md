@@ -10,8 +10,8 @@ review: draft
 last_reviewed: 2026-11-30
 ---
 ## What's wrong
-Your app collects personal data, such as email addresses, passwords or phone numbers, but has no
-privacy policy page that tells people what you keep and why.
+Your app collects personal data, such as email addresses, passwords or phone numbers. But it has
+no privacy policy page that tells people what you keep and why.
 
 ## Why it matters
 In many places the law requires a privacy policy as soon as you collect personal data. Without
@@ -29,5 +29,5 @@ field, or login code, as personal data. It cannot judge whether your policy is c
 
 ## Tell your agent
 "List every piece of personal data this app collects, where it is stored and which outside
-services receive it. Then draft a plain-language privacy policy page from that list, link it from
+services receive it. Then draft a plain-language privacy policy page from that list. Link it from
 the sign-up form and footer, and mark the parts I must check with a lawyer."

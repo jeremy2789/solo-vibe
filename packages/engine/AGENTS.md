@@ -4,6 +4,13 @@
   output, no I/O, no AI. They validate input with the Zod schemas from `@vibe-to-prod/schema`
   (their only dependency). Archetypes, match rules and constraints are content data passed in,
   never hard-coded. Every rule branch has a test.
+- The rules themselves live in `src/picker-core.ts` (`pickChecked`) and `src/task-fit-core.ts`
+  (`taskFitChecked`): **type imports only**, so the compiled files have no imports and ship in the
+  plugin. Change rules there; the wrappers only add the Zod check (decision 0005).
+- `src/vibe-pick.ts` and `src/vibe-task-fit.ts` are the plugin CLIs (copied into the `start` and
+  `find-tasks` skills with the cores and `script-input.js`). They read our data file beside them
+  and check the agent's JSON by hand in `src/script-input.ts`, which must accept and reject exactly
+  what the Zod schemas do (`script-input.test.ts`). Same zero-dependency rule as the scanner.
 - `pick` returns `best: null` (and `runnerUp: null`) when no archetype scores above 0, so an
   empty intake never suggests a shape. `taskFit` returns `reason`, one fixed line per quadrant
   with the level as a ceiling; web and plugin show that line as is, never their own wording.

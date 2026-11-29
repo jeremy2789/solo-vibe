@@ -2,7 +2,7 @@
   "name": "vibe-to-prod",
   "displayName": "Vibe to Prod",
   "version": "0.0.0",
-  "description": "A patient senior engineer inside your agent: explains terms in plain words, reviews your project for beginner mistakes, and runs work playbooks.",
+  "description": "A patient senior engineer inside your agent: turns an idea into a plan, plans the next step, explains terms in plain words, reviews your project for beginner mistakes, finds work tasks to hand to AI and runs work playbooks.",
   "author": {
     "name": "Vibe to Prod contributors"
   },

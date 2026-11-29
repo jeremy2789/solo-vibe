@@ -110,7 +110,7 @@ describe("loadContent errors", () => {
 
 describe("compile", () => {
   const { items } = loadContent(contentDir);
-  const out = compile(items, { "vibe-scan.js": "// scanner" });
+  const out = compile(items, { "review/scripts/vibe-scan.js": "// scanner" }, "# AGENTS.md\n- What it does: <one sentence>\n");
 
   it("sorts web content by id and keeps sections", () => {
     const ids = out.web.concepts.map((c) => c.id);
@@ -160,6 +160,73 @@ describe("compile", () => {
     }
     expect(out.skills["meeting-notes-to-action-items/SKILL.md"]).toMatch(/## Tell your agent\n\n"[\s\S]*## Last step: human check[\s\S]*## Safety/);
   });
+
+  it("generates the start, plan and find-tasks skills with their references and data", () => {
+    const paths = Object.keys(out.skills);
+    for (const p of [
+      "start/SKILL.md",
+      "start/references/brief-template.md",
+      "start/references/decision-record-template.md",
+      "start/references/agents-md-template.md",
+      "start/scripts/picker-data.json",
+      ...out.web.archetypes.map((a) => `start/references/archetypes/${a.id.slice(10)}.md`),
+      "plan/SKILL.md",
+      "plan/references/stages.md",
+      "find-tasks/SKILL.md",
+      "find-tasks/references/domains.md",
+      "find-tasks/scripts/task-fit-data.json",
+    ]) {
+      expect(paths).toContain(p);
+    }
+    expect(out.skills["start/references/agents-md-template.md"]).toContain("- What it does: <one sentence>");
+    const data = JSON.parse(out.skills["start/scripts/picker-data.json"] ?? "{}");
+    expect(data.archetypes).toHaveLength(out.web.archetypes.length);
+    expect(data.constraints).toEqual(out.web.constraints);
+    expect(Object.keys(data.questions)).toHaveLength(12);
+  });
+
+  it("start: the decision record carries rough costs and the archetype's draft state (M4 done when)", () => {
+    for (const a of out.web.archetypes) {
+      const ref = out.skills[`start/references/archetypes/${a.id.slice(10)}.md`] ?? "";
+      for (const tier of ["Simplest", "Standard", "Custom"]) expect(ref).toMatch(new RegExp(`- ${tier}: \\$\\d+( to \\$\\d+)? a month \\(rough range, check current prices\\)\\.`));
+      expect(ref).toContain(a.review === "draft" ? "Draft: no person has checked" : "Checked by a person");
+    }
+    const template = out.skills["start/references/decision-record-template.md"] ?? "";
+    for (const h of ["## Decision", "## Constraints", "## Stack tier", "## Monthly cost", "## When to revisit", "## Review state"]) expect(template).toContain(h);
+    const start = out.skills["start/SKILL.md"] ?? "";
+    expect(start).toContain("Copy the cost lines and the review line from the archetype file");
+    expect(start).toContain("**If `best` is null**");
+    expect(start).toContain("ask before you\noverwrite it");
+  });
+
+  it("find-tasks: shows the level title next to every reason, never a bare level number (M4 done when)", () => {
+    const skill = out.skills["find-tasks/SKILL.md"] ?? "";
+    expect(skill).toContain("<reason> (Level <level>: <levelTitle>)");
+    for (const l of out.web.levels) expect(skill).toContain(`| ${l.order} | ${l.title} |`);
+    const data = JSON.parse(out.skills["find-tasks/scripts/task-fit-data.json"] ?? "{}");
+    expect(data.levelTitles).toEqual(Object.fromEntries(out.web.levels.map((l) => [l.id, l.title])));
+    // Wherever the build itself names a level by number, its title follows (content prose is the writers' call).
+    for (const [p, text] of Object.entries(out.skills).filter(([p]) => p.startsWith("find-tasks/"))) {
+      for (const m of text.matchAll(/\blevel:? ([1-6])\b(.{0,2})/gi)) expect(m[2], `${p}: ${m[0]}`).toMatch(/^ \(/);
+    }
+    for (const p of out.web.playbooks) expect(out.skills[`${p.id.slice(9)}/SKILL.md`]).toMatch(/AI level: [1-6] \([A-Z][^)]+\)\./);
+  });
+
+  it("review: severity first, the full finding block, a professional for critical money, health or children's data, and the disclaimer", () => {
+    const skill = out.skills["review/SKILL.md"] ?? "";
+    expect(skill).toContain("most severe first: critical, high, medium, then low");
+    for (const line of ["- What:", "- Why it matters:", "- How bad:", "- How to fix:", "- Learn more:"]) expect(skill).toContain(line);
+    expect(skill).toMatch(/critical and the app handles money, health data or children's data[\s\S]*Get a professional/);
+    expect(skill).toContain('"This review is education, not a security audit or legal advice."');
+  });
+
+  it("groups playbooks by domain in metadata and lists them per domain in find-tasks, keeping flat skill names", () => {
+    for (const p of out.web.playbooks) {
+      const slug = p.id.slice(9);
+      expect(out.skills[`${slug}/SKILL.md`]).toMatch(new RegExp(`^---\\nname: ${slug}\\ndescription: ".*"\\nmetadata:\\n  domain: "${p.domain.slice(7)}"\\n---\\n`));
+      expect(out.skills["find-tasks/references/domains.md"]).toContain(`\`${slug}\``);
+    }
+  });
 });
 
 describe("data files", () => {
@@ -183,7 +250,7 @@ describe("draftFiles", () => {
 
 describe("picker and task-fit on real content", () => {
   const { items } = loadContent(contentDir);
-  const { web } = compile(items, {});
+  const { web } = compile(items, {}, "");
   const best = (answers: PickerAnswers) => pick(answers, web).best?.id;
 
   it("orders stages and levels by number and exposes picker data", () => {
@@ -259,16 +326,22 @@ describe("staleFiles", () => {
 describe("skillFiles scan data", () => {
   it("writes every vendor's error-tracking package names for the scanner", () => {
     const { items } = loadContent(contentDir);
-    const data = JSON.parse(compile(items, {}).skills["review/scripts/scan-data.json"] ?? "{}");
+    const data = JSON.parse(compile(items, {}, "").skills["review/scripts/scan-data.json"] ?? "{}");
     expect(data.packages["check/no-error-tracking"]).toEqual(expect.arrayContaining(["@sentry/", "sentry-sdk"]));
   });
 });
 
 describe("skillFiles scripts", () => {
   it("puts the GENERATED marker after a shebang", () => {
-    const out = compile([], { "vibe-scan.js": "#!/usr/bin/env node\nrun();\n", "scan.js": "x();\n" });
+    const out = compile([], { "review/scripts/vibe-scan.js": "#!/usr/bin/env node\nrun();\n", "start/scripts/picker-core.js": "x();\n" }, "");
     expect(out.skills["review/scripts/vibe-scan.js"]).toMatch(/^#!\/usr\/bin\/env node\n\/\/ GENERATED by packages\/build[^\n]*\nrun\(\);\n$/);
-    expect(out.skills["review/scripts/scan.js"]).toMatch(/^\/\/ GENERATED by packages\/build[^\n]*\nx\(\);\n$/);
+    expect(out.skills["start/scripts/picker-core.js"]).toMatch(/^\/\/ GENERATED by packages\/build[^\n]*\nx\(\);\n$/);
+  });
+
+  it("gives every scripts folder a package.json that makes .js files ES modules", () => {
+    const out = compile([], { "review/scripts/a.js": "", "start/scripts/b.js": "", "start/scripts/c.js": "" }, "");
+    for (const d of ["review", "start"]) expect(JSON.parse(out.skills[`${d}/scripts/package.json`] ?? "{}")).toEqual({ type: "module", private: true });
+    expect(out.skills["find-tasks/scripts/package.json"]).toBeUndefined();
   });
 });
 

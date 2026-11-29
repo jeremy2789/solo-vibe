@@ -1,0 +1,691 @@
+{
+  "generated": "by packages/build from content/archetypes and content/picker-rules.yaml; do not edit",
+  "questions": {
+    "audience": [
+      "just-me",
+      "my-team",
+      "public"
+    ],
+    "users": [
+      "under-100",
+      "hundreds",
+      "thousands"
+    ],
+    "login": [
+      "none",
+      "one-role",
+      "roles"
+    ],
+    "money": [
+      "none",
+      "one-off",
+      "subscriptions",
+      "payouts"
+    ],
+    "data": [
+      "public",
+      "personal",
+      "sensitive"
+    ],
+    "region": [
+      "eu-uk",
+      "us",
+      "other",
+      "worldwide"
+    ],
+    "phone": [
+      "website",
+      "app-store",
+      "offline"
+    ],
+    "live": [
+      "no",
+      "yes"
+    ],
+    "ai": [
+      "none",
+      "call-model",
+      "search-docs",
+      "acts"
+    ],
+    "connects": [
+      "email",
+      "calendar",
+      "payments",
+      "crm",
+      "spreadsheets",
+      "other"
+    ],
+    "budget": [
+      "free",
+      "under-25",
+      "under-100",
+      "over-100"
+    ],
+    "maintainer": [
+      "me",
+      "developer",
+      "agency"
+    ]
+  },
+  "archetypes": [
+    {
+      "id": "archetype/ai-assistant",
+      "title": "AI assistant",
+      "order": 4,
+      "match": [
+        {
+          "when": {
+            "ai": [
+              "search-docs"
+            ]
+          },
+          "points": 6,
+          "because": "it answers questions from your own documents"
+        },
+        {
+          "when": {
+            "ai": [
+              "call-model"
+            ]
+          },
+          "points": 3,
+          "because": "it calls an AI model"
+        },
+        {
+          "when": {
+            "ai": [
+              "acts"
+            ]
+          },
+          "points": 2,
+          "because": "the AI takes actions on its own"
+        },
+        {
+          "when": {
+            "ai": [
+              "none"
+            ]
+          },
+          "points": -6,
+          "because": "it does not use AI"
+        }
+      ]
+    },
+    {
+      "id": "archetype/automation",
+      "title": "Automation",
+      "order": 2,
+      "match": [
+        {
+          "when": {
+            "connects": [
+              "email",
+              "calendar",
+              "payments",
+              "crm",
+              "spreadsheets",
+              "other"
+            ]
+          },
+          "points": 3,
+          "because": "it moves data between tools you already use"
+        },
+        {
+          "when": {
+            "login": [
+              "none"
+            ]
+          },
+          "points": 2,
+          "because": "nobody needs to log in to it"
+        },
+        {
+          "when": {
+            "audience": [
+              "just-me",
+              "my-team"
+            ]
+          },
+          "points": 2,
+          "because": "it runs for you or your team"
+        },
+        {
+          "when": {
+            "ai": [
+              "acts"
+            ]
+          },
+          "points": 2,
+          "because": "the AI does steps on its own as part of a workflow"
+        },
+        {
+          "when": {
+            "live": [
+              "yes"
+            ]
+          },
+          "points": -3,
+          "because": "people need screens that update live"
+        },
+        {
+          "when": {
+            "login": [
+              "roles"
+            ]
+          },
+          "points": -4,
+          "because": "people need their own accounts and roles"
+        },
+        {
+          "when": {
+            "audience": [
+              "public"
+            ]
+          },
+          "points": -2,
+          "because": "the public will use it directly"
+        }
+      ]
+    },
+    {
+      "id": "archetype/internal-tool",
+      "title": "Internal tool",
+      "order": 3,
+      "match": [
+        {
+          "when": {
+            "audience": [
+              "just-me",
+              "my-team"
+            ]
+          },
+          "points": 4,
+          "because": "only you or your team use it"
+        },
+        {
+          "when": {
+            "users": [
+              "under-100"
+            ]
+          },
+          "points": 2,
+          "because": "fewer than 100 people use it at the same time"
+        },
+        {
+          "when": {
+            "login": [
+              "one-role",
+              "roles"
+            ]
+          },
+          "points": 1,
+          "because": "people log in"
+        },
+        {
+          "when": {
+            "maintainer": [
+              "me"
+            ]
+          },
+          "points": 1,
+          "because": "you will look after it yourself, so less to maintain helps"
+        },
+        {
+          "when": {
+            "audience": [
+              "public"
+            ]
+          },
+          "points": -5,
+          "because": "it is for the public, not just your team"
+        },
+        {
+          "when": {
+            "money": [
+              "subscriptions",
+              "payouts"
+            ]
+          },
+          "points": -4,
+          "because": "it handles customer payments"
+        }
+      ]
+    },
+    {
+      "id": "archetype/standard-web-app",
+      "title": "Standard web app",
+      "order": 5,
+      "match": [
+        {
+          "when": {
+            "audience": [
+              "public"
+            ]
+          },
+          "points": 2,
+          "because": "it is for the public"
+        },
+        {
+          "when": {
+            "login": [
+              "one-role",
+              "roles"
+            ]
+          },
+          "points": 2,
+          "because": "people log in"
+        },
+        {
+          "when": {
+            "data": [
+              "personal",
+              "sensitive"
+            ]
+          },
+          "points": 1,
+          "because": "it keeps personal data"
+        },
+        {
+          "when": {
+            "money": [
+              "one-off"
+            ]
+          },
+          "points": 2,
+          "because": "it takes one-off payments, like bookings"
+        },
+        {
+          "when": {
+            "users": [
+              "hundreds",
+              "thousands"
+            ]
+          },
+          "points": 1,
+          "because": "hundreds of people or more use it at the same time"
+        },
+        {
+          "when": {
+            "money": [
+              "payouts"
+            ]
+          },
+          "points": -2,
+          "because": "it pays money out to other people"
+        }
+      ]
+    },
+    {
+      "id": "archetype/static-site",
+      "title": "Static site",
+      "order": 1,
+      "match": [
+        {
+          "when": {
+            "login": [
+              "none"
+            ]
+          },
+          "points": 3,
+          "because": "nobody needs to log in"
+        },
+        {
+          "when": {
+            "data": [
+              "public"
+            ]
+          },
+          "points": 2,
+          "because": "it only shows public information"
+        },
+        {
+          "when": {
+            "money": [
+              "none",
+              "one-off"
+            ]
+          },
+          "points": 1,
+          "because": "it takes no payments, or one-off payments through a payment link"
+        },
+        {
+          "when": {
+            "audience": [
+              "public"
+            ]
+          },
+          "points": 1,
+          "because": "it is for the public"
+        },
+        {
+          "when": {
+            "login": [
+              "one-role",
+              "roles"
+            ]
+          },
+          "points": -6,
+          "because": "people need to log in, which a static site can't do on its own"
+        },
+        {
+          "when": {
+            "data": [
+              "personal",
+              "sensitive"
+            ]
+          },
+          "points": -4,
+          "because": "it keeps personal data, which needs a database"
+        },
+        {
+          "when": {
+            "money": [
+              "subscriptions",
+              "payouts"
+            ]
+          },
+          "points": -5,
+          "because": "it handles ongoing payments"
+        },
+        {
+          "when": {
+            "live": [
+              "yes"
+            ]
+          },
+          "points": -4,
+          "because": "things need to update live"
+        },
+        {
+          "when": {
+            "ai": [
+              "call-model",
+              "search-docs",
+              "acts"
+            ]
+          },
+          "points": -3,
+          "because": "it uses AI, which needs a server to keep your key safe"
+        }
+      ]
+    },
+    {
+      "id": "archetype/subscription-saas",
+      "title": "Subscription app (SaaS)",
+      "order": 6,
+      "match": [
+        {
+          "when": {
+            "money": [
+              "subscriptions"
+            ]
+          },
+          "points": 6,
+          "because": "people pay a monthly fee"
+        },
+        {
+          "when": {
+            "login": [
+              "roles"
+            ]
+          },
+          "points": 2,
+          "because": "there are different roles, such as admin and customer"
+        },
+        {
+          "when": {
+            "audience": [
+              "public"
+            ]
+          },
+          "points": 1,
+          "because": "it is for the public"
+        },
+        {
+          "when": {
+            "money": [
+              "none"
+            ]
+          },
+          "points": -3,
+          "because": "it takes no payments"
+        }
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "managed-auth",
+      "label": "a ready-made sign-in service (managed authentication)",
+      "when": {
+        "login": [
+          "one-role",
+          "roles"
+        ]
+      },
+      "because": "people log in, and sign-in is easy to get wrong"
+    },
+    {
+      "id": "managed-auth",
+      "label": "a ready-made sign-in service (managed authentication)",
+      "when": {
+        "data": [
+          "sensitive"
+        ]
+      },
+      "because": "you said you store sensitive data, such as health, money or children's details"
+    },
+    {
+      "id": "access-rules",
+      "label": "access rules for each role (authorization)",
+      "when": {
+        "login": [
+          "roles"
+        ]
+      },
+      "because": "different people may see and change different things"
+    },
+    {
+      "id": "encryption",
+      "label": "encryption for stored data",
+      "when": {
+        "data": [
+          "sensitive"
+        ]
+      },
+      "because": "you said you store sensitive data, such as health, money or children's details"
+    },
+    {
+      "id": "backups",
+      "label": "daily backups you have tested",
+      "when": {
+        "data": [
+          "personal",
+          "sensitive"
+        ]
+      },
+      "because": "you keep personal data that you can't get back once it's lost"
+    },
+    {
+      "id": "backups",
+      "label": "daily backups you have tested",
+      "when": {
+        "money": [
+          "one-off",
+          "subscriptions",
+          "payouts"
+        ]
+      },
+      "because": "you keep records of payments"
+    },
+    {
+      "id": "data-region",
+      "label": "choosing where your data is stored (data region)",
+      "when": {
+        "data": [
+          "personal",
+          "sensitive"
+        ],
+        "region": [
+          "eu-uk",
+          "worldwide"
+        ]
+      },
+      "because": "you have users in the EU or UK, where privacy law (GDPR) sets rules for personal data"
+    },
+    {
+      "id": "data-region",
+      "label": "choosing where your data is stored (data region)",
+      "when": {
+        "data": [
+          "sensitive"
+        ]
+      },
+      "because": "laws for sensitive data often say which country it may be stored in"
+    },
+    {
+      "id": "privacy-notice",
+      "label": "a privacy notice that says what you keep and why",
+      "when": {
+        "data": [
+          "personal",
+          "sensitive"
+        ]
+      },
+      "because": "you keep personal data about people"
+    },
+    {
+      "id": "payment-provider",
+      "label": "a payment provider, so card details never touch your app",
+      "when": {
+        "money": [
+          "one-off",
+          "subscriptions",
+          "payouts"
+        ]
+      },
+      "because": "it handles money"
+    },
+    {
+      "id": "payout-platform",
+      "label": "a payments service built for paying other people (split payouts)",
+      "when": {
+        "money": [
+          "payouts"
+        ]
+      },
+      "because": "you pay money out to other people, which needs identity checks"
+    },
+    {
+      "id": "ai-spend-limits",
+      "label": "spending limits on the AI service (usage caps)",
+      "when": {
+        "ai": [
+          "call-model",
+          "search-docs",
+          "acts"
+        ]
+      },
+      "because": "AI services bill by use, and a loop or a busy day can run up a large bill"
+    },
+    {
+      "id": "human-approval",
+      "label": "a person approving the AI's actions before they happen",
+      "when": {
+        "ai": [
+          "acts"
+        ]
+      },
+      "because": "the AI acts on its own, and a wrong action can be hard to undo"
+    },
+    {
+      "id": "realtime-service",
+      "label": "a realtime service, so screens update without reloading",
+      "when": {
+        "live": [
+          "yes"
+        ]
+      },
+      "because": "things need to update live"
+    },
+    {
+      "id": "app-store",
+      "label": "a cross-platform app and time for app store review",
+      "when": {
+        "phone": [
+          "app-store"
+        ]
+      },
+      "because": "you want an app in the app stores"
+    },
+    {
+      "id": "offline-sync",
+      "label": "offline storage that syncs when the phone is back online",
+      "when": {
+        "phone": [
+          "offline"
+        ]
+      },
+      "because": "it must work without a connection"
+    },
+    {
+      "id": "error-tracking",
+      "label": "error tracking and uptime alerts",
+      "when": {
+        "audience": [
+          "public"
+        ]
+      },
+      "because": "strangers will use it, and they rarely tell you when it breaks"
+    },
+    {
+      "id": "error-tracking",
+      "label": "error tracking and uptime alerts",
+      "when": {
+        "users": [
+          "hundreds",
+          "thousands"
+        ]
+      },
+      "because": "many people will use it at the same time"
+    },
+    {
+      "id": "secrets",
+      "label": "keeping each connection's keys out of your code (secrets)",
+      "when": {
+        "connects": [
+          "email",
+          "calendar",
+          "payments",
+          "crm",
+          "spreadsheets",
+          "other"
+        ]
+      },
+      "because": "it connects to other tools, and each one needs a key"
+    },
+    {
+      "id": "free-tiers",
+      "label": "services with a free plan and a hard spending cap",
+      "when": {
+        "budget": [
+          "free",
+          "under-25"
+        ]
+      },
+      "because": "you have a small monthly budget"
+    },
+    {
+      "id": "handover-notes",
+      "label": "a short decision record and README a developer can follow",
+      "when": {
+        "maintainer": [
+          "developer",
+          "agency"
+        ]
+      },
+      "because": "someone else will look after it in a year"
+    }
+  ]
+}

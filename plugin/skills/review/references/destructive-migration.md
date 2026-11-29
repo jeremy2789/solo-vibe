@@ -5,8 +5,8 @@ id: check/destructive-migration · severity: high · stage: evolve · learn more
 
 ## What's wrong
 
-A change to your database structure (schema) removes or renames a table or column, and there is
-no migration: a saved, step-by-step script that moves the old data safely.
+A change to your database structure (schema) removes or renames a table or column. There is no
+migration: a saved, step-by-step script that moves the old data safely.
 
 ## How to tell
 

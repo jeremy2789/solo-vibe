@@ -24,11 +24,11 @@ from angry users or your bank statement.
 3. Run the tests before every deploy. Most hosts and your code host can run them for you.
 
 The scanner finds login and payment code by file and folder names (such as `auth`, `login`,
-`checkout`, `billing`), and counts a test file that names the same area as covering it. It does
+`checkout`, `billing`). It counts a test file that names the same area as covering it. It does
 not run your tests or measure how much they cover. It skips files in `public/` or `static/` and
 minified `.min.js` files, because those are served as is and are usually someone else's code.
 
 ## Tell your agent
-"Find the login and payment code in this project and write tests for the main paths: sign up, log
+"Find the login and payment code in this project. Write tests for the main paths: sign up, log
 in, wrong password, a successful payment and a failed one. Use test mode for payments, never live
 keys. Show me how to run the tests before each deploy."

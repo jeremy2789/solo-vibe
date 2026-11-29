@@ -10,8 +10,8 @@ review: draft
 last_reviewed: 2026-11-30
 ---
 ## What's wrong
-A change to your database structure (schema) removes or renames a table or column, and there is
-no migration: a saved, step-by-step script that moves the old data safely.
+A change to your database structure (schema) removes or renames a table or column. There is no
+migration: a saved, step-by-step script that moves the old data safely.
 
 ## How to tell
 - Compare the schema files with the last saved version (for example `schema.prisma`,

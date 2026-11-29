@@ -16,10 +16,15 @@ version is out.
 - Some audit commands can run code from the project itself, such as a package manager version
   the project pins. Only run an audit in a project you already install and run; otherwise report
   it as a manual step.
-- Pick the command from the lock file: `package-lock.json` → `npm audit --package-lock-only`;
-  `pnpm-lock.yaml` → `pnpm audit`; `yarn.lock` → `yarn npm audit` (or `yarn audit` on Yarn 1);
-  `Cargo.lock` → `cargo audit`; `composer.lock` → `composer audit`; `go.sum` →
-  `govulncheck ./...`; Python → `pip-audit`.
+- Pick the command from the lock file:
+  - `package-lock.json` → `npm audit --package-lock-only`
+  - `pnpm-lock.yaml` → `pnpm audit`
+  - `yarn.lock` → `yarn npm audit` (or `yarn audit` on Yarn 1)
+  - `Cargo.lock` → `cargo audit`
+  - `composer.lock` → `composer audit`
+  - `go.sum` → `govulncheck ./...`
+  - Python → `pip-audit`, run inside the project's virtual environment. Bare `pip-audit` checks
+    whatever environment is active.
 - Read the summary: each hole has a level (critical, high, moderate, low) and a fixed version.
   Report critical and high first, and say which package and which version fixes it.
 - A hole in a tool used only while building (a dev dependency) matters less than one in code that

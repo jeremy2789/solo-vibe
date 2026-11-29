@@ -1,0 +1,34 @@
+{
+  "generated": "by packages/build from content/levels and packages/schema; do not edit",
+  "inputs": {
+    "frequency": [
+      "daily",
+      "weekly",
+      "monthly",
+      "rarely"
+    ],
+    "harm": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "data_tools": [
+      "email",
+      "calendar",
+      "documents",
+      "spreadsheets",
+      "crm",
+      "helpdesk",
+      "chat",
+      "other"
+    ]
+  },
+  "levelTitles": {
+    "level/ask": "Ask",
+    "level/assist-with-files": "Assist with your files",
+    "level/playbook": "Playbook",
+    "level/agent-that-acts": "Agent that acts",
+    "level/scheduled-agent": "Scheduled agent",
+    "level/build-a-tool": "Build a tool"
+  }
+}

@@ -40,13 +40,18 @@ const secretPatterns = [
 const placeholder = /^(?:[$%].*|\{\{.*|<.*>|your[-_].*|x{3,}|\*{3,}|change[-_]?me|example|placeholder|dummy|password|secret)$/i;
 const envFile = /(?:^|\/)\.env(?:\.[^/]+)?$/;
 const envTemplate = /\.(?:example|sample|template|dist)$/;
-/** Wildcard match that only ever retries the last star, so it is never exponential (a regex was, on "*a*a*a…"). */
-function wildcard(pattern, text, isStar, same) {
+/**
+ * Wildcard match that only ever retries the last star, so it is never exponential (a regex was, on "*a*a*a…").
+ * Each loop spends one step of `budget`; when it runs out the match gives up with false.
+ */
+function wildcard(pattern, text, isStar, same, budget) {
     let i = 0;
     let j = 0;
     let star = -1;
     let mark = 0;
     while (j < text.length) {
+        if (--budget.left < 0)
+            return false;
         const p = pattern[i];
         if (p !== undefined && isStar(p)) {
             star = i++;
@@ -68,31 +73,53 @@ function wildcard(pattern, text, isStar, same) {
     return i === pattern.length;
 }
 /** One path segment against one glob segment: * is any run of characters, ? is one. */
-const segmentMatch = (glob, name) => wildcard(glob, name, (c) => c === "*", (c, d) => c === "?" || c === d);
-/** Last-match-wins test of a path against .gitignore text. */
+const segmentMatch = (glob, name, budget) => wildcard(glob, name, (c) => c === "*", (c, d) => c === "?" || c === d, budget);
+const maxRules = 1000;
+const maxRuleLength = 200;
+/** Parses .gitignore text once into rules for isIgnored. */
 // shortcut: reads only the .gitignore at the scan root and supports *, ** and ?, not [] ranges
-// or nested .gitignore files; upgrade to a full matcher if evals show false alarms from it.
-export function isIgnored(path, gitignore) {
-    let ignored = false;
-    const parts = path.split("/");
+// or nested .gitignore files. Folder-only patterns (trailing /) also match files, and git's rule
+// that a file in an excluded folder cannot be re-included with ! is not applied. Upgrade to a full
+// matcher if evals show false alarms from it.
+// shortcut: rules past the first 1,000, or longer than 200 characters, are dropped so a hostile
+// .gitignore cannot stall the scan. Dropping a rule only scans more files (a false alarm at worst),
+// except a dropped ! rule could re-include one, so then nothing counts as ignored. Matching also has
+// a step budget per scan (see scanRepo); once spent, no file counts as ignored for the same reason.
+export function gitignoreRules(gitignore) {
+    const rules = [];
     for (const raw of gitignore.split(/\r?\n/)) {
         let line = raw.trim();
         if (line === "" || line.startsWith("#"))
             continue;
         const negate = line.startsWith("!");
+        if (rules.length >= maxRules || line.length > maxRuleLength) {
+            if (negate)
+                return [];
+            continue;
+        }
         if (negate)
             line = line.slice(1);
         line = line.replace(/\/+$/, "");
-        const anchored = line.includes("/");
-        const globs = line.replace(/^\//, "").split("/");
+        rules.push({ negate, anchored: line.includes("/"), globs: line.replace(/^\//, "").split("/") });
+    }
+    return rules;
+}
+/** Last-match-wins test of a path against parsed .gitignore rules. False once `budget` is spent. */
+export function isIgnored(path, rules, budget = { left: Infinity }) {
+    const parts = path.split("/");
+    for (let r = rules.length - 1; r >= 0; r--) {
+        const { negate, anchored, globs } = rules[r];
         // A pattern matches the path itself or any folder above it. A "**" segment spans any number of folders.
         const hit = anchored
-            ? parts.some((_, i) => wildcard(globs, parts.slice(0, i + 1), (g) => g === "**", segmentMatch))
-            : parts.some((seg) => segmentMatch(line, seg));
+            ? parts.some((_, i) => wildcard(globs, parts.slice(0, i + 1), (g) => g === "**", (g, seg) => segmentMatch(g, seg, budget), budget))
+            : parts.some((seg) => segmentMatch(globs[0], seg, budget));
+        // A match cut short by the budget may have hidden a later ! rule, so never call the file ignored then.
+        if (budget.left < 0)
+            return false;
         if (hit)
-            ignored = !negate;
+            return !negate;
     }
-    return ignored;
+    return false;
 }
 // Dependency files by name, in any folder (monorepos keep one per package).
 const manifest = /(?:^|\/)(?:package\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|Gemfile|go\.mod|Cargo\.toml|composer\.json)$/;
@@ -106,9 +133,11 @@ export function usesPackage(manifestText, name) {
 const codeFile = /\.(?:[cm]?[jt]sx?|py|rb|go|php|vue|svelte|astro)$/;
 const pageFile = /\.(?:[cm]?[jt]sx?|py|rb|go|php|vue|svelte|astro|html?|erb|hbs|ejs|jinja2?|twig)$/;
 const testFile = /(?:^|\/)(?:__tests__|tests?|spec|e2e|cypress|playwright)\/|[._-](?:test|spec)\.[a-z]+$|(?:^|\/)test_[^/]+\.py$/;
-// Code that runs on a server: back-end languages, or server, API and route folders and entry files.
-// shortcut: a Node server in an oddly named root file (start.js) is missed; add names if evals need it.
-const serverFile = /\.(?:py|rb|go|php)$|(?:^|\/)(?:server|api|routes|functions|handlers|controllers|middleware)(?:\/|\.[cm]?[jt]s$)|\.server\.[cm]?[jt]sx?$|(?:^|\/)\+server\.[jt]s$|^(?:index|app|main)\.[cm]?[jt]s$/;
+// Code that runs on a server: back-end languages, or server and API folders and entry files.
+// No routes/ folder or root main.js: SPAs and static SvelteKit keep pages there (src/routes/+page.svelte).
+// shortcut: a Node server in an oddly named root file (start.js, main.js) or only in routes/ is missed;
+// add names if evals need it.
+const serverFile = /\.(?:py|rb|go|php)$|(?:^|\/)(?:server|api|functions|handlers|controllers|middleware)(?:\/|\.[cm]?[jt]s$)|\.server\.[cm]?[jt]sx?$|(?:^|\/)\+server\.[jt]s$|^(?:index|app)\.[cm]?[jt]s$/;
 // Files served as is or minified: someone else's code, not login or payment code to test.
 const vendored = /(?:^|\/)(?:public|static)\/|\.min\.[cm]?js$/;
 /** Splits camelCase so word tests see "use-auth" in useAuth.ts. */
@@ -121,6 +150,9 @@ const personalField = /\btype\s*=\s*(?:\{\s*)?["'](?:email|password|tel)["']|\bn
 export function scanRepo(snapshot, data) {
     const findings = [];
     const gitignore = snapshot.files.find((f) => f.path === ".gitignore");
+    const ignoreRules = gitignoreRules(gitignore?.text ?? "");
+    // About two seconds of matching at most; 200 rules on 20,000 files used 59 million steps.
+    const ignoreBudget = { left: 100_000_000 };
     if (!snapshot.hasGitDir) {
         findings.push({ check: "check/no-gitignore", message: "This folder is not under version control (no .git found)." });
     }
@@ -128,7 +160,7 @@ export function scanRepo(snapshot, data) {
         findings.push({ check: "check/no-gitignore", message: "There is no .gitignore file, so secrets and junk files can be saved to git by accident.", file: ".gitignore" });
     }
     for (const file of snapshot.files) {
-        if (gitignore && isIgnored(file.path, gitignore.text))
+        if (isIgnored(file.path, ignoreRules, ignoreBudget))
             continue;
         if (envFile.test(file.path) && !envTemplate.test(file.path)) {
             findings.push({
@@ -154,7 +186,8 @@ export function scanRepo(snapshot, data) {
     // shortcut: only dependency files are read, so a tracker loaded from a script tag or a host's own
     // log dashboard is missed (a false alarm); add config-file signals if evals show it matters.
     // It stays quiet with no server code (a static site has no server to break), and frameworks that
-    // keep their own error log are listed as packages in content/vendors.yaml.
+    // keep their own error log are listed as packages in content/vendors.yaml, so Django with no
+    // ADMINS set or a Rails log nobody reads is a missed finding.
     const manifests = snapshot.files.filter((f) => manifest.test(f.path));
     const trackers = data.packages["check/no-error-tracking"] ?? [];
     const first = manifests[0];

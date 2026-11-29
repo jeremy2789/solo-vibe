@@ -56,6 +56,8 @@ const cases: [string, string, string[]][] = [
   // Realistic apps with no tracker package where the check cannot know: a static site has no server,
   // and the two frameworks keep their own error log (listed in content/vendors.yaml).
   ["clean-static-site", sample("clean-static-site"), []],
+  // A Vite SPA with a root main.js and pages in src/routes/ (React and static SvelteKit): no server.
+  ["clean-vite-spa", sample("clean-vite-spa"), []],
   ["clean-rails-app", sample("clean-rails-app"), []],
   ["clean-django-app", sample("clean-django-app"), []],
   // A real-looking .env that IS ignored must stay quiet.

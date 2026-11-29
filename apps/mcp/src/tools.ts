@@ -1,4 +1,7 @@
 import type { McpIndex } from "@vibe-to-prod/build";
+import { pick } from "@vibe-to-prod/engine/picker";
+import { taskFit } from "@vibe-to-prod/engine/task-fit";
+import { PickerAnswers, TaskFitInput } from "@vibe-to-prod/schema";
 import { z } from "zod";
 
 // Tool inputs come from any MCP client, so they are validated here before use.
@@ -45,4 +48,19 @@ export function listChecks(index: McpIndex) {
     detection: "script" in detect ? "bundled script" : "guidance",
     concept,
   }));
+}
+
+// The engine wrappers validate with the same Zod schemas the SDK uses for these tools' input.
+export const pickerInput = PickerAnswers;
+export const taskFitInput = TaskFitInput;
+
+/** The system design picker on the bundled content. `best: null` means: ask more questions. */
+export function runPicker(index: McpIndex, input: z.input<typeof pickerInput>) {
+  return pick(input, index.picker);
+}
+
+/** The task-fit check for one task, with the level title so the level is never a bare number. */
+export function checkTaskFit(index: McpIndex, input: z.input<typeof taskFitInput>) {
+  const fit = taskFit(input);
+  return { ...fit, levelTitle: index.levels.find((l) => l.id === fit.levelId)?.title ?? null };
 }

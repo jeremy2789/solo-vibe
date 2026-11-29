@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { scriptedChecks } from "@vibe-to-prod/engine";
+import type { PickerData } from "@vibe-to-prod/engine/picker";
 import {
   type Archetype,
   type Check,
@@ -56,6 +57,10 @@ export interface Lesson {
 export interface McpIndex {
   lessons: Lesson[];
   checks: Entry<Check>[];
+  /** What `pick` reads: archetype match rules and picker constraints. */
+  picker: PickerData;
+  /** AI ladder titles, so a task-fit level is never shown as a bare number. */
+  levels: { id: string; title: string }[];
 }
 
 export const folders: Record<ContentType, string> = {
@@ -122,7 +127,7 @@ export function loadContent(dir: string): { items: Loaded[]; errors: string[] } 
 }
 
 /** Skill folder names the build writes itself; a playbook with one of these slugs would overwrite it. */
-export const coreSkills = ["explain", "review"] as const;
+export const coreSkills = ["explain", "review", "start", "plan", "find-tasks"] as const;
 
 /** Rules that span files: links that point at real files, scripts that exist, free skill names. */
 export function crossCheck(items: Loaded[]): string[] {
@@ -198,8 +203,11 @@ const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 const firstParagraph = (sections: Section[]) => (sections[0]?.markdown ?? "").split(/\n\s*\n/)[0] ?? "";
 const toMarkdown = (sections: Section[]) => sections.map((s) => `## ${s.heading}\n\n${s.markdown}`).join("\n\n");
 
-/** Pure: turns validated content into every build output. Skill paths are relative to plugin/skills/. */
-export function compile(items: Loaded[], scripts: Record<string, string>) {
+/**
+ * Pure: turns validated content into every build output. Skill paths are relative to plugin/skills/.
+ * `scripts` are engine files keyed by their path there (`review/scripts/scan.js`); `agentsTemplate` is templates/AGENTS.md.
+ */
+export function compile(items: Loaded[], scripts: Record<string, string>, agentsTemplate: string) {
   const web: WebContent = {
     concepts: [],
     checks: [],
@@ -240,6 +248,11 @@ export function compile(items: Loaded[], scripts: Record<string, string>) {
     ...web.checks.map((c) => ({ id: c.id, type: "check" as const, title: c.title, summary: firstParagraph(c.sections), markdown: toMarkdown(c.sections) })),
     ...web.playbooks.map((p) => ({ id: p.id, type: "playbook" as const, title: p.title, summary: p.summary, markdown: toMarkdown(p.sections) })),
   ];
-  const mcp: McpIndex = { lessons, checks: web.checks };
-  return { web, mcp, skills: skillFiles(web, scripts, toMarkdown) };
+  const mcp: McpIndex = {
+    lessons,
+    checks: web.checks,
+    picker: { archetypes: web.archetypes.map(({ id, title, order, match }) => ({ id, title, order, match })), constraints: web.constraints },
+    levels: web.levels.map(({ id, title }) => ({ id, title })),
+  };
+  return { web, mcp, skills: skillFiles(web, scripts, toMarkdown, agentsTemplate) };
 }

@@ -21,6 +21,9 @@ Sample projects with seeded mistakes, plus clean controls, used to measure the c
   covered by `tests/test_*.py`, and a sign-up form that links to a privacy page.
 - `samples/clean-static-site`: a Vite-style site with a tooling-only `package.json`, no server code
   and a minified pay button under `public/js/`. No tracker package, but no server, so no finding.
+- `samples/clean-vite-spa`: a Vite single-page app with a root `main.js`, React pages in
+  `src/routes/` and a static SvelteKit `+page.svelte`. No tracker package and no server, so no
+  finding. Before `routes/` and root `main.js` left the server-code rule, it raised 1 false alarm.
 - `samples/clean-rails-app` and `samples/clean-django-app`: realistic framework apps with no tracker
   package. Both frameworks keep their own error log or send error emails, so they count (they are
   listed with `packages` in `content/vendors.yaml`).

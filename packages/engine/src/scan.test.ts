@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseYamlFile, VendorFile } from "@vibe-to-prod/schema";
 import { readRepo } from "./read-repo.js";
-import { isIgnored, type ScanData, scanData, scanRepo as scanWith, usesPackage } from "./scan.js";
+import { gitignoreRules, isIgnored, type ScanData, scanData, scanRepo as scanWith, usesPackage } from "./scan.js";
 
 // Fake tokens are built at runtime so this file never holds a real-looking secret.
 const fake = {
@@ -122,6 +122,7 @@ describe("check/no-error-tracking", () => {
   });
   it("stays quiet on a static site with no server code", () => {
     expect(only(c, { "package.json": '{ "devDependencies": { "vite": "^6" } }', "index.html": "", "src/main.js": "", "public/server.js": "", "tests/api.test.js": "" })).toEqual([]);
+    expect(only(c, { "package.json": "{}", "main.js": "", "src/routes/home.jsx": "", "src/routes/+page.svelte": "" })).toEqual([]);
   });
   it("passes when any dependency file has one, and skips folders with no dependency file", () => {
     expect(only(c, { "package.json": "{}", "api/requirements.txt": "sentry-sdk==2\n", "server.js": "" })).toEqual([]);
@@ -212,8 +213,13 @@ describe("isIgnored", () => {
     ["a/x/y/c.js", "a/**/c.js", true],
     ["b/c.js", "a/**/c.js", false],
     ["src/a.min.js", "src/*.min.?s", true],
+    // Past the rule cap the tail is dropped; a dropped ! rule turns the whole file off, never hiding a file.
+    [".env", `${"x\n".repeat(1000)}.env`, false],
+    [".env", `.env\n${"x\n".repeat(1000)}`, true],
+    [".env", `.env\n${"x\n".repeat(1000)}!y`, false],
+    [".env", `.env\n${"*".repeat(201)}`, true],
   ])("%s with %j -> %s", (path, gitignore, want) => {
-    expect(isIgnored(path, gitignore)).toBe(want);
+    expect(isIgnored(path, gitignoreRules(gitignore))).toBe(want);
   });
 });
 
@@ -228,6 +234,15 @@ describe("hostile input", () => {
     const start = performance.now();
     scanRepo(repo({ ".gitignore": "", ...files }));
     expect(performance.now() - start).toBeLessThan(200);
+  });
+  it("bounds .gitignore matching, and scans the rest when the budget runs out", () => {
+    // Without the rule cap and step budget these 1,000 slow rules took minutes on 20,000 files.
+    const files: Record<string, string> = { ".gitignore": `.env\n${`*${"a".repeat(198)}b\n`.repeat(20_000)}` };
+    for (let i = 0; i < 2000; i++) files[`${"a".repeat(250)}${i}`] = "";
+    const start = performance.now();
+    const found = scanRepo(repo({ ...files, ".env": "" }));
+    expect(performance.now() - start).toBeLessThan(5000);
+    expect(found.map((f) => f.file)).toContain(".env");
   });
   it("still matches the personal-data field shapes", () => {
     for (const field of ["type={'password'}", 'type = { "email"', 'type="tel"']) expect(only("check/no-privacy-policy", { "a.html": `<input ${field}>` })).toEqual(["a.html"]);

@@ -23,5 +23,6 @@ leaks secrets and makes the project slow to share.
 
 ## Tell your agent
 
-"Set up Git for this project with a .gitignore for our language and framework, make sure .env files
-are ignored, make the first commit, and show me how to push it to a private repo on a code host."
+"Set up Git for this project with a .gitignore for our language and framework. Make sure .env
+files are ignored, and make the first commit. Then show me how to push it to a private repo on a
+code host."

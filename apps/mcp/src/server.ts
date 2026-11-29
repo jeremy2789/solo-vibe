@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { McpIndex } from "@vibe-to-prod/build";
-import { getCheck, getCheckInput, listChecks, searchInput, searchLessons } from "./tools.js";
+import { checkTaskFit, getCheck, getCheckInput, listChecks, pickerInput, runPicker, searchInput, searchLessons, taskFitInput } from "./tools.js";
 
 const json = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] });
 const readOnly = { readOnlyHint: true, openWorldHint: false };
@@ -36,6 +36,28 @@ export function createServer(index: McpIndex): McpServer {
     "list_checks",
     { description: "List every check with its severity, stage and how it is detected.", annotations: readOnly },
     async () => json(listChecks(index)),
+  );
+
+  server.registerTool(
+    "run_picker",
+    {
+      description:
+        "Run the system design picker: answers about an app (who uses it, logins, money, data…) give the best-fitting shape, a runner-up and the constraints, each with its reasons. Same answers, same result. best is null when no shape fits yet: ask more questions.",
+      inputSchema: pickerInput.shape,
+      annotations: readOnly,
+    },
+    async (args) => json(runPicker(index, args)),
+  );
+
+  server.registerTool(
+    "task_fit",
+    {
+      description:
+        "Run the task-fit check on one work task: how often, minutes each time, harm if the AI gets it wrong, and the tools its data lives in. Returns the quadrant, a reason line to show as is, and the highest AI level that fits, with its title.",
+      inputSchema: taskFitInput.shape,
+      annotations: readOnly,
+    },
+    async (args) => json(checkTaskFit(index, args)),
   );
 
   return server;

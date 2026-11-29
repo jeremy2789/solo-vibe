@@ -1,18 +1,26 @@
-// Runs the generated plugin script. turbo.json makes this package's test wait for its own build,
+// Runs the generated plugin scripts. turbo.json makes this package's test wait for its own build,
 // which rewrites plugin/skills/, so the script under test is never half-written.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pick } from "@vibe-to-prod/engine/picker";
+import { taskFit } from "@vibe-to-prod/engine/task-fit";
+import { harmLevels, type PickerAnswers, type TaskFitInput } from "@vibe-to-prod/schema";
 import { describe, expect, it } from "vitest";
+import { compile, loadContent } from "./index.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
+const skills = join(root, "plugin/skills");
 const sample = (name: string) => join(root, "evals/samples", name);
-const script = join(root, "plugin/skills/review/scripts/vibe-scan.js");
+const script = join(skills, "review/scripts/vibe-scan.js");
 const run = (dir: string) =>
   JSON.parse(execFileSync("node", [script, dir], { encoding: "utf8" })) as {
     findings: { check: string; file?: string }[];
     skipped: number;
   };
+const node = (path: string, arg?: string) => spawnSync("node", arg === undefined ? [join(skills, path)] : [join(skills, path), arg], { encoding: "utf8" });
+const web = compile(loadContent(join(root, "content")).items, {}, "").web;
 
 describe("generated plugin script: node vibe-scan.js", () => {
   it("flags leaky-app and prints no secret value", () => {
@@ -30,5 +38,85 @@ describe("generated plugin script: node vibe-scan.js", () => {
 
   it("reports nothing on clean-app", () => {
     expect(run(sample("clean-app")).findings).toEqual([]);
+  });
+});
+
+describe("plugin scripts stay dependency-free", () => {
+  it("import only node: built-ins and files beside them", () => {
+    for (const dir of ["review", "start", "find-tasks"]) {
+      const folder = join(skills, dir, "scripts");
+      for (const f of readdirSync(folder).filter((n) => n.endsWith(".js"))) {
+        for (const m of readFileSync(join(folder, f), "utf8").matchAll(/^\s*(?:import|export)\b[^;]*?from\s+["']([^"']+)["']/gm)) {
+          expect(m[1], `${dir}/scripts/${f}`).toMatch(/^(?:node:|\.\/)/);
+          if (m[1]?.startsWith("./")) expect(readdirSync(folder), `${dir}/scripts/${f}`).toContain(m[1].slice(2));
+        }
+      }
+    }
+  });
+});
+
+// The six persona answers that pin one archetype each (index.test.ts), plus edge cases.
+const personas: [string, PickerAnswers][] = [
+  ["a landing page", { audience: "public", login: "none", data: "public", money: "none" }],
+  ["form to sheet to email", { audience: "just-me", login: "none", connects: ["spreadsheets", "email"] }],
+  ["a shop stock tracker", { audience: "my-team", users: "under-100", login: "one-role", data: "personal", money: "none" }],
+  ["a salon booking app", { audience: "public", users: "hundreds", login: "one-role", data: "personal", money: "one-off" }],
+  ["a B2B reporting tool", { audience: "public", login: "roles", data: "personal", money: "subscriptions" }],
+  ["a chatbot over your docs", { audience: "public", login: "none", data: "public", ai: "search-docs" }],
+  ["solo founder SaaS", { audience: "public", users: "hundreds", login: "one-role", data: "personal", money: "subscriptions" }],
+  ["sensitive data in the EU", { login: "roles", data: "sensitive", region: "eu-uk" }],
+  ["no answers", {}],
+];
+
+describe("generated plugin script: node vibe-pick.js", () => {
+  it.each(personas)("%s: same result as the engine", (_, answers) => {
+    const r = node("start/scripts/vibe-pick.js", JSON.stringify(answers));
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual(pick(answers, web));
+  });
+
+  it.each([
+    ["no argument", undefined, /pass the answers as one JSON argument/],
+    ["broken JSON", "{audience:", /not valid JSON/],
+    ["a list", "[]", /must be a JSON object/],
+    ["an unknown question", '{"shoe":"big"}', /unknown question "shoe"/],
+    ["an unknown answer", '{"audience":"everyone"}', /audience must be one of: just-me, my-team, public/],
+    ["a single connects", '{"connects":"email"}', /connects must be a list/],
+  ])("refuses %s with a plain error and exit 1", (_, arg, message) => {
+    const r = node("start/scripts/vibe-pick.js", arg);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toMatch(message);
+  });
+});
+
+describe("generated plugin script: node vibe-task-fit.js", () => {
+  const tasks: TaskFitInput[] = web.domains.flatMap((d) =>
+    d.tasks.flatMap((t) => harmLevels.map((harm) => ({ task: t.task, frequency: t.frequency, minutes: t.minutes, harm, data_tools: harm === "low" ? ["email", "crm"] : [] }))),
+  );
+
+  it("gives every domain starter task the engine's result, plus its level title", () => {
+    const r = node("find-tasks/scripts/vibe-task-fit.js", JSON.stringify(tasks));
+    expect(r.status, r.stderr).toBe(0);
+    const titles = new Map(web.levels.map((l) => [l.id, l.title]));
+    const out = JSON.parse(r.stdout) as Record<string, unknown>[];
+    expect(out).toEqual(tasks.map((t) => ({ task: t.task, ...taskFit(t), levelTitle: titles.get(taskFit(t).levelId) })));
+    for (const row of out) expect(row.levelTitle).toEqual(expect.any(String));
+  });
+
+  it("takes one task without a list or tools", () => {
+    const r = node("find-tasks/scripts/vibe-task-fit.js", '{"frequency":"weekly","minutes":30,"harm":"low"}');
+    expect(JSON.parse(r.stdout)).toEqual([{ task: null, ...taskFit({ frequency: "weekly", minutes: 30, harm: "low" }), levelTitle: "Playbook" }]);
+  });
+
+  it.each([
+    ["no argument", undefined, /pass the tasks as one JSON argument/],
+    ["bad minutes", '[{"frequency":"weekly","minutes":-5,"harm":"low"}]', /task 1: minutes must be a number above 0/],
+    ["an unknown tool", '[{"frequency":"weekly","minutes":30,"harm":"low"},{"frequency":"weekly","minutes":30,"harm":"low","data_tools":["fax"]}]', /task 2: data_tools must be one of/],
+    ["an extra field", '{"frequency":"weekly","minutes":30,"harm":"low","owner":"Ann"}', /unknown field "owner"/],
+  ])("refuses %s with a plain error and exit 1", (_, arg, message) => {
+    const r = node("find-tasks/scripts/vibe-task-fit.js", arg);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(message);
   });
 });

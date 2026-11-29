@@ -8,7 +8,7 @@ runs `tsc`, then `node dist/cli.js`, which exits 1 on any content error.
 | Output | Path | Read by |
 | --- | --- | --- |
 | Web content | `packages/build/dist/data/content.json` | `apps/web` |
-| MCP index | `packages/build/dist/data/mcp-index.json` | `apps/mcp` |
+| MCP index (lessons, checks, picker data, level titles) | `packages/build/dist/data/mcp-index.json` | `apps/mcp` |
 | Skills | `plugin/skills/` (wiped and rewritten each build) | agents |
 
 Do not hand-edit any of them. `dist/` is gitignored; `plugin/skills/` is committed and CI fails
@@ -109,3 +109,13 @@ playbook it is the copy-paste version for assistants without skills, and it sits
   skill name; one picker constraint id has one label) live in `crossCheck`. Each rule has a test.
 - The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.
+- Core skills: `explain`, `review`, `start`, `plan`, `find-tasks` (`coreSkills`; a playbook can't
+  take these names). Playbooks stay flat, one skill per slug, with `metadata.domain` (decision 0005).
+- `compile(items, scripts, agentsTemplate)`: `scripts` are engine `dist/` files keyed by their path
+  under `plugin/skills/` (`cli.ts` lists them per skill; each skill folder gets its own copy and a
+  `package.json`); `agentsTemplate` is `templates/AGENTS.md`, wrapped into `start/references/`.
+- Data files beside the scripts: `review/scripts/scan-data.json`, `start/scripts/picker-data.json`
+  (questions, archetype rules, constraints), `find-tasks/scripts/task-fit-data.json` (allowed
+  inputs, level titles). `plugin.test.ts` runs the generated scripts and expects the engine's output.
+- Every cost a skill shows says "rough range, check current prices" (`costNote`), and every level
+  number the build writes has its title next to it.

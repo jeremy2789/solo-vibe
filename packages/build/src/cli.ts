@@ -17,14 +17,19 @@ for (const f of staleFiles(items, new Date().toISOString().slice(0, 10))) {
 }
 
 const engineDist = dirname(fileURLToPath(import.meta.resolve("@vibe-to-prod/engine")));
+// Each skill folder gets its own copy, so a skill installed alone still runs.
+const scriptsBySkill = {
+  review: ["vibe-scan.js", "scan.js", "read-repo.js"],
+  start: ["vibe-pick.js", "picker-core.js", "script-input.js"],
+  "find-tasks": ["vibe-task-fit.js", "task-fit-core.js", "script-input.js"],
+};
 const scripts = Object.fromEntries(
-  ["vibe-scan.js", "scan.js", "read-repo.js"].map((n) => [
-    n,
-    readFileSync(join(engineDist, n), "utf8").replace(/\n\/\/# sourceMappingURL=.*\n?$/, "\n"),
-  ]),
+  Object.entries(scriptsBySkill).flatMap(([skill, names]) =>
+    names.map((n) => [`${skill}/scripts/${n}`, readFileSync(join(engineDist, n), "utf8").replace(/\n\/\/# sourceMappingURL=.*\n?$/, "\n")]),
+  ),
 );
 
-const out = compile(items, scripts);
+const out = compile(items, scripts, readFileSync(join(root, "templates/AGENTS.md"), "utf8"));
 const write = (path: string, text: string) => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);

@@ -1,7 +1,7 @@
 {
   "name": "@vibe-to-prod/mcp",
   "version": "0.0.0",
-  "description": "Read-only MCP server for Vibe to Prod lessons and checks",
+  "description": "Read-only MCP server for Vibe to Prod lessons, checks, the system design picker and the task-fit check",
   "license": "MIT",
   "type": "module",
   "bin": { "vibe-to-prod-mcp": "./dist/index.js" },
@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@vibe-to-prod/engine": "workspace:*",
+    "@vibe-to-prod/schema": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

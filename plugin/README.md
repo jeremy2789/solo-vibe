@@ -5,6 +5,14 @@ The Vibe to Prod agent plugin. One skills folder, thin manifests for each agent 
 - `skills/` is **generated** by `packages/build` from `content/`. Never edit it by hand: change
   `content/` or `packages/build`, then run `pnpm build`. It is committed so agents can install
   the plugin straight from GitHub.
+- Skills: `start` ("I have an idea": brief, requirement profile, picker, decision record,
+  AGENTS.md), `plan` ("What's next?"), `review` ("Where did I go wrong?"), `explain` ("What is
+  this?"), `find-tasks` ("What can AI do for my job?"), plus one skill per work playbook.
+- Playbook packs: each playbook is its own flat folder (`skills/<slug>/`), so its name never
+  changes; its domain is in the SKILL.md `metadata.domain` and in `find-tasks`'s list per domain.
+  Agents only find skills one folder deep, so there are no domain folders (decision 0005).
+- Scripts (`review`, `start`, `find-tasks`) use Node.js 22+ built-ins only and read their own data
+  file. They never run anything from the user's project.
 - `plugin.json`: Agent Plugins 1.0 manifest.
 - `.claude-plugin/plugin.json`: Claude Code manifest. The repo-root `.claude-plugin/marketplace.json`
   lists this folder, so `claude plugin marketplace add jeremy2789/solo-vibe` works.

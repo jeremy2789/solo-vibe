@@ -5,7 +5,10 @@ to fit your project.
 
 ## About this project
 - What it does: <one sentence from docs/brief.md>
-- Stack: <from docs/decisions/0001-architecture.md>
+- For: <the target user from docs/brief.md>
+- Shape and stack: <archetype and stack tier from docs/decisions/0001-architecture.md>
+- Read `docs/brief.md` and `docs/decisions/` before you start. Build what was decided; ask
+  before you add a new service, framework or paid tool.
 
 ## Rules
 - Work in small steps. Explain each step in plain words before you start, and ask before big
@@ -19,6 +22,6 @@ to fit your project.
 - When unsure, stop and ask.
 
 ## Commands
-- Install: <command>
-- Test: <command>
-- Run locally: <command>
+- Install: <command, or "not set up yet">
+- Test: <command, or "not set up yet">
+- Run locally: <command, or "not set up yet">
