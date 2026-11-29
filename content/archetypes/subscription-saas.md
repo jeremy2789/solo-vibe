@@ -52,7 +52,6 @@ stack_tiers:
       - what: Error tracking
         examples: [vendor/sentry]
     monthly_cost: { min_usd: 100, max_usd: 500 }
-monthly_cost: { min_usd: 0, max_usd: 150 }
 outgrow_signals:
   - Big customers ask for company sign-in (SSO) or audit logs
   - Customers ask where their data is stored

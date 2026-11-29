@@ -52,11 +52,20 @@ describe("pick", () => {
   });
 
   it("breaks a tie by lower order, then by id", () => {
-    // No answers: both score 0, static has the lower order.
-    expect(pick({}, data).best.id).toBe("archetype/static");
-    const same = { ...data, archetypes: [arch("archetype/b", 1, data.archetypes[0]?.match ?? []), arch("archetype/a", 1, data.archetypes[0]?.match ?? [])] };
-    expect(pick({}, same).best.id).toBe("archetype/a");
-    expect(pick({}, { ...same, archetypes: [...same.archetypes].reverse() }).best.id).toBe("archetype/a");
+    const rule = [{ when: { login: ["none"] }, points: 1, because: "nobody logs in" }] satisfies PickerData["archetypes"][number]["match"];
+    const tie = { ...data, archetypes: [arch("archetype/later", 2, rule), arch("archetype/first", 1, rule)] };
+    expect(pick({ login: "none" }, tie).best?.id).toBe("archetype/first");
+    const same = { ...data, archetypes: [arch("archetype/b", 1, rule), arch("archetype/a", 1, rule)] };
+    expect(pick({ login: "none" }, same).best?.id).toBe("archetype/a");
+    expect(pick({ login: "none" }, { ...same, archetypes: [...same.archetypes].reverse() }).best?.id).toBe("archetype/a");
+  });
+
+  it("suggests nothing when no archetype scores above 0", () => {
+    expect(pick({}, data)).toMatchObject({ best: null, runnerUp: null });
+    const onlyMinus = { ...data, archetypes: data.archetypes.slice(0, 1) };
+    expect(pick({ login: "roles", data: "sensitive" }, onlyMinus)).toMatchObject({ best: null, runnerUp: null });
+    // Constraints still apply without a shape.
+    expect(pick({ login: "roles", data: "sensitive" }, onlyMinus).constraints.map((c) => c.id)).toEqual(["managed-auth", "encryption"]);
   });
 
   it("merges constraints by id in rules-file order, with one reason per rule", () => {
@@ -79,7 +88,9 @@ describe("pick", () => {
   });
 
   it("returns no runner-up with one archetype", () => {
-    expect(pick({}, { ...data, archetypes: data.archetypes.slice(0, 1) }).runnerUp).toBeNull();
+    const r = pick({ login: "none" }, { ...data, archetypes: data.archetypes.slice(0, 1) });
+    expect(r.best?.id).toBe("archetype/static");
+    expect(r.runnerUp).toBeNull();
   });
 
   it("rejects invalid answers and empty archetype lists", () => {

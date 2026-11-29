@@ -48,7 +48,6 @@ stack_tiers:
       - what: Hosting
         examples: [vendor/vercel, vendor/render]
     monthly_cost: { min_usd: 20, max_usd: 100 }
-monthly_cost: { min_usd: 0, max_usd: 50 }
 outgrow_signals:
   - Many teams use it, each with its own rules
   - Access rules get complex (who can see which rows)

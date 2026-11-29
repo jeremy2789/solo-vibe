@@ -1,6 +1,6 @@
 # 0003: Picker and task-fit are rules over content data
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-30
 
 ## Question
@@ -19,15 +19,32 @@ mark content that no person has checked yet?
   when every question it names has one of the listed answers; an unanswered question never
   fires, so short intakes still work. Ties go to the lower `order` (the simpler shape), then to
   the id, so the result never depends on file order. Constraints with the same id merge, one
-  reason per rule, in file order.
+  reason per rule, in file order. When no archetype scores above 0 (no answers, or no rule
+  fired) `pick` returns `best: null` and `runnerUp: null` instead of a shape with no reasons.
 - **Task fit.** Minutes per month = minutes × runs (daily 20, weekly 4, monthly 1, rarely 0.25).
   An hour a month or more is "high" time saved. Harm `low` is the safe side; `medium` and `high`
   are the risky side. That gives four boxes: start here, add checks, nice to have, keep it
-  yours. The ladder level follows frequency and data tools, and harm caps it: high harm stops
-  at a playbook (3), medium at an agent you approve (4), because people decide about people,
-  money and law.
+  yours. The ladder level follows frequency and data tools. High harm caps it at a playbook
+  (3), because people decide about people, money and law; medium harm needs no cap, since its
+  rule already tops out at an agent you approve (4).
+- **One reason line per quadrant.** `taskFit` returns `reason`, one of four fixed lines that say
+  the cost and leave the choice open, with the level as a ceiling, for example "It saves little
+  time and a mistake is costly, so it is fine to keep doing it yourself. If you hand it over,
+  stop at level 3." Web and plugin show this line, so they say the same thing. `why` only
+  describes what the level gives, so it never contradicts the quadrant.
 - **Draft state.** Every content file has `review: draft | reviewed`. Agents only write `draft`;
   only a person flips it. The site labels drafts and the build counts them.
+- **Content model changes in M1.** Stage `number` became `order`, and stages gained `output`.
+  There is no glossary type (V0.1.md listed one): the glossary is built from each concept's
+  `title` and `summary`. An archetype's top-level `monthly_cost` is the simplest-to-standard
+  range, derived by the build from the tiers (not written in content), so it can't drift.
+
+## Approved by the tech lead (2026-11-30)
+- (a) The task-fit thresholds as written above.
+- (b) Quadrant names `start-here`, `add-checks`, `nice-to-have`, `keep-it-yours`, each with its
+  own reason line.
+- (c) Rough cost estimates are fine for v0.1 while the files are draft, shown with "rough range,
+  check current prices" wherever a cost appears.
 
 ## Trade-offs
 - Hand-set points are easy to read and change, but need tuning; scenario tests in
@@ -39,3 +56,6 @@ mark content that no person has checked yet?
 ## Revisit when
 The ten-archetype set (v0.2) needs rules that points can't express (for example "at least two
 tools"), or testers report suggestions that feel wrong.
+
+Level 6 (build a tool) is only reachable with low harm, so big daily high-harm tasks never point
+to the Build track. Revisit if testers have such tasks and want a tool built with checks.

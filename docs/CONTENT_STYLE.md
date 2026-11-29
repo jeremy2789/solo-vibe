@@ -106,7 +106,7 @@ Body: free-form.
 ## Archetype (`content/archetypes/`)
 
 A system shape the picker can suggest. Frontmatter: `id`, `title`, `summary`, `example`, `order`
-(lower wins a tie; give simpler shapes lower numbers), `match`, `stack_tiers`, `monthly_cost`,
+(lower wins a tie; give simpler shapes lower numbers), `match`, `stack_tiers`,
 `outgrow_signals`, `review`, `last_reviewed`.
 
 - `match` is a list of rules: `when` (picker questions and the answers that count), `points`
@@ -114,7 +114,10 @@ A system shape the picker can suggest. Frontmatter: `id`, `title`, `summary`, `e
   "Fits because …"). Question and answer names are in `pickerQuestions` in
   `packages/schema/src/index.ts`.
 - `stack_tiers` has `simplest`, `standard` and `custom`, each with a `summary`, `parts` (`what`
-  plus `examples` as vendor ids) and `monthly_cost` (`min_usd`, `max_usd`).
+  plus `examples` as vendor ids) and `monthly_cost` (`min_usd`, `max_usd`). Costs are rough
+  ranges; the site labels them "rough range, check current prices".
+- No top-level `monthly_cost`: the build derives the archetype's range from the `simplest` and
+  `standard` tiers, so it can't drift from them.
 
 Add an archetype by adding a file; no code change is needed.
 

@@ -36,7 +36,7 @@ describe("taskFit ladder level", () => {
     expect(r.why).toMatch(/costly/);
   });
 
-  it("caps medium harm at an agent you approve", () => {
+  it("medium harm tops out at an agent you approve without a cap", () => {
     const r = taskFit({ frequency: "daily", minutes: 120, harm: "medium", data_tools: ["email", "crm"] });
     expect(r).toMatchObject({ level: 4 });
     expect(r.why).toMatch(/several tools/);
@@ -51,6 +51,25 @@ describe("taskFit ladder level", () => {
   });
 });
 
+describe("taskFit reason", () => {
+  it("keeps a weekly, short, high-harm task yours and gives the level as a ceiling", () => {
+    const r = taskFit({ frequency: "weekly", minutes: 10, harm: "high" });
+    expect(r).toMatchObject({ quadrant: "keep-it-yours", level: 3 });
+    expect(r.reason).toBe("It saves little time and a mistake is costly, so it is fine to keep doing it yourself. If you hand it over, stop at level 3.");
+    expect(r.why).not.toMatch(/\bsave the steps\b/);
+  });
+
+  it.each([
+    [{ frequency: "daily", minutes: 10, harm: "low" }, "start-here", /saves real time and a mistake is easy to fix.* level 3 fits\.$/],
+    [{ frequency: "daily", minutes: 10, harm: "medium" }, "add-checks", /saves real time but a mistake is costly.* stop at level 3 and check each result\.$/],
+    [{ frequency: "monthly", minutes: 10, harm: "low" }, "nice-to-have", /saves little time and a mistake is easy to fix.* level 1 is enough\.$/],
+  ] satisfies [TaskFitInput, string, RegExp][])("%o → %s", (input, quadrant, line) => {
+    const r = taskFit(input);
+    expect(r.quadrant).toBe(quadrant);
+    expect(r.reason).toMatch(line);
+  });
+});
+
 describe("taskFit exhaustive", () => {
   const freqs = ["daily", "weekly", "monthly", "rarely"] as const;
   const harms = ["low", "medium", "high"] as const;
@@ -62,6 +81,16 @@ describe("taskFit exhaustive", () => {
 
   it("harm never lets the level pass its cap, for every combination", () => {
     for (const i of all) expect(taskFit(i).level, JSON.stringify(i)).toBeLessThanOrEqual(cap[i.harm]);
+  });
+  it("gives one fixed reason line per quadrant, naming the result's level", () => {
+    const lines = new Map<string, Set<string>>();
+    for (const i of all) {
+      const r = taskFit(i);
+      expect(r.reason, JSON.stringify(i)).toContain(`level ${r.level}`);
+      lines.set(r.quadrant, (lines.get(r.quadrant) ?? new Set()).add(r.reason.replace(/level \d/, "level N")));
+    }
+    expect([...lines.values()].map((s) => s.size)).toEqual([1, 1, 1, 1]);
+    expect(new Set([...lines.values()].flatMap((s) => [...s])).size).toBe(4);
   });
   it("reaches all four quadrants and is deterministic", () => {
     expect(new Set(all.map((i) => taskFit(i).quadrant)).size).toBe(4);

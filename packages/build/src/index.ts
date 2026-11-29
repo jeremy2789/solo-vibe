@@ -31,7 +31,8 @@ export interface WebContent {
   checks: Entry<Check>[];
   playbooks: Entry<Playbook>[];
   stages: Entry<Stage>[];
-  archetypes: Entry<Archetype>[];
+  /** `monthly_cost` is derived: the lowest to the highest cost of the simplest and standard tiers. */
+  archetypes: (Entry<Archetype> & { monthly_cost: Cost })[];
   decisions: Entry<Decision>[];
   levels: Entry<Level>[];
   domains: Entry<Domain>[];
@@ -40,6 +41,8 @@ export interface WebContent {
   /** From content/picker-rules.yaml, in file order. `{ archetypes, constraints }` is the picker's data. */
   constraints: ConstraintRule[];
 }
+
+type Cost = Archetype["stack_tiers"]["simplest"]["monthly_cost"];
 
 export interface Lesson {
   id: string;
@@ -143,6 +146,14 @@ export function crossCheck(items: Loaded[]): string[] {
     }
     if (i.type === "stage") for (const r of [...i.data.concepts, ...i.data.decisions, ...i.data.checklist]) need(i, r);
     if (i.type === "level") for (const r of i.data.tools) need(i, r);
+    if (i.type === "picker") {
+      const labels = new Map<string, string>();
+      for (const c of i.data.constraints) {
+        const seen = labels.get(c.id) ?? c.label;
+        if (seen !== c.label) errors.push(`content/${i.file}: constraint "${c.id}" has two labels, "${seen}" and "${c.label}"; use one`);
+        labels.set(c.id, seen);
+      }
+    }
     if (i.type === "archetype") {
       const t = i.data.stack_tiers;
       for (const r of [t.simplest, t.standard, t.custom].flatMap((x) => x.parts.flatMap((p) => p.examples))) need(i, r);
@@ -175,7 +186,7 @@ export function staleFiles(items: Loaded[], now: string): string[] {
 }
 
 const entry = <T>(data: T, sections: Section[]): Entry<T> => ({ ...data, sections });
-const byId = <T extends { id: string }>(a: T, b: T) => a.id.localeCompare(b.id);
+const byId = <T extends { id: string }>(a: T, b: T) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 const firstParagraph = (sections: Section[]) => (sections[0]?.markdown ?? "").split(/\n\s*\n/)[0] ?? "";
 const toMarkdown = (sections: Section[]) => sections.map((s) => `## ${s.heading}\n\n${s.markdown}`).join("\n\n");
@@ -199,7 +210,14 @@ export function compile(items: Loaded[], scripts: Record<string, string>) {
     if (i.type === "check") web.checks.push(entry(i.data, i.sections));
     if (i.type === "playbook") web.playbooks.push(entry(i.data, i.sections));
     if (i.type === "stage") web.stages.push(entry(i.data, i.sections));
-    if (i.type === "archetype") web.archetypes.push(entry(i.data, i.sections));
+    if (i.type === "archetype") {
+      const { simplest, standard } = i.data.stack_tiers;
+      const monthly_cost = {
+        min_usd: Math.min(simplest.monthly_cost.min_usd, standard.monthly_cost.min_usd),
+        max_usd: Math.max(simplest.monthly_cost.max_usd, standard.monthly_cost.max_usd),
+      };
+      web.archetypes.push(entry({ ...i.data, monthly_cost }, i.sections));
+    }
     if (i.type === "decision") web.decisions.push(entry(i.data, i.sections));
     if (i.type === "level") web.levels.push(entry(i.data, i.sections));
     if (i.type === "domain") web.domains.push(entry(i.data, i.sections));

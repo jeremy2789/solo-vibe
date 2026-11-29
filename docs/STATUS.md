@@ -3,7 +3,8 @@
 Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1.md).
 
 ## v0.1 progress
-- M1 content model and engine (backend part done, awaiting QA and tech lead review):
+- M1 content model and engine: done and committed, including the tech-lead fix round, decision
+  0003 accepted.
   - Schemas: `review: draft | reviewed` on every type; new stage, decision, domain and AI level
     types; archetype gets match rules, three stack tiers, cost ranges and outgrow signals; vendor
     and picker-rule data files. Glossary comes from concept cards, not a new type.
@@ -13,7 +14,7 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
     deterministic; see decision 0003.
   - Build: content.json gains `decisions`, `levels`, `domains`, `vendors`, `constraints` and
     filled `stages` and `archetypes`; the build prints how many files are still draft.
-  - Left for the frontend: the Draft label on pages.
+  - Web: the Draft label on pages; QA done.
 
 ## Done
 - Repo files: LICENSE (MIT), LICENSE-CONTENT (CC BY 4.0), README, CONTRIBUTING,

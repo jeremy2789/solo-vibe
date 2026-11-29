@@ -26,7 +26,7 @@ export function searchLessons(index: McpIndex, input: z.input<typeof searchInput
       return { id: l.id, type: l.type, title: l.title, summary: l.summary, score };
     })
     .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .slice(0, limit);
 }
 

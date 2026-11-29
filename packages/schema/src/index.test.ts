@@ -87,7 +87,6 @@ stack_tiers:
   simplest:${tier}
   standard:${tier}
   custom:${tier}
-monthly_cost: { min_usd: 0, max_usd: 100 }
 outgrow_signals: [More than 10,000 users]
 `,
     "",
@@ -143,7 +142,7 @@ const invalid: Record<keyof typeof valid, string> = {
   // order does not match the stage id
   stage: valid.stage.replace("order: 4", "order: 5"),
   // a decision needs at least two options
-  decision: valid.decision.replace(/  - \{ name: Spreadsheet.*\n/, ""),
+  decision: valid.decision.replace(/ {2}- \{ name: Spreadsheet.*\n/, ""),
   // match rule names a question that does not exist
   archetype: valid.archetype.replace("money: [subscriptions]", "colour: [red]"),
   // missing human check as the last step
@@ -207,8 +206,10 @@ describe("review state", () => {
   });
 
   it("archetype costs need min <= max and a nonzero rule", () => {
-    expect(() => parseContent(valid.archetype.replace("max_usd: 100", "max_usd: -1"))).toThrow(ContentError);
-    expect(() => parseContent(valid.archetype.replace("min_usd: 0, max_usd: 100", "min_usd: 200, max_usd: 100"))).toThrow(/min_usd/);
+    expect(() => parseContent(valid.archetype.replace("max_usd: 25", "max_usd: -1"))).toThrow(ContentError);
+    expect(() => parseContent(valid.archetype.replace("min_usd: 0, max_usd: 25", "min_usd: 200, max_usd: 25"))).toThrow(/min_usd/);
+    // The build derives the top-level range from the tiers, so content may not set it.
+    expect(() => parseContent(valid.archetype.replace("outgrow_signals:", "monthly_cost: { min_usd: 0, max_usd: 9 }\noutgrow_signals:"))).toThrow(/monthly_cost/);
     expect(() => parseContent(valid.archetype.replace("points: 6", "points: 0"))).toThrow(/points/);
   });
 });

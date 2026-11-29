@@ -22,7 +22,9 @@ export interface Constraint {
 }
 
 export interface PickerResult {
-  best: ArchetypeMatch;
+  /** null when no archetype scores above 0 (no answers, or no rule fired): ask more questions. */
+  best: ArchetypeMatch | null;
+  /** null when `best` is null or there is only one archetype. */
   runnerUp: ArchetypeMatch | null;
   /** In the order the rules file lists them. */
   constraints: Constraint[];
@@ -52,6 +54,7 @@ function score(a: PickerData["archetypes"][number], answers: PickerAnswers): Arc
 /**
  * Picks the best archetype and a runner-up, and lists the constraints the answers add.
  * Ties: higher score, then lower `order` (the simpler shape), then id. Throws on invalid answers.
+ * `best` is null when the top score is 0 or less, so an empty intake never suggests a shape.
  */
 export function pick(answers: PickerAnswers, data: PickerData): PickerResult {
   const a = PickerAnswers.parse(answers);
@@ -59,7 +62,7 @@ export function pick(answers: PickerAnswers, data: PickerData): PickerResult {
   const order = new Map(data.archetypes.map((x) => [x.id, x.order]));
   const ranked = data.archetypes
     .map((x) => score(x, a))
-    .sort((x, y) => y.score - x.score || (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0) || x.id.localeCompare(y.id));
+    .sort((x, y) => y.score - x.score || (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
 
   const constraints = new Map<string, Constraint>();
   for (const r of data.constraints) {
@@ -69,6 +72,7 @@ export function pick(answers: PickerAnswers, data: PickerData): PickerResult {
     if (!c.reasons.includes(reason)) c.reasons.push(reason);
     constraints.set(r.id, c);
   }
-  // ranked has at least one entry (checked above).
-  return { best: ranked[0] as ArchetypeMatch, runnerUp: ranked[1] ?? null, constraints: [...constraints.values()] };
+  const top = ranked[0];
+  const fit = top !== undefined && top.score > 0;
+  return { best: fit ? top : null, runnerUp: fit ? (ranked[1] ?? null) : null, constraints: [...constraints.values()] };
 }

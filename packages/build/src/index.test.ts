@@ -57,6 +57,20 @@ describe("content/", () => {
   });
 });
 
+describe("crossCheck picker rules", () => {
+  const { items } = loadContent(contentDir);
+  it("rejects one constraint id with two labels", () => {
+    const p = items.find((i) => i.type === "picker");
+    if (p?.type !== "picker") throw new Error("no picker-rules.yaml in content/");
+    const first = p.data.constraints[0];
+    if (!first) throw new Error("no constraints");
+    const bad = { ...p, data: { ...p.data, constraints: [...p.data.constraints, { ...first, label: "another name" }] } } as Loaded;
+    expect(crossCheck([...items.filter((i) => i !== p), bad])).toEqual([
+      `content/picker-rules.yaml: constraint "${first.id}" has two labels, "${first.label}" and "another name"; use one`,
+    ]);
+  });
+});
+
 describe("loadContent errors", () => {
   const dir = mkdtempSync(join(tmpdir(), "vtp-content-"));
   mkdirSync(join(dir, "checks"));
@@ -89,6 +103,16 @@ describe("compile", () => {
     expect(ids).toEqual([...ids].sort());
     expect(out.web.concepts[0]?.sections.at(-1)?.heading).toBe("Tell your agent");
     for (const p of out.web.playbooks) expect(p.sections.map((s) => s.heading).slice(-2)).toEqual(["Tell your agent", "Last step: human check"]);
+  });
+
+  it("derives each archetype's monthly cost from its simplest and standard tiers", () => {
+    const site = out.web.archetypes.find((a) => a.id === "archetype/static-site");
+    expect(site?.monthly_cost).toEqual({ min_usd: 0, max_usd: 20 });
+    for (const a of out.web.archetypes) {
+      const { simplest, standard } = a.stack_tiers;
+      expect(a.monthly_cost.min_usd).toBe(Math.min(simplest.monthly_cost.min_usd, standard.monthly_cost.min_usd));
+      expect(a.monthly_cost.max_usd).toBe(Math.max(simplest.monthly_cost.max_usd, standard.monthly_cost.max_usd));
+    }
   });
 
   it("indexes every concept, check and playbook for MCP", () => {
@@ -140,7 +164,7 @@ describe("draftFiles", () => {
 describe("picker and task-fit on real content", () => {
   const { items } = loadContent(contentDir);
   const { web } = compile(items, {});
-  const best = (answers: PickerAnswers) => pick(answers, web).best.id;
+  const best = (answers: PickerAnswers) => pick(answers, web).best?.id;
 
   it("orders stages and levels by number and exposes picker data", () => {
     expect(web.stages.map((s) => s.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
@@ -175,6 +199,10 @@ describe("picker and task-fit on real content", () => {
       ].map((a) => best(a as PickerAnswers)),
     );
     expect([...wins].sort()).toEqual(web.archetypes.map((a) => a.id).sort());
+  });
+
+  it("no answers suggest no archetype", () => {
+    expect(pick({}, web)).toMatchObject({ best: null, runnerUp: null, constraints: [] });
   });
 
   it("salon booking with personal data suggests managed sign-in", () => {

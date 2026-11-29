@@ -60,7 +60,8 @@ label when it is `"draft"`:
       summary: string; parts: Array<{ what: string; examples: string[] }>;  // examples: vendor ids
       monthly_cost: { min_usd: number; max_usd: number };
     }>;
-    monthly_cost: { min_usd: number; max_usd: number }; outgrow_signals: string[]; sections: Section[];
+    monthly_cost: { min_usd: number; max_usd: number };  // derived: simplest-to-standard range, not in content
+    outgrow_signals: string[]; sections: Section[];
   }>;
   decisions: Array<{
     id: "decision/…"; title: string; review: Review; last_reviewed: string; stage: StageSlug;
@@ -86,8 +87,10 @@ label when it is `"draft"`:
 
 Glossary: there is no glossary type. Build it from `concepts` (`title` + `summary`).
 Picker and task-fit: `pick(answers, data)` from `@vibe-to-prod/engine/picker` takes `data` as is
-(it reads `archetypes` and `constraints`); `taskFit(task)` from `@vibe-to-prod/engine/task-fit`
-returns a `levelId` that matches a `levels[].id`. Look up vendor ids in `vendors`.
+(it reads `archetypes` and `constraints`) and returns `best: null` when no archetype scores above
+0 (show "answer more questions", not a shape); `taskFit(task)` from `@vibe-to-prod/engine/task-fit`
+returns a `levelId` that matches a `levels[].id` and a `reason` line to show as is. Show every
+cost as a "rough range, check current prices". Look up vendor ids in `vendors`.
 
 `StageSlug` is one of `idea, requirements, system-design, setup, build, ship, operate, evolve`.
 Section `markdown` is raw Markdown (lists, tables, inline code); the web app renders it.
@@ -103,6 +106,6 @@ playbook it is the copy-paste version for assistants without skills, and it sits
   `loadContent`; it also reads the two YAML data files `content/vendors.yaml` and
   `content/picker-rules.yaml`. Cross-file rules (links resolve, including playbook domains, stage
   decisions and every `vendor/…` id; scripted checks exist; playbook slugs do not take a core
-  skill name) live in `crossCheck`. Each rule has a test.
+  skill name; one picker constraint id has one label) live in `crossCheck`. Each rule has a test.
 - The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.

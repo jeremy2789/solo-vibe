@@ -48,7 +48,6 @@ stack_tiers:
       - what: Error tracking
         examples: [vendor/sentry]
     monthly_cost: { min_usd: 100, max_usd: 1000 }
-monthly_cost: { min_usd: 5, max_usd: 200 }
 outgrow_signals:
   - Answers are wrong too often and you can't tell why
   - The AI bill grows faster than your users

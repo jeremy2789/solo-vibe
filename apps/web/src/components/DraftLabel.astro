@@ -1,6 +1,7 @@
 ---
 // Text label, never colour-only; not role=alert (it is a calm status note).
-interface Props { review: string; tag?: boolean }
+import type { WebContent } from "@vibe-to-prod/build";
+interface Props { review: WebContent["concepts"][number]["review"]; tag?: boolean }
 const { review, tag = false } = Astro.props;
 ---
 {review === "draft" && (

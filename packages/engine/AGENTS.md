@@ -4,6 +4,9 @@
   output, no I/O, no AI. They validate input with the Zod schemas from `@vibe-to-prod/schema`
   (their only dependency). Archetypes, match rules and constraints are content data passed in,
   never hard-coded. Every rule branch has a test.
+- `pick` returns `best: null` (and `runnerUp: null`) when no archetype scores above 0, so an
+  empty intake never suggests a shape. `taskFit` returns `reason`, one fixed line per quadrant
+  with the level as a ceiling; web and plugin show that line as is, never their own wording.
 - `src/scan.ts` is pure: `scanRepo(snapshot)` takes file paths and text, returns findings. No I/O.
 - `src/read-repo.ts` is the only file that touches the disk. The user's repo is untrusted: read
   files only, never run, import or `eval` anything from it, never call `git` (repo config can run

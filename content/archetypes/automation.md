@@ -49,7 +49,6 @@ stack_tiers:
       - what: Hosting
         examples: [vendor/render, vendor/fly-io]
     monthly_cost: { min_usd: 5, max_usd: 50 }
-monthly_cost: { min_usd: 0, max_usd: 30 }
 outgrow_signals:
   - The workflow has many branches and nobody can follow it
   - People want a screen to see or change the data

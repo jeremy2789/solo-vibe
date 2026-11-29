@@ -54,7 +54,6 @@ stack_tiers:
       - what: Error tracking
         examples: [vendor/sentry]
     monthly_cost: { min_usd: 50, max_usd: 300 }
-monthly_cost: { min_usd: 0, max_usd: 100 }
 outgrow_signals:
   - Slow jobs (reports, imports) make pages hang
   - Traffic is so high that the bill or speed becomes a problem

@@ -13,25 +13,34 @@ export interface TaskFitResult {
   minutesPerMonth: number;
   timeSaved: "high" | "low";
   quadrant: Quadrant;
+  /** The highest level that fits; for a risky task it is a ceiling, not a target. */
   level: LadderLevel;
   levelId: `level/${(typeof levelSlugs)[number]}`;
-  /** One plain line on why this level. */
+  /** One plain line per quadrant: what handing it over costs, choice left to you. Web and plugin show this. */
+  reason: string;
+  /** One plain line on what that level gives this task. */
   why: string;
 }
 
+const reason: Record<Quadrant, (level: LadderLevel) => string> = {
+  "start-here": (n) => `It saves real time and a mistake is easy to fix, so it is a good first task to hand over. If you do, level ${n} fits.`,
+  "add-checks": (n) => `It saves real time but a mistake is costly, so hand it over only with checks in place. If you do, stop at level ${n} and check each result.`,
+  "nice-to-have": (n) => `It saves little time and a mistake is easy to fix, so handing it over is a small win, not a must. If you do, level ${n} is enough.`,
+  "keep-it-yours": (n) => `It saves little time and a mistake is costly, so it is fine to keep doing it yourself. If you hand it over, stop at level ${n}.`,
+};
+
+// Describes the level, never tells you to use it: the quadrant reason decides whether to hand over.
 const why: Record<LadderLevel, string> = {
-  1: "It happens rarely and you can paste in what it needs, so a chat assistant is enough.",
-  2: "It happens rarely but the data sits in your tools, so connect the assistant to your files.",
-  3: "It repeats, so save the steps as a playbook and get the same result each time.",
-  4: "It repeats and pulls from several tools, so an agent can do the steps while you approve them.",
+  1: "It doesn't repeat often and you can paste in what it needs, so a chat assistant is enough.",
+  2: "It doesn't repeat often but the data sits in your tools, so an assistant that reads your files is enough.",
+  3: "It repeats, so a saved playbook gives the same result each time.",
+  4: "It repeats and pulls from several tools, so an agent can do the steps while you approve each one.",
   5: "It repeats, uses your tools and mistakes are cheap, so it can run by itself on a schedule.",
   6: "It takes an hour or more every day, so a small tool made for the job will serve you better.",
 };
-const capWhy = {
-  high: "A mistake here is costly, so stop at a playbook: the AI drafts and you check every result.",
-  medium: "A mistake here reaches other people, so keep approving each step yourself.",
-} as const;
-const cap = { low: 6, medium: 4, high: 3 } as const;
+/** High harm stops at a playbook. Medium harm needs no cap: its rule branch tops out at 4. */
+const highHarmCap = 3;
+const capWhy = "A mistake here is costly, so go no further than a playbook: the AI drafts and you check every result.";
 
 /** Pure and deterministic. Throws a ZodError on invalid input. */
 export function taskFit(input: TaskFitInput): TaskFitResult {
@@ -51,9 +60,17 @@ export function taskFit(input: TaskFitInput): TaskFitResult {
   else level = tools >= 2 ? 4 : 3;
 
   let line = why[level];
-  if (t.harm !== "low" && level > cap[t.harm]) {
-    level = cap[t.harm];
-    line = capWhy[t.harm];
+  if (t.harm === "high" && level > highHarmCap) {
+    level = highHarmCap;
+    line = capWhy;
   }
-  return { minutesPerMonth, timeSaved, quadrant, level, levelId: `level/${levelSlugs[level - 1] ?? "ask"}`, why: line };
+  return {
+    minutesPerMonth,
+    timeSaved,
+    quadrant,
+    level,
+    levelId: `level/${levelSlugs[level - 1] ?? "ask"}`,
+    reason: reason[quadrant](level),
+    why: line,
+  };
 }

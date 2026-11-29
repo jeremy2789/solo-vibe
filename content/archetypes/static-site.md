@@ -59,7 +59,6 @@ stack_tiers:
       - what: Hosting at the edge
         examples: [vendor/cloudflare-pages]
     monthly_cost: { min_usd: 0, max_usd: 50 }
-monthly_cost: { min_usd: 0, max_usd: 20 }
 outgrow_signals:
   - People ask to log in or save things
   - You need to store data, not just show it

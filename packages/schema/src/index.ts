@@ -217,8 +217,8 @@ export const Archetype = z.strictObject({
   // Breaks a tie in the picker: the lower number (the simpler shape) wins.
   order: z.int().min(1),
   match: z.array(MatchRule).min(1),
+  // No top-level monthly_cost: the build derives it from the simplest and standard tiers.
   stack_tiers: z.strictObject({ simplest: Tier, standard: Tier, custom: Tier }),
-  monthly_cost: Cost,
   outgrow_signals: list,
 });
 
