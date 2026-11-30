@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pick } from "@vibe-to-prod/engine/picker";
+import { shipVerdict } from "@vibe-to-prod/engine/ship-check";
 import { rankTasks, taskFit } from "@vibe-to-prod/engine/task-fit";
 import { harmLevels, type PickerAnswers, type TaskFitInput } from "@vibe-to-prod/schema";
 import { describe, expect, it } from "vitest";
@@ -20,7 +21,7 @@ const run = (dir: string) =>
     skipped: number;
   };
 const node = (path: string, arg?: string) => spawnSync("node", arg === undefined ? [join(skills, path)] : [join(skills, path), arg], { encoding: "utf8" });
-const web = compile(loadContent(join(root, "content")).items, {}, "").web;
+const { web, mcp } = compile(loadContent(join(root, "content")).items, {}, "");
 
 describe("generated plugin script: node vibe-scan.js", () => {
   it("flags leaky-app and prints no secret value", () => {
@@ -43,7 +44,7 @@ describe("generated plugin script: node vibe-scan.js", () => {
 
 describe("plugin scripts stay dependency-free", () => {
   it("import only node: built-ins and files beside them", () => {
-    for (const dir of ["review", "start", "find-tasks"]) {
+    for (const dir of ["review", "start", "find-tasks", "ship-check"]) {
       const folder = join(skills, dir, "scripts");
       for (const f of readdirSync(folder).filter((n) => n.endsWith(".js"))) {
         const text = readFileSync(join(folder, f), "utf8");
@@ -121,6 +122,51 @@ describe("generated plugin script: node vibe-task-fit.js", () => {
   ])("refuses %s with a plain error and exit 1", (_, arg, message) => {
     const r = node("find-tasks/scripts/vibe-task-fit.js", arg);
     expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(message);
+  });
+});
+
+describe("generated plugin script: node vibe-ship.js", () => {
+  const items = mcp.checklists.find((c) => c.id === "checklist/pre-launch")?.items.map(({ id, title, severity }) => ({ id, title, severity })) ?? [];
+  const all = (status: string) => Object.fromEntries(items.map((i) => [i.id, status]));
+  const one = (severity: string, status: string) => {
+    const it = items.find((i) => i.severity === severity);
+    if (!it) throw new Error(`no ${severity} item on the pre-launch list`);
+    return { ...all("pass"), [it.id]: status };
+  };
+
+  it("ships the same scanner as the review skill", () => {
+    for (const f of ["vibe-scan.js", "scan.js", "read-repo.js", "scan-data.json"]) {
+      expect(readFileSync(join(skills, "ship-check/scripts", f), "utf8"), f).toBe(readFileSync(join(skills, "review/scripts", f), "utf8"));
+    }
+  });
+
+  it.each([
+    ["all done", all("pass"), "go"],
+    ["all unsure", all("unsure"), "not-yet"],
+    ["a critical unsure", one("critical", "unsure"), "not-yet"],
+    ["a high fail", one("high", "fail"), "not-yet"],
+    ["a high unsure", one("high", "unsure"), "go-after-fixes"],
+    ["a medium fail", one("medium", "fail"), "go-after-fixes"],
+    ["a low fail", one("low", "fail"), "go-after-fixes"],
+  ])("%s: the engine's verdict and items", (_, answers, verdict) => {
+    const r = node("ship-check/scripts/vibe-ship.js", JSON.stringify(answers));
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual({ checklist: "checklist/pre-launch", ...shipVerdict(answers as never, items) });
+    expect(JSON.parse(r.stdout).verdict).toBe(verdict);
+  });
+
+  it.each([
+    ["no argument", undefined, /pass the answers as one JSON argument/],
+    ["a list", "[]", /must be a JSON object/],
+    ["a bad status", '{"check/secrets-in-repo":"yes"}', /check\/secrets-in-repo must be one of: pass, fail, unsure/],
+    ["a key that is not an id", '{"secrets":"pass"}', /"secrets" is not an item id/],
+    ["a missing item", '{"check/secrets-in-repo":"pass"}', /answer every item; missing: check\/open-database/],
+    ["an item from another list", JSON.stringify({ ...all("pass"), "check/single-environment": "pass" }), /not on this checklist: check\/single-environment/],
+  ])("refuses %s with a plain error and exit 1", (_, arg, message) => {
+    const r = node("ship-check/scripts/vibe-ship.js", arg);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
     expect(r.stderr).toMatch(message);
   });
 });

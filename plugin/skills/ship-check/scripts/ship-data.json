@@ -1,0 +1,71 @@
+{
+  "generated": "by packages/build from content/checklists/pre-launch.md and content/checks; do not edit",
+  "checklist": "checklist/pre-launch",
+  "statuses": [
+    "pass",
+    "fail",
+    "unsure"
+  ],
+  "items": [
+    {
+      "id": "check/secrets-in-repo",
+      "title": "Secrets in your code or a .env file saved to git",
+      "severity": "critical"
+    },
+    {
+      "id": "check/open-database",
+      "title": "Database or API open to anyone",
+      "severity": "critical"
+    },
+    {
+      "id": "check/no-gitignore",
+      "title": "No version control or no .gitignore",
+      "severity": "high"
+    },
+    {
+      "id": "check/vulnerable-dependencies",
+      "title": "Dependencies with known security holes",
+      "severity": "high"
+    },
+    {
+      "id": "check/no-backups",
+      "title": "No backups, or a restore never tested",
+      "severity": "high"
+    },
+    {
+      "id": "check/no-auth-payment-tests",
+      "title": "No tests on login or payment code",
+      "severity": "medium"
+    },
+    {
+      "id": "check/no-error-tracking",
+      "title": "No error tracking or logs",
+      "severity": "medium"
+    },
+    {
+      "id": "check/no-privacy-policy",
+      "title": "Personal data without a privacy policy",
+      "severity": "medium"
+    },
+    {
+      "id": "concept/authentication",
+      "title": "Logging in (authentication)",
+      "severity": "high"
+    },
+    {
+      "id": "concept/domain-and-https",
+      "title": "Your web address and the padlock (domain and HTTPS)",
+      "severity": "high"
+    },
+    {
+      "id": "concept/payments",
+      "title": "Taking payments safely",
+      "severity": "high"
+    },
+    {
+      "id": "concept/uptime-monitoring",
+      "title": "Knowing when it is down (uptime monitoring)",
+      "severity": "low"
+    }
+  ]
+}

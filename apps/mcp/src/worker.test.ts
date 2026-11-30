@@ -28,10 +28,10 @@ describe("hosted MCP worker", () => {
     expect(result.serverInfo).toEqual({ name: "vibe-to-prod", version: pkg.version });
   });
 
-  it("lists the 5 tools, all read-only", async () => {
+  it("lists the 6 tools, all read-only", async () => {
     const { result } = await rpc(2, "tools/list");
     const tools = result.tools as { name: string; annotations: { readOnlyHint: boolean } }[];
-    expect(tools.map((t) => t.name).sort()).toEqual(["get_check", "list_checks", "run_picker", "search_lessons", "task_fit"]);
+    expect(tools.map((t) => t.name).sort()).toEqual(["get_check", "get_checklist", "list_checks", "run_picker", "search_lessons", "task_fit"]);
     expect(tools.every((t) => t.annotations.readOnlyHint)).toBe(true);
   });
 

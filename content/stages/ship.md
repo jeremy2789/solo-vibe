@@ -12,4 +12,5 @@ review: draft
 last_reviewed: 2026-11-30
 ---
 ## In plain words
-Before real people use it, run the launch checklist. Check secrets, logins, HTTPS (the lock in the address bar), your privacy notice and payments.
+Before real people use it, run the [launch checklist](/checklists/pre-launch). Check secrets, logins, HTTPS (the lock in the address bar), your privacy notice and payments.
+Or ask your agent "Can I launch?" to go through it with you.

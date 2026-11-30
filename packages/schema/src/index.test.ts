@@ -5,6 +5,7 @@ import {
   PickerRules,
   parseContent,
   parseYamlFile,
+  ShipAnswers,
   splitFrontmatter,
   splitSections,
   TaskFitInput,
@@ -133,6 +134,19 @@ tools: [vendor/claude]
 `,
     "",
   ),
+  checklist: md(
+    `
+id: checklist/pre-launch
+title: Before you launch
+summary: What to check before real people use your app.
+when: Run it the week before launch.
+items:
+  - id: check/secrets-in-repo
+  - { id: concept/backups, ask: Have you restored a backup once?, severity: high }
+  - { id: concept/hosting, ask: Did you pick a host?, severity: low }
+`,
+    sections("In plain words"),
+  ),
 };
 
 const invalid: Record<keyof typeof valid, string> = {
@@ -152,6 +166,8 @@ const invalid: Record<keyof typeof valid, string> = {
   domain: valid.domain.replace("frequency: daily", "frequency: hourly"),
   // vendor refs must be vendor/<slug>
   level: valid.level.replace("vendor/claude", "Claude"),
+  // a check item takes its severity from the check card
+  checklist: valid.checklist.replace("- id: check/secrets-in-repo", "- { id: check/secrets-in-repo, severity: low }"),
 };
 
 describe("parseContent", () => {
@@ -219,6 +235,33 @@ describe("review state", () => {
     // The build derives the top-level range from the tiers, so content may not set it.
     expect(() => parseContent(valid.archetype.replace("outgrow_signals:", "monthly_cost: { min_usd: 0, max_usd: 9 }\noutgrow_signals:"))).toThrow(/monthly_cost/);
     expect(() => parseContent(valid.archetype.replace("points: 6", "points: 0"))).toThrow(/points/);
+  });
+});
+
+describe("checklist items", () => {
+  const items = (list: string) => valid.checklist.replace(/items:\n[\s\S]*?\n---/, `items:\n${list}\n---`);
+  it.each([
+    ["an ask on a check", "  - { id: check/a, ask: Done?, severity: high }"],
+    ["a concept without ask", "  - { id: concept/a, severity: high }"],
+    ["a concept without severity", "  - { id: concept/a, ask: Done? }"],
+    ["a stage id", "  - { id: stage/ship, ask: Done?, severity: high }"],
+    ["a decision id (no decision pages yet)", "  - { id: decision/a, ask: Done?, severity: high }"],
+    ["the same item twice", "  - id: check/a\n  - id: check/a"],
+    ["no items", "  []"],
+  ])("rejects %s", (_, list) => {
+    expect(() => parseContent(items(list))).toThrow(ContentError);
+  });
+
+  it("keeps item order", () => {
+    const item = parseContent(valid.checklist);
+    expect(item.type === "checklist" && item.data.items.map((i) => i.id)).toEqual(["check/secrets-in-repo", "concept/backups", "concept/hosting"]);
+  });
+});
+
+describe("ShipAnswers", () => {
+  it("takes item ids with pass, fail or unsure", () => {
+    expect(ShipAnswers.safeParse({ "check/a": "pass", "concept/b": "fail", "concept/c": "unsure" }).success).toBe(true);
+    for (const bad of [{ "check/a": "yes" }, { "stage/a": "pass" }, { "decision/a": "pass" }, { a: "pass" }, ["check/a"], null]) expect(ShipAnswers.safeParse(bad).success).toBe(false);
   });
 });
 

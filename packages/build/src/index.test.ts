@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { pick } from "@vibe-to-prod/engine/picker";
 import { taskFit } from "@vibe-to-prod/engine/task-fit";
-import type { PickerAnswers } from "@vibe-to-prod/schema";
+import { type PickerAnswers, requiredSections } from "@vibe-to-prod/schema";
 import { compile, crossCheck, draftFiles, type Loaded, loadContent, staleFiles } from "./index.js";
 
 const contentDir = fileURLToPath(new URL("../../../content", import.meta.url));
@@ -25,9 +25,9 @@ describe("content/", () => {
     expect(count("playbook")).toBeGreaterThanOrEqual(2);
   });
 
-  it("has the M1 slice plus v0.2: 8 stages, 6 levels, 6 domains, 10 archetypes, vendors and picker rules", () => {
+  it("has the M1 slice plus v0.2: 8 stages, 6 levels, 6 domains, 10 archetypes, 4 checklists, vendors and picker rules", () => {
     const count = (t: string) => items.filter((i) => i.type === t).length;
-    expect([count("stage"), count("level"), count("domain"), count("archetype")]).toEqual([8, 6, 6, 10]);
+    expect([count("stage"), count("level"), count("domain"), count("archetype"), count("checklist")]).toEqual([8, 6, 6, 10, 4]);
     expect([count("vendors"), count("picker")]).toEqual([1, 1]);
   });
 
@@ -76,6 +76,34 @@ describe("crossCheck stage entry points", () => {
     ]);
     const none = { ...ship, data: { ...ship.data, entry_for: undefined } } as Loaded;
     expect(crossCheck([...items.filter((i) => i !== ship), none])).toEqual(['content/stages/: entry_for "live" must be on exactly one stage, found 0']);
+  });
+});
+
+describe("crossCheck checklists", () => {
+  const { items } = loadContent(contentDir);
+  const lists = items.filter((i) => i.type === "checklist");
+
+  it("puts every check on at least one checklist", () => {
+    const listed = new Set(lists.flatMap((l) => (l.type === "checklist" ? l.data.items.map((it) => it.id) : [])));
+    const checks = items.flatMap((i) => (i.type === "check" ? [i.data.id] : []));
+    expect(checks).toHaveLength(10);
+    for (const c of checks) expect(listed, c).toContain(c);
+  });
+
+  it("rejects a missing item, a check on no checklist and a missing pre-launch list", () => {
+    const pre = lists.find((l) => l.data.id === "checklist/pre-launch");
+    if (pre?.type !== "checklist") throw new Error("no pre-launch checklist");
+    // no-privacy-policy is only on the pre-launch list.
+    const others = items.filter((i) => i !== pre);
+    const onlyPre = { ...pre, data: { ...pre.data, items: [...pre.data.items.filter((it) => it.id !== "check/no-privacy-policy"), { id: "concept/nope", ask: "Done?", severity: "low" }] } } as Loaded;
+    expect(crossCheck([...others, onlyPre])).toEqual([
+      'content/checklists/pre-launch.md: links to "concept/nope", which does not exist',
+      "content/checks/no-privacy-policy.md: check/no-privacy-policy is on no checklist; add it to one in content/checklists/",
+    ]);
+    expect(crossCheck(items.filter((i) => i !== pre))).toEqual([
+      "content/checks/no-privacy-policy.md: check/no-privacy-policy is on no checklist; add it to one in content/checklists/",
+      "content/checklists/: checklist/pre-launch is missing; the ship-check skill runs it",
+    ]);
   });
 });
 
@@ -180,6 +208,22 @@ describe("compile", () => {
     expect(out.mcp.checks.map((c) => c.id)).toContain("check/open-database");
   });
 
+  it("indexes checklists for MCP with titles and severities; a check item takes both from its check", () => {
+    expect(out.mcp.checklists.map((c) => c.id)).toEqual(["checklist/before-handoff", "checklist/monthly-maintenance", "checklist/pre-launch", "checklist/security"]);
+    const pre = out.mcp.checklists.find((c) => c.id === "checklist/pre-launch");
+    const raw = out.web.checklists.find((c) => c.id === "checklist/pre-launch");
+    expect(pre?.items.map((it) => it.id)).toEqual(raw?.items.map((it) => it.id));
+    expect(pre?.items[0]).toEqual({ id: "check/secrets-in-repo", title: out.web.checks.find((c) => c.id === "check/secrets-in-repo")?.title, severity: "critical" });
+    for (const c of out.mcp.checklists) for (const it of c.items) expect(it.title, it.id).not.toBe(it.id);
+    expect(pre?.items.find((it) => it.id === "concept/payments")).toMatchObject({ severity: "high", ask: expect.stringMatching(/\?/) });
+    // The web gets the same resolved list plus card links and its intro; MCP gets neither.
+    expect(raw?.items.find((it) => it.id === "check/secrets-in-repo")?.href).toBe("/checks/secrets-in-repo");
+    expect(raw?.items.find((it) => it.id === "concept/payments")?.href).toBe("/concepts/payments");
+    expect(raw?.sections.length).toBeGreaterThan(0);
+    expect(pre).not.toHaveProperty("sections");
+    expect(pre).not.toHaveProperty("last_reviewed");
+  });
+
   it("generates the explain, review and playbook skills, marked as generated", () => {
     const paths = Object.keys(out.skills);
     for (const p of [
@@ -209,6 +253,7 @@ describe("compile", () => {
 
   it("puts no user free text in a shell command: only the skill folder and JSON of fixed choices", () => {
     // The two JSON arguments are checked by the scripts to hold only allowed answers (script-input.ts).
+    // ship-check's answers JSON holds only item ids and pass / fail / unsure (checkShipAnswers).
     const allowed = new Set(["<this skill's folder>", "<answers as JSON>", "<tasks as a JSON list>"]);
     let commands = 0;
     for (const [p, text] of Object.entries(out.skills).filter(([p]) => p.endsWith("SKILL.md"))) {
@@ -217,9 +262,59 @@ describe("compile", () => {
         for (const [ph] of cmd.matchAll(/<[^>]*>/g)) expect(allowed, `${p}: ${cmd}`).toContain(ph);
       }
     }
-    expect(commands).toBe(3);
+    expect(commands).toBe(5);
     // The task name is free text: the example task JSON must not carry it.
     expect(out.skills["find-tasks/SKILL.md"]).not.toContain('"task":');
+    // make-playbook handles the most free text of all, so it runs no command and writes with the file tool.
+    const make = out.skills["make-playbook/SKILL.md"] ?? "";
+    expect(make).not.toMatch(/`(?:node|npx|bash|sh|python3?)\s/);
+    expect(make).toContain("file-writing tool, never with shell commands");
+    expect(make).toContain("Never put the user's words in a shell command.");
+  });
+
+  describe("make-playbook", () => {
+    const make = out.skills["make-playbook/SKILL.md"] ?? "";
+    const playbook = items.find((i) => i.type === "playbook");
+    const sections = (playbook && requiredSections(playbook)) ?? [];
+
+    it("is a core skill with a plain name, a description that triggers on routine words, and its references", () => {
+      expect(make).toMatch(/^---\nname: make-playbook\ndescription: "[^"\n]+"\n---\n/);
+      for (const words of ["turn this into a routine", "make a playbook", "save this as a skill", "I do this every week"]) expect(make).toContain(words);
+      for (const p of ["make-playbook/references/ai-ladder.md", "make-playbook/references/playbook-template.md", "make-playbook/references/example-playbook.md"]) {
+        expect(out.skills[p], p).toContain("GENERATED by packages/build");
+      }
+    });
+
+    it("template: both blocks hold the 7 playbook sections in the schema's order", () => {
+      expect(sections).toHaveLength(7);
+      const blocks = (out.skills["make-playbook/references/playbook-template.md"] ?? "").split("````markdown").slice(1).map((b) => b.split("\n````")[0] ?? "");
+      expect(blocks).toHaveLength(2);
+      for (const b of blocks) expect([...b.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual(sections);
+      expect(blocks[0]).toMatch(/^\n---\nname: <kebab-name>\ndescription: "/);
+      expect(blocks[1]).toContain("id: playbook/<kebab-name>\n");
+      expect(blocks[1]).toContain("review: draft\n");
+    });
+
+    it("builds the example and the AI ladder from content", () => {
+      const ex = out.web.playbooks.find((p) => p.id === "playbook/write-an-sop");
+      const example = out.skills["make-playbook/references/example-playbook.md"] ?? "";
+      expect(example).toContain(`name: write-an-sop\ndescription: "${ex?.summary}`);
+      expect([...example.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual(sections);
+      const ladder = out.skills["make-playbook/references/ai-ladder.md"] ?? "";
+      expect(out.web.levels).toHaveLength(6);
+      for (const l of out.web.levels) expect(ladder).toContain(`## Level ${l.order} (${l.title})\n${l.what_it_is}`);
+    });
+
+    it("asks before overwriting, keeps secrets and personal data out, and leaves people, money and law to a person", () => {
+      expect(make).toContain("`.claude/skills/<kebab-name>/SKILL.md`");
+      expect(make).toContain("Agent Skills");
+      expect(make).toContain("ask before you overwrite it");
+      expect(make).toMatch(/Never write a password, key, token, or a real name, email,\s+phone number or customer detail/);
+      expect(make).toMatch(/money\s+\(payments[\s\S]*only drafts[\s\S]*a person decides/);
+      expect(make).toContain("CONTRIBUTING.md");
+      expect(make).toMatch(/Never open a pull\s+request or run git/);
+      for (const h of sections) expect(make).toContain(h);
+    });
   });
 
   it("generates the start, plan and find-tasks skills with their references and data", () => {
@@ -278,10 +373,32 @@ describe("compile", () => {
     const data = JSON.parse(out.skills["find-tasks/scripts/task-fit-data.json"] ?? "{}");
     expect(data.levelTitles).toEqual(Object.fromEntries(out.web.levels.map((l) => [l.id, l.title])));
     // Wherever the build itself names a level by number, its title follows (content prose is the writers' call).
-    for (const [p, text] of Object.entries(out.skills).filter(([p]) => p.startsWith("find-tasks/"))) {
+    for (const [p, text] of Object.entries(out.skills).filter(([p]) => p.startsWith("find-tasks/") || p.startsWith("make-playbook/"))) {
       for (const m of text.matchAll(/\blevel:? ([1-6])\b(.{0,2})/gi)) expect(m[2], `${p}: ${m[0]}`).toMatch(/^ \(/);
     }
     for (const p of out.web.playbooks) expect(out.skills[`${p.id.slice(9)}/SKILL.md`]).toMatch(/AI level: [1-6] \([A-Z][^)]+\)\./);
+  });
+
+  it("ship-check: pre-launch items, the scanner, asks before going online, verdict, fixes and the disclaimer", () => {
+    const skill = out.skills["ship-check/SKILL.md"] ?? "";
+    expect(skill).toMatch(/^---\nname: ship-check\ndescription: "Answers \\"Can I launch\?\\"/);
+    expect(skill).toContain("`node <this skill's folder>/scripts/vibe-scan.js`");
+    expect(skill).toContain("`node <this skill's folder>/scripts/vibe-ship.js '<answers as JSON>'`");
+    expect(skill).toMatch(/goes online[\s\S]*Ask the user before you run it/);
+    expect(skill).toContain("Verdict: <Not yet | Go, after these fixes | Go>");
+    expect(skill).toContain("Fixes, in order:");
+    expect(skill).toContain('Always end with: "This is education, not a security audit."');
+    const data = JSON.parse(out.skills["ship-check/scripts/ship-data.json"] ?? "{}");
+    const pre = out.mcp.checklists.find((c) => c.id === "checklist/pre-launch");
+    expect(data).toMatchObject({ checklist: "checklist/pre-launch", statuses: ["pass", "fail", "unsure"] });
+    expect(data.items).toEqual(pre?.items.map(({ id, title, severity }) => ({ id, title, severity })));
+    const ref = out.skills["ship-check/references/pre-launch.md"] ?? "";
+    for (const it of pre?.items ?? []) {
+      expect(ref).toContain(`| \`${it.id}\` |`);
+      if (it.id.startsWith("check/")) expect(out.skills[`ship-check/references/${it.id.slice(6)}.md`]).toBe(out.skills[`review/references/${it.id.slice(6)}.md`]);
+      else expect(ref).toContain(`Ask: "${it.ask}"`);
+    }
+    expect(out.skills["ship-check/scripts/scan-data.json"]).toBe(out.skills["review/scripts/scan-data.json"]);
   });
 
   it("review: severity first, the full finding block, a professional for critical money, health or children's data, and the disclaimer", () => {

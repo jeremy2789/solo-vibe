@@ -20,10 +20,21 @@ describe("MCP server", () => {
     ["task_fit", { frequency: "weekly", minutes: 30, harm: "low", owner: "me" }],
     ["search_lessons", { query: "api key", page: 2 }],
     ["get_check", { id: "secrets-in-repo", extra: true }],
+    ["get_checklist", { id: "pre-launch", extra: true }],
   ])("%s refuses unknown keys", async (name, args) => {
     const r = await (await connect()).callTool({ name, arguments: args });
     expect(r.isError).toBe(true);
     expect(JSON.stringify(r.content)).toMatch(/Unrecognized key/i);
+  });
+
+  it("get_checklist returns a checklist, or a plain error naming the ones that exist", async () => {
+    const client = await connect();
+    const ok = await client.callTool({ name: "get_checklist", arguments: { id: "security" } });
+    expect(ok.isError).toBeFalsy();
+    expect(JSON.stringify(ok.content)).toContain("checklist/security");
+    const missing = await client.callTool({ name: "get_checklist", arguments: { id: "nope" } });
+    expect(missing.isError).toBe(true);
+    expect(JSON.stringify(missing.content)).toContain("checklist/pre-launch");
   });
 
   it("still answers a valid call", async () => {

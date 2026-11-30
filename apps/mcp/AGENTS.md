@@ -1,7 +1,8 @@
 # apps/mcp
 
-- Read-only MCP server (stdio). Tools: `search_lessons`, `get_check`, `list_checks`, `run_picker`,
-  `task_fit`.
+- Read-only MCP server (stdio). Tools: `search_lessons`, `get_check`, `list_checks`,
+  `get_checklist`, `run_picker`, `task_fit`. `get_checklist` returns the build's resolved
+  checklist (item titles and severities filled in); it never runs the go/no-go rule.
 - Data comes only from `@vibe-to-prod/build/mcp-index.json`, copied to `dist/mcp-index.json` at
   build time. Never read the user's files or the network here.
 - `run_picker` and `task_fit` call the engine's Zod-validated `pick` and `taskFit`; never copy a

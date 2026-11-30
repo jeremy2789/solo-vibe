@@ -1,6 +1,6 @@
-import { dataTools, harmLevels, PickerAnswers, pickerQuestions, TaskFitInput, taskFrequencies } from "@vibe-to-prod/schema";
+import { dataTools, harmLevels, PickerAnswers, pickerQuestions, ShipAnswers, shipStatuses, TaskFitInput, taskFrequencies } from "@vibe-to-prod/schema";
 import { describe, expect, it } from "vitest";
-import { checkAnswers, checkTask } from "./script-input.js";
+import { checkAnswers, checkShipAnswers, checkTask } from "./script-input.js";
 
 // The hand checks must accept and reject exactly what the Zod schemas do, with the same output.
 const same = (hand: () => unknown, zod: { success: boolean; data?: unknown }) => {
@@ -58,5 +58,29 @@ describe("checkTask mirrors TaskFitInput", () => {
 
   it("names the task that is wrong", () => {
     expect(() => checkTask({ frequency: "weekly", minutes: 30, harm: "none" }, allowed, "task 2")).toThrow(/^task 2: harm must be one of: low, medium, high$/);
+  });
+});
+
+describe("checkShipAnswers mirrors ShipAnswers", () => {
+  it.each([
+    {},
+    { "check/secrets-in-repo": "pass", "concept/backups": "fail", "concept/hosting": "unsure" },
+    { "decision/choose-stack-tier": "pass" },
+    { "check/secrets-in-repo": "yes" },
+    { "check/secrets-in-repo": true },
+    { "stage/ship": "pass" },
+    { "check/Secrets": "pass" },
+    { "check/": "pass" },
+    { "secrets-in-repo": "pass" },
+    { "check/a--b": "pass" },
+    ["check/secrets-in-repo"],
+    null,
+    "pass",
+  ])("%j", (raw) => {
+    same(() => checkShipAnswers(raw, shipStatuses), ShipAnswers.safeParse(raw));
+  });
+
+  it("refuses a __proto__ key from JSON", () => {
+    expect(() => checkShipAnswers(JSON.parse('{"__proto__":"pass"}'), shipStatuses)).toThrow(/not an item id/);
   });
 });

@@ -68,6 +68,7 @@ const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
 	<ProgressScript />
 	<Next links={[
 		...(nextStage ? [{ href: `/stages/${slug(nextStage.id)}`, label: `Next stage: ${nextStage.title}`, note: nextStage.question }] : []),
+		...(s.id === "stage/ship" ? [{ href: "/checklists/pre-launch", label: "Run the launch checklist", note: "Tick each item before real people use your app." }] : []),
 		{ href: "/journey", label: "Back to the journey map" },
 	]} />
 </Base>

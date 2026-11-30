@@ -1,0 +1,61 @@
+---
+import Base from "../../layouts/Base.astro";
+import DraftLabel from "../../components/DraftLabel.astro";
+import Next from "../../components/Next.astro";
+import ProgressScript from "../../components/ProgressScript.astro";
+import { data, render, slug } from "../../lib/content";
+import { INSTALL } from "../../lib/start";
+
+export function getStaticPaths() {
+	return data.checklists.map((c) => ({ params: { slug: slug(c.id) }, props: { c } }));
+}
+const { c } = Astro.props;
+const items = c.items;
+// Namespaced per list so one list's ticks never mark the same id on another list or a stage page.
+const key = (id: string) => `${c.id}:${id}`;
+const others = data.checklists.filter((x) => x.id !== c.id);
+const launch = c.id === "checklist/pre-launch";
+const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
+const label: Record<string, string> = { critical: "Critical", high: "High", medium: "Medium", low: "Low" };
+---
+<Base title={`${c.title} | Vibe to Prod`} description={c.summary}>
+	<article class="mt-6">
+		<h1 class="text-4xl">{c.title}</h1>
+		<DraftLabel review={c.review} />
+		<p class="mt-4 text-xl">{c.summary}</p>
+		<p class="mt-2 text-muted">{c.when}</p>
+		{c.sections.map((x) => <div class="prose mt-4" set:html={render(x.markdown)} />)}
+
+		<section class="mt-10" aria-labelledby="items-h" data-stage-ids={items.map((i) => key(i.id)).join(" ")}>
+			<h2 id="items-h" class="text-2xl">The list</h2>
+			<p class="mt-1 text-muted">Tick each one when it is done. <span data-stage-count></span></p>
+			<ol class="mt-4 grid gap-3">
+				{items.map((i) => (
+					<li class="flex items-start gap-3" data-item={i.id}>
+						<input type="checkbox" data-progress-id={key(i.id)} hidden class={box} aria-label={`Done: ${i.title}`} />
+						<div class="flex-1 rounded-xl border-2 border-line bg-card p-4">
+							<a href={i.href} class="font-semibold">{i.title}</a>
+							<span data-severity class="ml-2 inline-block rounded-full border border-line bg-tint px-2 py-0.5 text-sm text-ink">{label[i.severity]}</span>
+							{i.ask && <span class="mt-1 block">{i.ask} <span class="text-muted">(Yes or no.)</span></span>}
+						</div>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		{launch && (
+			<section class="mt-10 rounded-xl border-2 border-accent bg-tint p-5" aria-labelledby="skill-h">
+				<h2 id="skill-h" class="text-xl">Want help going through it?</h2>
+				<p class="mt-2">Ask your AI helper "Can I launch?" to run the ship-check skill. It goes down this list with you.</p>
+				<p class="mt-2 text-muted">First, add the plugin:</p>
+				<p class="mt-1"><code class="break-words">{INSTALL}</code></p>
+			</section>
+		)}
+	</article>
+	<ProgressScript />
+	<Next links={[
+		...others.map((o) => ({ href: `/checklists/${slug(o.id)}`, label: `Next list: ${o.title}`, note: o.summary })).slice(0, 1),
+		{ href: "/checklists", label: "See all checklists" },
+		{ href: "/journey", label: "Back to the journey map" },
+	]} />
+</Base>

@@ -26,6 +26,17 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
   the user; smoke test: initialize, 5 tools, search, picker, 413, parse error, security headers).
   User steps left: move both secrets into the `cloudflare` environment and delete the repository
   copies; limit the environment to `main`.
+- Step 3 `make-playbook` skill: interviews the user, writes their own playbook skill (7 sections,
+  file tool only, asks before overwriting, placeholders for personal data); template, example and
+  AI ladder references generated from content.
+
+- Step 3 checklists and `ship-check` (web pages `/checklists` and `/checklists/<slug>`, ticks stored per list):
+  `Checklist` content type (`content/checklists/`, decision 0006, accepted): `pre-launch` (12
+  items), `security` (8), `before-handoff` (9), `monthly-maintenance` (8), all `review: draft`.
+  The build checks every item id exists, every check is on a checklist and `pre-launch` exists.
+  Engine: `shipVerdict` (pure core `ship-check-core.ts`): Not yet / Go, after these fixes / Go.
+  Plugin: `ship-check` ("Can I launch?") runs its own copy of the scanner, asks before going
+  online, and passes the answers to `vibe-ship.js`. MCP: read-only `get_checklist` (6 tools).
 
 ## v0.1 progress
 - M1 content model and engine: done and committed, including the tech-lead fix round, decision

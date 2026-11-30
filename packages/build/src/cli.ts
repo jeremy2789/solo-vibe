@@ -26,6 +26,8 @@ const scriptsBySkill = {
   review: ["vibe-scan.js", "scan.js", "read-repo.js"],
   start: ["vibe-pick.js", "picker-core.js", "script-input.js"],
   "find-tasks": ["vibe-task-fit.js", "task-fit-core.js", "script-input.js"],
+  // ship-check reuses the review scanner (its own copy, built from the same engine files).
+  "ship-check": ["vibe-ship.js", "ship-check-core.js", "script-input.js", "vibe-scan.js", "scan.js", "read-repo.js"],
 };
 const scripts = Object.fromEntries(
   Object.entries(scriptsBySkill).flatMap(([skill, names]) =>

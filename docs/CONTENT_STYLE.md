@@ -143,6 +143,28 @@ Frontmatter: `id`, `title`, `summary`, `roles`, `tasks` (starter list: `task`, `
 optional) for the playbook in this domain that does the task; web and plugin suggest it), `data_cautions`,
 `expert_reviewer` (`null` until a practising expert signs it off), `review`, `last_reviewed`.
 
+## Checklist (`content/checklists/`)
+
+A short list a reader runs at one moment, such as before launch. Frontmatter: `id`
+(`checklist/<name>`), `title`, `summary` (one plain sentence, under 200 characters), `when` (one
+sentence: when to run it), `items`, `review`, `last_reviewed`.
+
+- `items` keeps its order: put the most serious first. Aim for 6 to 12.
+- A check item is just `{ id: check/<name> }`. Its severity and "How to tell" come from the check
+  card, so never repeat them.
+- A concept item adds `ask` and `severity`: `{ id: concept/backups, ask: …,
+  severity: high }`. `ask` is a yes/no question in plain words, where yes means done. If the item
+  does not apply to some apps, say how to answer: "Say yes if the app takes no money."
+  Only concept ids take an `ask` for now: there are no decision pages yet, so a decision item
+  would link nowhere.
+- Severity drives the go/no-go rule (decision 0006): a critical or high item that is not done
+  blocks launch, and so does a critical item the reader is not sure about. Medium and low never
+  block, so save critical for "real people get hurt if this is wrong".
+- The build fails if an item id does not exist, if a check is on no checklist, or if
+  `checklist/pre-launch` is missing (the `ship-check` skill runs it).
+
+Body: `## In plain words`: what the list is for and how the verdict works, in a few short lines.
+
 ## Data files
 
 - `content/vendors.yaml` is the only place product names live. Each vendor has `id`

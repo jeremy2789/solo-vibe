@@ -48,6 +48,20 @@ export function checkTask(raw, allowed, name = "task") {
     };
     return (task === undefined ? out : { task, ...out });
 }
+// Same pattern as ShipAnswers' key in the schema.
+const itemId = /^(?:check|concept)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Ship-check answers: item id → one of `statuses`. Whether they cover the checklist is the core's check. */
+export function checkShipAnswers(raw, statuses) {
+    if (!isObject(raw))
+        throw new Error('answers must be a JSON object, like {"check/secrets-in-repo":"pass"}');
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) {
+        if (!itemId.test(k))
+            throw new Error(`"${k}" is not an item id; use ids like "check/secrets-in-repo"`);
+        out[k] = oneOf(k, v, statuses);
+    }
+    return out;
+}
 /** Runs a script body: prints its result as JSON, or a plain error on stderr with exit code 1. */
 export function run(body) {
     try {

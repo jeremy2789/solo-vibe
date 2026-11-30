@@ -13,9 +13,12 @@ over parts of their daily work safely.
   level of AI help (AI ladder), and run one of 30 ready playbooks in 6 areas.
 - **Agent plugin.** Your coding agent becomes a patient senior engineer: `start` (idea to plan),
   `plan` (next small steps), `review` (finds common mistakes), `explain` (plain words),
-  `find-tasks`, and one skill per playbook. It adds no tracking and sends nothing of its own; your
-  AI helper still sends what it reads to its AI company, and `review` asks before going online.
-- **MCP server.** Read-only lookups for any MCP client: lessons, checks, the picker, task fit.
+  `find-tasks`, `ship-check` ("Can I launch?"), `make-playbook` (turns a task you do well into
+  your own skill), and one skill per playbook. It adds no tracking and sends nothing of its own;
+  your AI helper still sends what it reads to its AI company, and `review` and `ship-check` ask
+  before going online.
+- **MCP server.** Read-only lookups for any MCP client: lessons, checks, checklists, the picker,
+  task fit.
 
 One knowledge base in `content/` feeds the website, the plugin and the MCP server, so they always
 give the same answer. All content is still a draft that no person has checked yet.

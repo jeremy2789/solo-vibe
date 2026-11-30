@@ -16,6 +16,13 @@ export const getCheckInput = z.strictObject({
     .describe("Check id, e.g. 'check/secrets-in-repo' or 'secrets-in-repo'"),
 });
 
+export const getChecklistInput = z.strictObject({
+  id: z
+    .string()
+    .regex(/^(checklist\/)?[a-z0-9-]+$/)
+    .describe("Checklist id, e.g. 'checklist/pre-launch' or 'pre-launch'"),
+});
+
 const count = (text: string, word: string) => text.split(word).length - 1;
 
 /** Simple word-count ranking: title hits weigh most, then summary, then body. */
@@ -37,6 +44,13 @@ export function getCheck(index: McpIndex, input: z.input<typeof getCheckInput>) 
   const { id } = getCheckInput.parse(input);
   const full = id.startsWith("check/") ? id : `check/${id}`;
   return index.checks.find((c) => c.id === full) ?? null;
+}
+
+/** One checklist, items in order, each with its title and severity; concept and decision items carry their yes/no `ask`. */
+export function getChecklist(index: McpIndex, input: z.input<typeof getChecklistInput>): McpIndex["checklists"][number] | null {
+  const { id } = getChecklistInput.parse(input);
+  const full = id.startsWith("checklist/") ? id : `checklist/${id}`;
+  return index.checklists.find((c) => c.id === full) ?? null;
 }
 
 export function listChecks(index: McpIndex) {

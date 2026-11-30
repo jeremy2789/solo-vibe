@@ -1,11 +1,11 @@
 # @vibe-to-prod/mcp
 
-Read-only MCP server (stdio) for Vibe to Prod: lessons, checks, the system design picker and the
-task-fit check. It reads only its bundled data, never your files or the network.
+Read-only MCP server (stdio) for Vibe to Prod: lessons, checks, checklists, the system design
+picker and the task-fit check. It reads only its bundled data, never your files or the network.
 
 Run it from any MCP client config: `npx -y @vibe-to-prod/mcp` (Node.js 22+).
 
-Tools: `search_lessons`, `get_check`, `list_checks`, `run_picker`, `task_fit`.
+Tools: `search_lessons`, `get_check`, `list_checks`, `get_checklist`, `run_picker`, `task_fit`.
 
 ## Hosted endpoint
 
@@ -17,7 +17,7 @@ Point any MCP client that speaks Streamable HTTP at that URL. For Claude Code:
 `claude mcp add --transport http vibe-to-prod https://vibe-to-prod-mcp.jeremy2789.workers.dev/mcp`.
 Open the root URL in a browser to see the exact endpoint.
 
-It has the same 5 read-only tools and reads only its bundled data. No accounts, no cookies,
+It has the same 6 read-only tools and reads only its bundled data. No accounts, no cookies,
 nothing stored, nothing logged about you. Requests over 64 KB are refused.
 
 Cost: it is meant for Cloudflare's free Workers plan. Over the free daily request limit it

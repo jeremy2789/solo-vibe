@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { McpIndex } from "@vibe-to-prod/build";
-import { checkTaskFit, getCheck, getCheckInput, listChecks, pickerInput, runPicker, searchInput, searchLessons, taskFitInput } from "./tools.js";
+import { checkTaskFit, getCheck, getCheckInput, getChecklist, getChecklistInput, listChecks, pickerInput, runPicker, searchInput, searchLessons, taskFitInput } from "./tools.js";
 
 const json = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] });
 const readOnly = { readOnlyHint: true, openWorldHint: false };
@@ -36,6 +36,19 @@ export function createServer(index: McpIndex, version = "0.0.0"): McpServer {
     "list_checks",
     { description: "List every check with its severity, stage and how it is detected.", annotations: readOnly },
     async () => json(listChecks(index)),
+  );
+
+  server.registerTool(
+    "get_checklist",
+    {
+      description: `Get one checklist (${index.checklists.map((c) => c.id.slice(10)).join(", ")}): when to run it and its items in order, each with its title and severity. Check items link to get_check; the others carry a yes/no question (yes means done).`,
+      inputSchema: getChecklistInput,
+      annotations: readOnly,
+    },
+    async (args) => {
+      const list = getChecklist(index, args);
+      return list ? json(list) : { ...json({ error: `No checklist "${args.id}". Use one of: ${index.checklists.map((c) => c.id).join(", ")}.` }), isError: true };
+    },
   );
 
   server.registerTool(

@@ -29,6 +29,7 @@ import { data, slug } from "../lib/content";
 	</ol>
 	<ProgressScript />
 	<Next links={[
+		{ href: "/checklists", label: "Use a checklist", note: "Short lists for launch, security, handoff and upkeep." },
 		{ href: "/start/build", label: "Get my personal path", note: "Not sure where to start? Answer a few quick questions." },
 		{ href: `/stages/${slug(data.stages[0].id)}`, label: `Start at stage 1: ${data.stages[0].title}`, note: data.stages[0].question },
 	]} />

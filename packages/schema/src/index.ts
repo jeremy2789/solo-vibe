@@ -260,6 +260,37 @@ export const Domain = z.strictObject({
   expert_reviewer: text.nullable(),
 });
 
+// One checklist item: a check (severity and "How to tell" come from the check card), or a concept
+// with a yes/no `ask` (yes means done) and its own severity. Concept-only until decision pages exist.
+export const ChecklistItem = z.union([
+  z.strictObject({ id: ref("check") }),
+  z.strictObject({
+    id: ref("concept"),
+    ask: text,
+    severity: Severity,
+  }),
+]);
+
+export const Checklist = z.strictObject({
+  id: ref("checklist"),
+  ...base,
+  summary: z.string().min(1).max(200),
+  when: text,
+  items: z
+    .array(ChecklistItem)
+    .min(1)
+    .refine((v) => new Set(v.map((x) => x.id)).size === v.length, "list each item once"),
+});
+
+// ---- Ship check: the answer per checklist item that the go/no-go rule reads.
+
+export const shipStatuses = ["pass", "fail", "unsure"] as const;
+/** Checklist item id → pass, fail or unsure. Which ids it must hold depends on the checklist (engine). */
+export const ShipAnswers = z.record(
+  z.string().regex(new RegExp(`^(?:check|concept)/${slug}$`), 'keys must be item ids, like "check/secrets-in-repo"'),
+  z.enum(shipStatuses),
+);
+
 export const Level = z
   .strictObject({
     id: ref("level"),
@@ -281,6 +312,9 @@ export type Archetype = z.infer<typeof Archetype>;
 export type Playbook = z.infer<typeof Playbook>;
 export type Domain = z.infer<typeof Domain>;
 export type Level = z.infer<typeof Level>;
+export type ChecklistItem = z.infer<typeof ChecklistItem>;
+export type Checklist = z.infer<typeof Checklist>;
+export type ShipAnswers = z.infer<typeof ShipAnswers>;
 export type PickerAnswers = z.infer<typeof PickerAnswers>;
 export type When = z.infer<typeof When>;
 export type MatchRule = z.infer<typeof MatchRule>;
@@ -303,7 +337,8 @@ export type ContentItem =
   | { type: "archetype"; data: Archetype; sections: Section[] }
   | { type: "playbook"; data: Playbook; sections: Section[] }
   | { type: "domain"; data: Domain; sections: Section[] }
-  | { type: "level"; data: Level; sections: Section[] };
+  | { type: "level"; data: Level; sections: Section[] }
+  | { type: "checklist"; data: Checklist; sections: Section[] };
 
 export type ContentType = ContentItem["type"];
 
@@ -319,6 +354,8 @@ export function requiredSections(item: ContentItem): string[] | null {
     case "playbook":
       // "Tell your agent" is the copy-paste prompt for assistants without skills; the human check stays last.
       return ["When to use", "Steps", "Output format", "Review checklist", "Data rules", "Tell your agent", "Last step: human check"];
+    case "checklist":
+      return ["In plain words"];
     default:
       return null;
   }
@@ -394,6 +431,9 @@ export function parseContent(raw: string): ContentItem {
       break;
     case "level":
       item = { type, data: validate(Level, data), sections };
+      break;
+    case "checklist":
+      item = { type, data: validate(Checklist, data), sections };
       break;
     default:
       throw new ContentError(`unknown or missing id "${id}"`);

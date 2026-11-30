@@ -8,7 +8,7 @@ runs `tsc`, then `node dist/cli.js`, which exits 1 on any content error.
 | Output | Path | Read by |
 | --- | --- | --- |
 | Web content | `packages/build/dist/data/content.json` | `apps/web` |
-| MCP index (lessons, checks, picker data, level titles) | `packages/build/dist/data/mcp-index.json` | `apps/mcp` |
+| MCP index (lessons, checks, checklists, picker data, level titles) | `packages/build/dist/data/mcp-index.json` | `apps/mcp` |
 | Skills | `plugin/skills/` (wiped and rewritten each build) | agents |
 
 Do not hand-edit any of them. `dist/` is gitignored; `plugin/skills/` is committed and CI fails
@@ -81,6 +81,13 @@ label when it is `"draft"`:
     tasks: Array<{ task: string; frequency: "daily" | "weekly" | "monthly" | "rarely"; minutes: number; playbook?: "playbook/…" }>;
     data_cautions: string[]; expert_reviewer: string | null; sections: Section[];
   }>;
+  checklists: Array<{
+    id: "checklist/pre-launch"; title: string; review: Review; last_reviewed: string;
+    summary: string; when: string;                       // when: one sentence, when to run it
+    items: Array<{ id: "check/…" | "concept/…"; title: string; severity: Severity; ask?: string; href: string }>;
+    sections: Section[];                                 // In plain words
+  }>;  // resolved once in the build: items in file order; a check item's severity comes from its check;
+       // `ask` only on concept items (concept-only until decision pages exist); href: /checks/… or /concepts/…
   vendors: Array<{ id: "vendor/stripe"; name: string; url: string; what: string }>;  // content/vendors.yaml
   constraints: Array<{ id: string; label: string; when: When; because: string }>; // content/picker-rules.yaml
 }
@@ -108,7 +115,8 @@ playbook it is the copy-paste version for assistants without skills, and it sits
   `content/picker-rules.yaml`. Cross-file rules (links resolve, including playbook domains, stage
   decisions and every `vendor/…` id; a starter task's `playbook` is in the same domain; scripted checks exist; playbook slugs do not take a core
   skill name; one picker constraint id has one label; each stage entry point `idea`, `prototype`,
-  `live` is on exactly one stage) live in `crossCheck`. Each rule has a test.
+  `live` is on exactly one stage; every checklist item exists, every check is on a checklist and
+  `checklist/pre-launch` exists) live in `crossCheck`. Each rule has a test.
 - Content lint lives in `src/lint.ts` (pure; `cli.ts` passes the web page files from
   `apps/web/src/pages`, so turbo lists that folder as a build input): `readingErrors` (Flesch-Kincaid
   grade per Markdown file over `maxGrade` = 9, any sentence over `maxWords` = 25) and `linkErrors`
@@ -116,13 +124,17 @@ playbook it is the copy-paste version for assistants without skills, and it sits
   fetched). The CLI fails on them like schema errors; `lint.test.ts` runs them on real content.
 - The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.
-- Core skills: `explain`, `review`, `start`, `plan`, `find-tasks` (`coreSkills`; a playbook can't
+- Core skills: `explain`, `review`, `start`, `plan`, `find-tasks`, `ship-check`, `make-playbook` (`coreSkills`; a playbook can't
   take these names). Playbooks stay flat, one skill per slug, with `metadata.domain` (decision 0005).
 - `compile(items, scripts, agentsTemplate)`: `scripts` are engine `dist/` files keyed by their path
   under `plugin/skills/` (`cli.ts` lists them per skill; each skill folder gets its own copy and a
   `package.json`); `agentsTemplate` is `templates/AGENTS.md`, wrapped into `start/references/`.
+- `make-playbook` has no script: it writes the user's skill with the agent's file tool. Its
+  references (AI ladder, template, an example built from `playbook/write-an-sop`) come from content.
 - Data files beside the scripts: `review/scripts/scan-data.json`, `start/scripts/picker-data.json`
   (questions, archetype rules, constraints), `find-tasks/scripts/task-fit-data.json` (allowed
-  inputs, level titles). `plugin.test.ts` runs the generated scripts and expects the engine's output.
+  inputs, level titles), `ship-check/scripts/ship-data.json` (pre-launch items with title and
+  severity, statuses) plus its own `scan-data.json`. `resolveChecklist` resolves each checklist once in `compile` (titles,
+  severities, card links); the web, MCP and `ship-data.json` all read `web.checklists`. `plugin.test.ts` runs the generated scripts and expects the engine's output.
 - Every cost a skill shows says "rough range, check current prices" (`costNote`), and every level
   number the build writes has its title next to it.

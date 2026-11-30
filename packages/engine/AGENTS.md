@@ -16,6 +16,11 @@
   with the level as a ceiling; web and plugin show that line as is, never their own wording.
   `rankTasks` (in `task-fit-core.ts`) is the one task order: web takes its top 3, the plugin CLI
   prints each task's `rank`.
+- `src/ship-check-core.ts` (`shipVerdictChecked`) is the go/no-go rule (decision 0006), no
+  imports; `src/ship-check.ts` (`shipVerdict`) adds the Zod check. Items (id + severity, extra
+  fields pass through) are data from the build, never hard-coded. Answers must cover exactly
+  the items, or it throws. `src/vibe-ship.ts` is its plugin CLI (in `ship-check`, with
+  `checkShipAnswers` from `script-input.ts`); it reads `ship-data.json` beside it.
 - `src/scan.ts` is pure: `scanRepo(snapshot, data)` takes file paths and text, returns findings. No I/O.
   `data` holds package names per check (`scanData(vendors)` from the `packages` lists in
   content/vendors.yaml); never hard-code a product or package name in a rule.
@@ -25,7 +30,7 @@
   files only, never run, import or `eval` anything from it, never call `git` (repo config can run
   commands), never follow symlinks.
 - `src/vibe-scan.ts` is the CLI. `packages/build` copies `vibe-scan.js`, `scan.js` and
-  `read-repo.js` from `dist/` into `plugin/skills/review/scripts/`, so those three files must keep
+  `read-repo.js` from `dist/` into `plugin/skills/review/scripts/` and `ship-check/scripts/`, so those three files must keep
   **zero runtime dependencies** and only relative imports (never import picker or task-fit there).
 - Never put a matched secret in a finding message.
 - A new scripted check: add its id to `scriptedChecks`, a rule in `scanRepo`, tests (with

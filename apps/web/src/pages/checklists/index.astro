@@ -1,0 +1,26 @@
+---
+import Base from "../../layouts/Base.astro";
+import Next from "../../components/Next.astro";
+import LinkCard from "../../components/LinkCard.astro";
+import { data, slug } from "../../lib/content";
+const list = [...data.checklists].sort((a, b) => (a.id === "checklist/pre-launch" ? -1 : b.id === "checklist/pre-launch" ? 1 : a.title.localeCompare(b.title)));
+---
+<Base title="Checklists | Vibe to Prod" description="Short checklists to run before launch and after, in plain words.">
+	<h1 class="mt-6 text-4xl">Checklists</h1>
+	<p class="mt-3 text-muted">{list.length} short lists. Pick the one that matches what you are doing. Your ticks are saved in this browser only.</p>
+	<ul class="mt-8 grid gap-4">
+		{list.map((c) => (
+			<li>
+				<LinkCard href={`/checklists/${slug(c.id)}`} title={c.title} review={c.review}>
+					<span class="block text-muted">{c.summary}</span>
+					<span class="block">{c.when}</span>
+					<span class="block text-muted">{c.items.length} items</span>
+				</LinkCard>
+			</li>
+		))}
+	</ul>
+	<Next links={[
+		{ href: "/checklists/pre-launch", label: "Start with: Before you launch", note: "The list to run before real people use your app." },
+		{ href: "/journey", label: "See the whole journey" },
+	]} />
+</Base>

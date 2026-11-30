@@ -1,7 +1,7 @@
-// Hand checks for the JSON the agent passes to the plugin's picker and task-fit scripts. That JSON
+// Hand checks for the JSON the agent passes to the plugin's picker, task-fit and ship-check scripts. That JSON
 // is untrusted, and the scripts can't load Zod (Node built-ins only), so these mirror the Zod
 // schemas in @vibe-to-prod/schema; script-input.test.ts keeps the two in step. Type imports only.
-import type { PickerAnswers, TaskFitInput } from "@vibe-to-prod/schema";
+import type { PickerAnswers, ShipAnswers, TaskFitInput } from "@vibe-to-prod/schema";
 
 /** The allowed answers per field, from the data file the build writes beside the script. */
 export type Allowed = Record<string, readonly string[]>;
@@ -50,6 +50,20 @@ export function checkTask(raw: unknown, allowed: Allowed, name = "task"): TaskFi
     data_tools: raw.data_tools === undefined ? [] : listOf(`${name}: data_tools`, raw.data_tools, allowed.data_tools, true),
   };
   return (task === undefined ? out : { task, ...out }) as TaskFitInput;
+}
+
+// Same pattern as ShipAnswers' key in the schema.
+const itemId = /^(?:check|concept)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Ship-check answers: item id → one of `statuses`. Whether they cover the checklist is the core's check. */
+export function checkShipAnswers(raw: unknown, statuses: readonly string[]): ShipAnswers {
+  if (!isObject(raw)) throw new Error('answers must be a JSON object, like {"check/secrets-in-repo":"pass"}');
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!itemId.test(k)) throw new Error(`"${k}" is not an item id; use ids like "check/secrets-in-repo"`);
+    out[k] = oneOf(k, v, statuses);
+  }
+  return out as ShipAnswers;
 }
 
 /** Runs a script body: prints its result as JSON, or a plain error on stderr with exit code 1. */

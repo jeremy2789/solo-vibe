@@ -2,7 +2,7 @@ import type { McpIndex } from "@vibe-to-prod/build";
 import index from "@vibe-to-prod/build/mcp-index.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { pick } from "@vibe-to-prod/engine/picker";
-import { checkTaskFit, getCheck, listChecks, runPicker, searchLessons } from "./tools.js";
+import { checkTaskFit, getCheck, getChecklist, listChecks, runPicker, searchLessons } from "./tools.js";
 
 // The real index built from content/, so these tests also catch a broken build.
 const idx = index as McpIndex;
@@ -25,6 +25,18 @@ describe("MCP tools", () => {
     expect(getCheck(idx, { id: "no-gitignore" })?.concept).toBe("concept/version-control");
     expect(getCheck(idx, { id: "nope" })).toBeNull();
     expect(() => getCheck(idx, { id: "../etc/passwd" })).toThrow();
+  });
+
+  it("get_checklist accepts a full or short id, keeps item order, and returns null when missing", () => {
+    const pre = getChecklist(idx, { id: "pre-launch" });
+    expect(getChecklist(idx, { id: "checklist/pre-launch" })).toEqual(pre);
+    expect(pre?.items[0]).toEqual({ id: "check/secrets-in-repo", title: getCheck(idx, { id: "secrets-in-repo" })?.title, severity: "critical" });
+    const ask = pre?.items.find((i) => i.id.startsWith("concept/"));
+    expect(ask).toEqual({ id: expect.any(String), title: expect.any(String), severity: expect.any(String), ask: expect.stringMatching(/\?/) });
+    for (const id of ["security", "before-handoff", "monthly-maintenance"]) expect(getChecklist(idx, { id })?.items.length).toBeGreaterThan(5);
+    expect(getChecklist(idx, { id: "nope" })).toBeNull();
+    expect(() => getChecklist(idx, { id: "../etc/passwd" })).toThrow();
+    expect(() => getChecklist(idx, { id: "pre-launch", extra: 1 } as never)).toThrow();
   });
 
   it("list_checks lists every check with how it is detected", () => {
