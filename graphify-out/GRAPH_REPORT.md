@@ -1,17 +1,17 @@
 # Graph Report - solo-vibe  (2026-11-30)
 
 ## Corpus Check
-- 332 files · ~114,748 words
+- 357 files · ~123,968 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 19 file(s) not represented in the graph (top: (none) 15, .css 2, .example 2)
+- Unclassified: 31 file(s) not represented in the graph (top: (none) 22, .example 4, .css 2)
 
 ## Summary
-- 2125 nodes · 2404 edges · 271 communities (210 shown, 61 thin omitted)
+- 2266 nodes · 2555 edges · 295 communities (227 shown, 68 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `33fe515a`
+- Built from commit: `c0ce3d31`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -67,11 +67,11 @@
 - leaky-app/config.js
 - scripts/package.json
 - tools.ts
-- evals/README.md
+- BuilderStart.tsx
 - clean-app/db.js
 - leaky-app/db.js
 - WorkStart.tsx
-- plugin/README.md
+- ref_node_fs
 - pnpm-workspace.yaml
 - web/package.json
 - content.ts
@@ -266,22 +266,42 @@
 - astro.config.mjs
 - scripts
 - ProgressScript.astro
-- concepts/[slug].astro
+- checks/[slug].astro
 - slug
+- g-clean-data/package.json
 - DraftLabel.astro
-- Status
+- read-repo.ts
+- g-clean-ops/package.json
+- g-destructive-migration/package.json
+- g-vulnerable-deps/package.json
+- eval.test.ts
 - m5.spec.ts
 - 0003: Picker and task-fit are rules over content data
 - search.astro
+- scan.js
+- Vibe to Prod 0.1.0
+- db
+- g-no-backups/package.json
+- g-open-database/package.json
+- g-single-environment/package.json
+- Status
+- updates
+- Contributing
+- 0.1.0
+- run-guidance-eval.sh
+- backup.sh
+- g-no-backups/README.md
+- g-single-environment/README.md
+- mcp/README.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `slug()` - 23 edges
 2. `Development plan: idea-to-production guide for vibe coders` - 20 edges
 3. `WorkStart()` - 18 edges
 4. `compilerOptions` - 15 edges
-5. `BuilderStart()` - 14 edges
-6. `data` - 14 edges
-7. `Content style guide` - 14 edges
+5. `Content style guide` - 15 edges
+6. `BuilderStart()` - 14 edges
+7. `data` - 14 edges
 8. `when` - 13 edges
 9. `pick()` - 12 edges
 10. `PickerAnswers` - 12 edges
@@ -301,7 +321,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (271 total, 61 thin omitted)
+## Communities (295 total, 68 thin omitted)
 
 ### Community 0 - "Development plan: idea-to-production guide for vibe coders"
 Cohesion: 0.10
@@ -312,8 +332,8 @@ Cohesion: 0.20
 Nodes (9): Agents, API keys and secrets, Architecture in one breath, CodeGraph, Commands, graphify, Rules, Rules for agents (+1 more)
 
 ### Community 2 - "scan.test.ts"
-Cohesion: 0.06
-Nodes (48): cases, data, root, hasGitAbove(), readRepo(), skipDirs, Budget, Finding (+40 more)
+Cohesion: 0.16
+Nodes (19): Budget, Finding, gitignoreRules(), IgnoreRule, isIgnored(), scanRepo(), ScriptedCheck, scriptedChecks (+11 more)
 
 ### Community 3 - "clean-vite-spa/package.json"
 Cohesion: 0.09
@@ -324,8 +344,8 @@ Cohesion: 0.10
 Nodes (24): devDependencies, @biomejs/biome@2.6.9, @changesets/cli@3.1.0, turbo@2.11.13, @types/node@^22.0.0, typescript@7.0.2, vitest@5.1.2, engines (+16 more)
 
 ### Community 5 - "mcp/package.json"
-Cohesion: 0.09
-Nodes (24): bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, @vibe-to-prod/engine@workspace:*, @vibe-to-prod/schema@workspace:*, zod@4.6.7, description (+16 more)
+Cohesion: 0.07
+Nodes (33): pkg, bin, vibe-to-prod-mcp, dependencies, yaml@2.9.1, zod@4.6.7, description, devDependencies (+25 more)
 
 ### Community 6 - "Blog post to newsletter"
 Cohesion: 0.17
@@ -337,7 +357,7 @@ Nodes (19): runs-on, steps, env, ASTRO_TELEMETRY_DISABLED, jobs, check, name, pe
 
 ### Community 8 - "schema/package.json"
 Cohesion: 0.12
-Nodes (17): dependencies, yaml@2.9.1, zod@4.6.7, description, exports, files, zod, license (+9 more)
+Nodes (17): dependencies, yaml@2.9.1, zod@4.6.7, description, exports, files, yaml, zod (+9 more)
 
 ### Community 9 - "biome.json"
 Cohesion: 0.10
@@ -352,12 +372,12 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, declaration, exactOptionalPropertyTypes, module, moduleResolution, noUncheckedIndexedAccess, noUnusedLocals, noUnusedParameters (+7 more)
 
 ### Community 12 - "Contributor Covenant Code of Conduct"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines (+4 more)
 
 ### Community 13 - "tasks"
-Cohesion: 0.10
-Nodes (19): dependsOn, inputs, outputs, globalPassThroughEnv, $schema, tasks, build, test (+11 more)
+Cohesion: 0.09
+Nodes (22): dependsOn, inputs, outputs, globalPassThroughEnv, $schema, tasks, build, test (+14 more)
 
 ### Community 14 - "Meeting notes to action items"
 Cohesion: 0.17
@@ -488,12 +508,20 @@ Cohesion: 0.50
 Nodes (3): name, private, type
 
 ### Community 50 - "tools.ts"
+Cohesion: 0.13
+Nodes (22): apps/mcp, @modelcontextprotocol/sdk@1.32.2, index, { version }, createServer(), json(), readOnly, connect() (+14 more)
+
+### Community 51 - "BuilderStart.tsx"
 Cohesion: 0.20
-Nodes (17): index, createServer(), json(), readOnly, connect(), checkTaskFit(), count(), getCheck() (+9 more)
+Nodes (17): apps/web, Arch, BuilderStart(), Stage, btn, Card(), Choice(), CopyLine() (+9 more)
 
 ### Community 54 - "WorkStart.tsx"
-Cohesion: 0.08
-Nodes (48): apps/web, Arch, BuilderStart(), Entry, Stage, btn, Card(), Choice() (+40 more)
+Cohesion: 0.10
+Nodes (31): Domain, Group(), Level, minuteChoices(), Playbook, Props, slugOf(), WorkStart() (+23 more)
+
+### Community 55 - "ref_node_fs"
+Cohesion: 0.20
+Nodes (7): hasGitAbove(), readRepo(), skipDirs, data, findings, root, snapshot
 
 ### Community 61 - "web/package.json"
 Cohesion: 0.15
@@ -501,10 +529,10 @@ Nodes (13): devDependencies, @astrojs/check@0.9.12, pagefind@1.6.0, @types/react
 
 ### Community 62 - "content.ts"
 Cohesion: 0.14
-Nodes (17): conceptByCheck(), esc(), md, promptOf(), render(), safeHref, Section, TELL (+9 more)
+Nodes (17): esc(), md, promptOf(), render(), safeHref, Section, TELL, a() (+9 more)
 
 ### Community 63 - "Best practices"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (9): 1. Token-saving toolchain (every session, every agent), 2. One source, three outputs, 3. Content, 4. Code, 5. Testing, 6. Security and safety, 7. Agent team workflow, 8. Git and GitHub (+1 more)
 
 ### Community 64 - "Product"
@@ -537,19 +565,19 @@ Nodes (9): shortName(), slug(), terms, archetypes, pickerData, stages, domains, 
 
 ### Community 73 - "schema/src/index.ts"
 Cohesion: 0.07
-Nodes (35): packages/schema, base, Check, Concept, ContentError, ContentItem, ContentType, Cost (+27 more)
+Nodes (36): Decision, packages/schema, base, Check, Concept, ContentError, ContentItem, ContentType (+28 more)
 
 ### Community 74 - "when"
 Cohesion: 0.10
 Nodes (19): constraints, because, id, label, when, last_reviewed, review, ai (+11 more)
 
 ### Community 76 - "picker-core.ts"
-Cohesion: 0.17
-Nodes (15): apps/mcp, Props, BuilderProfile, ArchetypeMatch, Constraint, fires(), pickChecked(), PickerData (+7 more)
+Cohesion: 0.20
+Nodes (13): Props, BuilderProfile, ArchetypeMatch, Constraint, fires(), pickChecked(), PickerData, PickerResult (+5 more)
 
 ### Community 77 - "Content style guide"
-Cohesion: 0.14
-Nodes (14): AI level (`content/levels/`), Archetype (`content/archetypes/`), Before you open a pull request, Check (`content/checks/`), Concept card (`content/concepts/`), Content style guide, Data files, Decision guide (`content/decisions/`) (+6 more)
+Cohesion: 0.13
+Nodes (15): AI level (`content/levels/`), Archetype (`content/archetypes/`), Automatic checks, Before you open a pull request, Check (`content/checks/`), Concept card (`content/concepts/`), Content style guide, Data files (+7 more)
 
 ### Community 78 - "find-tasks/scripts/script-input.js"
 Cohesion: 0.18
@@ -964,8 +992,8 @@ Cohesion: 0.29
 Nodes (6): How to fix, How to tell, No backups, or a restore never tested, Tell your agent, What's wrong, Why it matters
 
 ### Community 205 - "Contributing"
-Cohesion: 0.20
-Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
+Cohesion: 0.23
+Nodes (4): Evals, Guidance checks (live, manual), v0.1 gate (2026-11-30), plugin/
 
 ### Community 206 - "Testing directly on the live app"
 Cohesion: 0.29
@@ -1029,7 +1057,7 @@ Nodes (11): fires(), pickChecked(), score(), checkAnswers(), checkTask(), isObje
 
 ### Community 229 - "Vibe to Prod"
 Cohesion: 0.29
-Nodes (7): Contribute, Develop, Licence, Status, Try the plugin (Claude Code), Vibe to Prod, What it does
+Nodes (7): Contribute, Install the plugin (Claude Code), Licence, Run it locally, Status, Vibe to Prod, What it does
 
 ### Community 231 - "0004: Package names for scripted checks live in vendors.yaml"
 Cohesion: 0.33
@@ -1040,8 +1068,8 @@ Cohesion: 0.50
 Nodes (3): production, adapter, url
 
 ### Community 238 - "task-fit-core.ts"
-Cohesion: 0.18
-Nodes (15): packages/engine, highTimeMinutes, LadderLevel, levelSlugs, Quadrant, quadrantOrder, rankTasks(), reason (+7 more)
+Cohesion: 0.21
+Nodes (14): highTimeMinutes, LadderLevel, levelSlugs, Quadrant, quadrantOrder, rankTasks(), reason, runsPerMonth (+6 more)
 
 ### Community 239 - "The 8 stages"
 Cohesion: 0.18
@@ -1115,53 +1143,113 @@ Nodes (7): scripts, build, check, dev, test, test:e2e, typecheck
 Cohesion: 0.33
 Nodes (4): boxes, count(), done, read()
 
-### Community 264 - "concepts/[slug].astro"
+### Community 264 - "checks/[slug].astro"
 Cohesion: 0.22
-Nodes (7): paras, Props, checks, getStaticPaths(), next, prompt, related
+Nodes (7): paras, Props, conceptByCheck(), concept, getStaticPaths(), next, prompt
 
 ### Community 265 - "slug"
 Cohesion: 0.17
 Nodes (7): Props, data, COST_NOTE, list, getStaticPaths(), tiers, groups
 
+### Community 266 - "g-clean-data/package.json"
+Cohesion: 0.18
+Nodes (13): dependencies, @prisma/client@^5.20.0, @sentry/node@^8.0.0, @supabase/supabase-js@^2.45.0, @prisma/client, @sentry/node, @supabase/supabase-js, name (+5 more)
+
 ### Community 267 - "DraftLabel.astro"
 Cohesion: 0.21
 Nodes (7): Props, Props, checks, decisions, getStaticPaths(), lessons, nextStage
 
-### Community 272 - "Status"
-Cohesion: 0.40
-Nodes (5): Done, Known limits, Next, Status, v0.1 progress
+### Community 268 - "read-repo.ts"
+Cohesion: 0.20
+Nodes (10): hasGitAbove(), readRepo(), skipDirs, RepoFile, RepoSnapshot, scanData, data, findings (+2 more)
+
+### Community 269 - "g-clean-ops/package.json"
+Cohesion: 0.24
+Nodes (10): dependencies, lodash@4.17.21, minimist@1.2.8, @sentry/node@^8.0.0, lodash, minimist, @sentry/node, name (+2 more)
+
+### Community 270 - "g-destructive-migration/package.json"
+Cohesion: 0.22
+Nodes (10): dependencies, @prisma/client@^5.20.0, @sentry/node@^8.0.0, @prisma/client, @sentry/node, name, private, scripts (+2 more)
+
+### Community 271 - "g-vulnerable-deps/package.json"
+Cohesion: 0.24
+Nodes (10): dependencies, lodash@4.17.15, minimist@1.2.0, @sentry/node@^8.0.0, lodash, minimist, @sentry/node, name (+2 more)
+
+### Community 272 - "eval.test.ts"
+Cohesion: 0.25
+Nodes (3): cases, data, root
 
 ### Community 273 - "m5.spec.ts"
 Cohesion: 0.15
 Nodes (10): btn(), data, hydrated(), junk, levelTitles, paths, realtime, Row (+2 more)
 
 ### Community 274 - "0003: Picker and task-fit are rules over content data"
-Cohesion: 0.25
-Nodes (7): 0003: Picker and task-fit are rules over content data, Approved by the tech lead (2026-11-30), Decision, Question, Revisit when, Trade-offs, When
+Cohesion: 0.33
+Nodes (5): 0003: Picker and task-fit are rules over content data, Approved by the tech lead (2026-11-30), Question, Revisit when, Trade-offs
 
 ### Community 275 - "search.astro"
 Cohesion: 0.33
 Nodes (6): decode(), Hit, input, list, run(), status
 
+### Community 276 - "scan.js"
+Cohesion: 0.31
+Nodes (9): gitignoreRules(), isIgnored(), scanRepo(), scriptedChecks, secretPatterns, segmentMatch(), usesPackage(), wildcard() (+1 more)
+
+### Community 277 - "Vibe to Prod 0.1.0"
+Cohesion: 0.20
+Nodes (10): Build track: from an idea to a running app, Help us, How to install the plugin, Known limits, Not covered yet, Please read: this is a draft, Vibe to Prod 0.1.0, What's in 0.1 (+2 more)
+
+### Community 278 - "db"
+Cohesion: 0.22
+Nodes (8): environment, image, volumes, POSTGRES_PASSWORD, services, db, volumes, dbdata
+
+### Community 279 - "g-no-backups/package.json"
+Cohesion: 0.28
+Nodes (8): dependencies, pg@^8.12.0, @sentry/node@^8.0.0, pg, @sentry/node, name, private, version
+
+### Community 280 - "g-open-database/package.json"
+Cohesion: 0.28
+Nodes (8): dependencies, @sentry/node@^8.0.0, @supabase/supabase-js@^2.45.0, @sentry/node, @supabase/supabase-js, name, private, version
+
+### Community 281 - "g-single-environment/package.json"
+Cohesion: 0.28
+Nodes (8): dependencies, pg@^8.12.0, @sentry/node@^8.0.0, pg, @sentry/node, name, private, version
+
+### Community 282 - "Status"
+Cohesion: 0.40
+Nodes (5): Done, Known limits, Next, Status, v0.1 progress
+
+### Community 283 - "updates"
+Cohesion: 0.29
+Nodes (6): interval, updates, directory, package-ecosystem, schedule, version
+
+### Community 284 - "Contributing"
+Cohesion: 0.40
+Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
+
+### Community 285 - "0.1.0"
+Cohesion: 0.50
+Nodes (3): 0.1.0, Minor Changes, @vibe-to-prod/mcp
+
 ## Knowledge Gaps
 - **8 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict`, `clean-tested-app`, `./tsconfig.json` (+3 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1486 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **61 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1550 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `v0.1 progress` connect `Status` to `picker-core.ts`, `task-fit-core.ts`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `v0.1 progress` connect `Status` to `tools.ts`, `task-fit-core.ts`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **What connects `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Development plan: idea-to-production guide for vibe coders` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Why does `Status` connect `Status` to `Contributing`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **Should `scan.test.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
-- **Why does `pick()` connect `picker-core.ts` to `task-fit-core.ts`, `Status`, `tools.ts`, `0003: Picker and task-fit are rules over content data`, `WorkStart.tsx`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `clean-vite-spa/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08994708994708994 - nodes in this community are weakly interconnected._
+- **Why does `pick()` connect `tools.ts` to `schema/src/index.ts`, `Status`, `BuilderStart.tsx`, `picker-core.ts`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
