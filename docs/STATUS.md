@@ -21,10 +21,11 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
   `vibe-to-prod-mcp`) serves the same 5 read-only tools over stateless Streamable HTTP at `/mcp`;
   `GET /` is a plain-text page. 64 KB body cap, JSON-RPC errors, security headers, no logging,
   no telemetry. npm package unchanged. CI job `deploy-mcp` deploys on push to `main` after
-  `check`, waiting for approval in the `cloudflare` environment; its actions are SHA-pinned. Not
-  yet deployed. User steps first: the four one-time steps in apps/mcp/README.md "Deploying"
-  (workers.dev subdomain, narrow token with expiry, `cloudflare` environment holding both secrets
-  as environment secrets, fork PR approval for all external contributors).
+  `check`, waiting for approval in the `cloudflare` environment; its actions are SHA-pinned. Live
+  since 2026-11-30 at https://vibe-to-prod-mcp.jeremy2789.workers.dev/mcp (first deploy approved by
+  the user; smoke test: initialize, 5 tools, search, picker, 413, parse error, security headers).
+  User steps left: move both secrets into the `cloudflare` environment and delete the repository
+  copies; limit the environment to `main`.
 
 ## v0.1 progress
 - M1 content model and engine: done and committed, including the tech-lead fix round, decision

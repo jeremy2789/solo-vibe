@@ -10,12 +10,11 @@ Tools: `search_lessons`, `get_check`, `list_checks`, `run_picker`, `task_fit`.
 ## Hosted endpoint
 
 The same server also runs on Cloudflare Workers, so you can use it without installing anything.
-Not live yet: the URL below gets its real name after the first deploy.
 
-`https://vibe-to-prod-mcp.<account-subdomain>.workers.dev/mcp`
+`https://vibe-to-prod-mcp.jeremy2789.workers.dev/mcp`
 
 Point any MCP client that speaks Streamable HTTP at that URL. For Claude Code:
-`claude mcp add --transport http vibe-to-prod https://vibe-to-prod-mcp.<account-subdomain>.workers.dev/mcp`.
+`claude mcp add --transport http vibe-to-prod https://vibe-to-prod-mcp.jeremy2789.workers.dev/mcp`.
 Open the root URL in a browser to see the exact endpoint.
 
 It has the same 5 read-only tools and reads only its bundled data. No accounts, no cookies,
