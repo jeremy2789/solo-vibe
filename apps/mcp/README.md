@@ -31,7 +31,13 @@ Run it locally with `pnpm --filter @vibe-to-prod/mcp dev:worker` (after `pnpm bu
 ### Deploying (maintainers)
 
 CI job `deploy-mcp` deploys on a push to `main` after `check` passes, and only after you approve
-it. One-time setup:
+it. It runs only when the push changes what the server serves: `content/`, `packages/`, the
+server (`apps/mcp/src/`, `wrangler.jsonc`, `package.json`, `build.mjs`, `tsconfig.json`), or the
+root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` or `tsconfig.base.json`. Doc-only
+pushes skip it. A rejected or failed deploy is not retried by the next doc-only push: use
+"Re-run jobs" on that run.
+
+One-time setup:
 
 1. Cloudflare: open Workers & Pages once and claim your workers.dev subdomain. CI can't do this
    step; without it the deploy fails.

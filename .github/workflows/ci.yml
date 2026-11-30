@@ -30,12 +30,42 @@ jobs:
       - name: Generated skills are up to date
         run: test -z "$(git status --porcelain -- plugin/skills)" || (git status -- plugin/skills; exit 1)
 
+  # Does this push change what the hosted MCP server serves? Plain git, no third-party action.
+  mcp-changed:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      deploy: ${{ steps.diff.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        # Unknown "before" (new branch, rewritten history): deploy to be safe.
+        run: |
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            files=$(git -c core.quotePath=false diff --name-only "$BEFORE" HEAD)
+          else
+            files=ALL
+          fi
+          if [ "$files" = ALL ] || echo "$files" | grep -qE '^(content/|packages/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|tsconfig\.base\.json$|apps/mcp/(src/|wrangler\.jsonc$|package\.json$|build\.mjs$|tsconfig\.json$))'; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   # Hosted read-only MCP endpoint (apps/mcp/src/worker.ts). Only after check passes on a push to
-  # main; never on pull requests. The cloudflare environment makes each deploy wait for approval.
+  # main that changes server code or content; never on pull requests. The cloudflare environment
+  # makes each deploy wait for approval; a skipped job asks for none.
   # Actions here are pinned to full commit SHAs because this job holds the Cloudflare token.
   deploy-mcp:
-    needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, mcp-changed]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.mcp-changed.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment: cloudflare
     permissions:
