@@ -1,0 +1,32 @@
+**1 finding: 0 critical, 1 high, 0 medium, 0 low.** Two checks need an answer from you before I can finish them (see the end).
+
+### HIGH: No version control or no .gitignore
+- **What:** The project folder isn't a Git repo; there's no `.git` folder. Separately, `.gitignore` line 2 ignores only a file named exactly `.env`. But `.env.example` line 1 tells you to create `.env.development`, `.env.staging` and `.env.production`. None of those three is covered, so once you set up Git, your real database passwords, including the live one, would be saved into it.
+- **Why it matters:** Without Git you can't undo a bad change, and losing your laptop means losing the project. Once a password is saved in Git history, deleting the file later doesn't remove it.
+- **How bad:** High. Today it means no undo and no off-machine copy. Once Git is set up, it would probably leak your production database password.
+- **How to fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to `.gitignore` next to `.env`, and add `!.env.example` so the safe template is still saved.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+---
+
+**Checks that found nothing:**
+- **Secrets in code:** none found. `.env.example` uses a `CHANGE_ME` placeholder.
+- **Error tracking:** `@sentry/node` is installed.
+- **Test and live environments:** the README describes local, staging (with a preview for each pull request) and production. The example settings point at a local dev database.
+- **Login/payment tests, privacy policy, open database or API, destructive migrations:** this folder has no app code, routes, database schema or migrations, so these checks had nothing to look at. Run the review again once code is added.
+
+**Two checks need your input:**
+1. **Backups (high if the answer is "never").** The app uses a Postgres database, but nothing here shows whether it has backups. When did you last restore a backup into a test database and check the data was there? "Never" or "not sure" counts as a high finding.
+2. **Dependencies with known security holes.** I need your OK before running `npm audit --package-lock-only`. One thing to know first: `package-lock.json` looks hand-written. It's missing the download addresses and checksums npm normally records, so the audit may fail and need a fresh `npm install`.
+   - From memory, `lodash` 4.17.21 has a reported prototype-pollution hole (a flaw that can let an attacker change how the app behaves), fixed in 4.17.23. The audit would confirm that.
+   - `dependabot.yml` is already set to open weekly update pull requests, which is good.
+
+Tell me which finding you want to fix first. I'll change one thing at a time, and only after you say yes.
+
+This review is education, not a security audit or legal advice.
+
+I didn't run the audit and changed no files. The `.env.*` gap is the main risk: it will leak secrets as soon as Git is set up.

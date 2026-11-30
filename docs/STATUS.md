@@ -54,6 +54,15 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
     Pagefind search, playbook library by domain, compact mobile menu.
   - e2e: 341 tests, including both quizzes by click and keyboard, privacy of the idea text, the
     cost labels, the mobile menu and search.
+- M6 release gate (part A, content checks): `pnpm build` and `pnpm check` fail on a content file
+  above reading grade 9 (target 8), any sentence over 25 words, or a broken internal link or id.
+- M6 release gate (part B, release): `@vibe-to-prod/mcp` bundled with esbuild and no longer
+  private; pack test passes. Changesets bumped it to 0.1.0 (the only package Changesets versions;
+  `web` and the internal packages are private). Plugin manifests and the marketplace are 0.1.0 by
+  hand. Release notes for non-technical users: [releases/0.1.0.md](releases/0.1.0.md).
+- M6 release gate (part C, evals): 23 of 23 seeded mistakes caught across all 10 checks; scripted
+  checks 0 false alarms on 8 controls, guidance checks run live in headless Claude Code (one run
+  per sample). Details and the re-run script: [../evals/README.md](../evals/README.md).
 
 ## Done
 - Repo files: LICENSE (MIT), LICENSE-CONTENT (CC BY 4.0), README, CONTRIBUTING,
@@ -79,13 +88,13 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
 
 ## Next
 - Test the 2 playbooks as skills in ChatGPT and Claude.
-- Reserve the npm scope `@vibe-to-prod`, then publish `@vibe-to-prod/mcp` so `npx` works, and
-  add the MCP entry back to the plugin manifests.
-  `@vibe-to-prod/mcp` is `"private": true` for now: it depends on the internal `engine` and
-  `schema` packages. Bundle engine and schema into it (esbuild) before publishing: tech lead
-  recommendation, pending user decision.
+- npm: `@vibe-to-prod/mcp` 0.1.0 is bundled (esbuild puts engine and schema inside it; a test
+  runs the packed tarball in an empty folder, offline); publishing needs the npm scope
+  `@vibe-to-prod` reserved (user). After publishing, add the MCP entry back to the plugin
+  manifests (`npx -y @vibe-to-prod/mcp`).
+- Release 0.1.0: versions bumped and release notes ready in [releases/0.1.0.md](releases/0.1.0.md);
+  the git tag and GitHub release are the user's step.
 - Turn on GitHub private vulnerability reporting; set a private Code of Conduct contact.
-- Reading-level and link checks in CI.
 - Recruit 5 testers; open 10 good-first-issue topics for concept cards.
 
 ## Known limits

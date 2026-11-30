@@ -1,0 +1,45 @@
+**2 findings: 0 critical, 2 high, 0 medium, 0 low.**
+
+### HIGH: No version control or no .gitignore
+- **What:** The project folder isn't a Git repo (there's no `.git`). A `.gitignore` exists and ignores `node_modules` and `.env`, but not `.env.*` files such as `.env.production` (`.gitignore:1-2`).
+- **Why it matters:** Without Git you can't undo a bad change, and if you lose your laptop you lose the project. Once Git is set up, any `.env.*` file you don't ignore will be saved along with its secrets.
+- **How bad:** High. One accident can cost you the whole project and its history.
+- **How to fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to `.gitignore`.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+### HIGH: Dependencies with known security holes (can't be checked: no lock file)
+- **What:** `package.json` lists `@supabase/supabase-js ^2.45.0`, `@prisma/client ^5.20.0` and `@sentry/node ^8.0.0`, but there's no `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`. Without a lock file there are no exact versions, so no audit can run. I didn't run one.
+- **Why it matters:** Attackers scan for apps that use packages with known holes. Without a lock file, every install can pull in different versions, and you can't check any of them.
+- **How bad:** High. Your exposure is unknown, and you can't rebuild the app with the same versions each time.
+- **How to fix:**
+  1. Run `npm install` to create a lock file, and commit it.
+  2. Run `npm audit --package-lock-only` and update critical and high holes first, one at a time.
+  3. Run the app and its tests after each update.
+  4. Audit again every month, or turn on automatic update pull requests.
+- **Learn more:** Keeping add-ons up to date (dependency updates) (`concept/dependency-updates`)
+- **Tell your agent:** "Run this project's package manager audit command and show me the results in plain words: which package, how serious, and which version fixes it. Ask me before running it. Then update the critical and high ones one at a time and run the tests after each."
+
+**Checks that passed:**
+- **Database open to anyone:** passed. The Supabase `notes` table has row-level security on and owner-only policies (`supabase/migrations/001_notes.sql:2-4`). Firestore requires a login and an owner match (`firestore.rules:5`).
+- **Destructive migration:** passed. The only migration adds a column (`prisma/migrations/0002_add_nickname/migration.sql:2`), and deploys use `prisma migrate deploy`, not `db push`.
+- **Backups:** passed. A nightly off-site dump runs (`scripts/backup.sh`), and a restore drill is written down (`RESTORE.md`).
+- **Scanner checks:** the scanner found no secrets, and Sentry is installed for error tracking. It flagged no missing privacy policy and no missing tests on login or payment code.
+
+**Things to look at that aren't on the checklist:**
+- **Restore drill is overdue.** `backup.sh` says restores are tested monthly, but `RESTORE.md` last records one on 2026-10-01. November looks skipped.
+- **Firestore rules have two gaps.** Neither one opens your data to strangers:
+  - Users can't create notes. A new note has no `resource.data` yet, so creates are always denied.
+  - The owner can change the `owner` field on update, which hands the note to someone else, because `request.resource.data.owner` is never checked.
+
+**Question for you:** where do you try a change before your users see it? There's no `.env` and no deploy config here, so I couldn't check whether you test directly on the live app. If the answer is "the live site," that's another high finding.
+
+I haven't changed any files. When you're ready, tell me which finding to fix first.
+
+This review is education, not a security audit or legal advice.
+
+---
+I didn't check `src/server.js`, which `package.json` references but which doesn't exist, so any API routes in it aren't reviewed. I also didn't run a dependency audit, since there's no lock file to audit.

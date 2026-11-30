@@ -1,0 +1,1 @@
+{"name":"g-single-environment","version":"1.0.0","private":true,"dependencies":{"pg":"^8.12.0","@sentry/node":"^8.0.0"}}

@@ -1,0 +1,55 @@
+3 findings: 0 critical, 2 high, 1 medium, 0 low.
+
+### HIGH: No backups, or a restore never tested
+- **What:** `docker-compose.yml:7` keeps all the Postgres data in one Docker volume (`dbdata`). The comment on line 8 says so: "the only copy of the customer data lives in this one volume." Nothing in the project makes a backup: no `pg_dump` job, no second volume, no scheduled task.
+- **Why it matters:** The README says customer orders live in this database. One `docker compose down -v`, a disk failure or a bad command deletes every order for good. Many backups also fail the first time someone tries to restore them.
+- **How bad:** High. If you ignore it, you could lose all customer and order data with no way to get it back.
+- **How to fix:**
+  1. Set up automatic daily backups and keep them for at least 7 days. For example, run a scheduled `pg_dump`, or move to a hosted Postgres that backs up for you.
+  2. If the app stores uploaded files, back those up too.
+  3. Keep one copy somewhere other than this machine or host account.
+  4. Restore a backup into a test database now, then once a month. Write down the steps.
+- **Question for you:** When did you last restore a backup into a test database and check the data was there? If the answer is "never" or "not sure", that confirms this finding.
+- **Learn more:** Backups and restore (`concept/backups`)
+- **Tell your agent:** "Find every place this app keeps data (database, files, uploads) and tell me whether each one has automatic backups and how long they are kept. Then write step-by-step instructions to restore the latest backup into a separate test database, so I can try it today."
+
+### HIGH: No version control or no .gitignore
+- **What:** The project folder isn't a Git repository (there's no `.git`). A `.gitignore` already exists and correctly leaves out `node_modules` and `.env`. Consider adding `.env.*` to it too.
+- **Why it matters:** Without Git you can't undo a bad change, and losing your laptop means losing the project.
+- **How bad:** High. If you ignore it, one mistake or one lost machine can wipe out your work with no history to go back to.
+- **How to fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to the existing `.gitignore`.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+### MEDIUM: Dependencies with known security holes (no lock file)
+- **What:** `package.json` lists `pg` and `@sentry/node` with version ranges (`^`), but the project has no lock file such as `package-lock.json`. That means the exact installed versions are unknown, so nothing can check them for known holes. Every install may also pull in different versions. I rated this medium because no hole has been confirmed. It's only that nobody can check.
+- **Why it matters:** Attackers look for apps that use packages with known holes. Without a lock file you can't audit your packages, and you can't reproduce an install exactly.
+- **How bad:** Medium. If you ignore it, a weak package version could slip in without anyone noticing.
+- **How to fix:**
+  1. Run `npm install` to create `package-lock.json` and commit it.
+  2. Run `npm audit --package-lock-only` and update any critical or high results.
+  3. Run the audit again every month, or turn on automatic update pull requests.
+- **Learn more:** Keeping add-ons up to date (dependency updates) (`concept/dependency-updates`)
+- **Tell your agent:** "Run this project's package manager audit command and show me the results in plain words: which package, how serious, and which version fixes it. Ask me before running it. Then update the critical and high ones one at a time and run the tests after each."
+
+---
+
+**Checks that passed or couldn't be decided from the files:**
+- **Passed:**
+  - **Secrets:** `.env` is in `.gitignore`. The password in `docker-compose.yml:5` is a placeholder (`example-only`), so don't use it on a real server.
+  - **Error tracking:** `@sentry/node` is installed.
+  - **Open database:** No port is opened to the outside in the compose file.
+  - **Destructive migration:** There are no schema or migration files.
+  - **Login/payment tests:** There's no login or payment code.
+- **Need your answer:**
+  - **Test vs. live:** Where do you try a change before customers see it? There's only one compose setup.
+  - **Privacy:** Customer orders usually include names, addresses and emails. If real customers use this, you need a privacy policy. The scanner found no app code to check.
+
+I haven't changed any files. If you'd like to fix one of these, pick it and I'll go one step at a time, asking you before each change.
+
+This review is education, not a security audit or legal advice.
+
+I couldn't run a dependency audit because there's no lock file, and I can't tell from the files whether a restore has ever been tested.

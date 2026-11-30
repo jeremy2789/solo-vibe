@@ -1,0 +1,1 @@
+{"name":"g-clean-ops","version":"1.0.0","private":true,"dependencies":{"lodash":"4.17.21","minimist":"1.2.8","@sentry/node":"^8.0.0"}}

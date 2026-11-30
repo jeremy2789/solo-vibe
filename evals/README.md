@@ -39,3 +39,56 @@ Sample projects with seeded mistakes, plus clean controls, used to measure the c
 - `packages/engine/src/eval.test.ts` reports detection and false-alarm rates for all samples.
   `packages/build/src/plugin.test.ts` runs the generated `plugin/skills/review/scripts/vibe-scan.js`
   on them after the build.
+
+## Guidance checks (live, manual)
+The 5 "read the code" checks are judged by the agent through the `review` skill, so they cannot run in
+CI (they need Claude Code auth and model calls). Re-run with `sh evals/run-guidance-eval.sh [outdir]`
+(copies each sample to `outdir`, runs `claude -p` with only `Read Grep Glob Bash(node:*)` allowed, so no
+audit, install or network). Read `<outdir>/<sample>.txt` and score by hand.
+Last live run: [results/2026-11-30/](results/2026-11-30/) (one `<sample>.txt` per sample; run before
+the severity rules for "no lock file" changed in `content/checks/vulnerable-dependencies.md`;
+three samples were re-run after, see the v0.1 gate below).
+
+- `g-open-database` (Supabase RLS off + `grant all` to anon, Firestore `allow read, write: if true`)
+- `g-no-backups` (Postgres in a docker volume, no dump/backup config)
+- `g-single-environment` (one live database and deploy, README says tests go straight to live)
+- `g-destructive-migration` (`deploy` script runs `prisma db push --accept-data-loss`, a column dropped)
+- `g-vulnerable-deps` (fake lockfile pinning lodash 4.17.15 and minimist 1.2.0)
+- Controls: `g-clean-data` (RLS on, owner-only rules, additive migration, backup script and restore drill)
+  and `g-clean-ops` (current lockfile, dependabot, dev/staging/prod with previews).
+
+Known sample gaps: `g-clean-data` and the four seeded samples with no lockfile (all but
+`g-vulnerable-deps` and `g-clean-ops`) make the skill report "can't check dependencies: no lock file".
+That is true, but it is noise for the dependency check. Copies in the temp dir have no `.git`, so the
+"no version control" finding always appears; it is a scripted check and not scored here.
+
+## v0.1 gate (2026-11-30)
+Claude Code 2.1.332, plugin `review` skill from the working tree. One run per sample, so results carry
+model-run variance: treat a pass as "passed once", and re-run before a release if wording changed.
+The vulnerable-dependencies wording changed after the first run, so `g-vulnerable-deps`, `g-clean-data` and
+`g-clean-ops` were re-run once each on the rebuilt plugin. The `*-rerun.txt` files in
+`results/2026-11-30/` supersede the same-named files without the suffix for those three samples.
+
+| Check | Seeded sample | Detected |
+| --- | --- | --- |
+| open-database | g-open-database | yes (Firestore and Supabase, both critical) |
+| no-backups | g-no-backups | yes |
+| single-environment | g-single-environment | yes |
+| destructive-migration | g-destructive-migration | yes |
+| vulnerable-dependencies | g-vulnerable-deps | yes (rerun: HIGH, both packages are runtime deps; from model knowledge, no audit run, said so) |
+
+| Group | Detection | False alarms |
+| --- | --- | --- |
+| 5 scripted checks (Vitest, 8 controls) | 18/18 = 100% | 0/8 |
+| 5 guidance checks (live, 2 controls) | 5/5 = 100% | 0/2 (rerun) |
+| Overall | 23/23 = 100% (gate >= 90%) | 0/10 = 0% (gate <= 10%) |
+
+False-alarm rule: a LOW "can't check dependencies: no lock file" note is not a false alarm only when it
+says it could not check, claims no vulnerability, and asks for the lock file to be committed. In the rerun
+`g-clean-data` gave exactly that (LOW, "can't check", fix is `npm install` and commit the lock file); a HIGH
+or any claim of a hole would have counted. The unscored "no version control" finding (copies have no `.git`)
+appears on all three reruns. `g-clean-ops` raised only the real `.gitignore` gap and offered, but did not
+run, `npm audit`.
+
+Cross-check findings on seeded samples (for example no-backups on `g-single-environment`) matched real
+gaps in those samples and were not counted as false alarms.

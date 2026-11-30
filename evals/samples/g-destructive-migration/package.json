@@ -1,0 +1,1 @@
+{"name":"g-destructive-migration","version":"1.0.0","private":true,"scripts":{"deploy":"prisma db push --accept-data-loss && node src/server.js"},"dependencies":{"@prisma/client":"^5.20.0","@sentry/node":"^8.0.0"}}

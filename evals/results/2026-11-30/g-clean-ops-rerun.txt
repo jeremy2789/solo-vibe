@@ -1,0 +1,27 @@
+**1 finding: 0 critical, 1 high, 0 medium, 0 low.** Two checks still need input from you before I can finish them (see below).
+
+### HIGH: No version control or no .gitignore
+- **What:** This folder is not saved in Git (there is no `.git`). There is also a gap in `.gitignore` (line 2). It ignores `.env`, but `.env.example` tells you to create `.env.development`, `.env.staging` and `.env.production`, and none of those are ignored. When you set up Git, the first `git add .` would save all three, including your live database URL.
+- **Why it matters:** Without Git you can't undo a bad change, and if you lose your laptop you lose the project. Without the right ignore rules, Git saves your passwords along with the code.
+- **How bad:** High. You could lose the project for good, or leak your production database credentials as soon as you push to a code host.
+- **How to fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to `.gitignore`, and add `!.env.example` so the template is still saved.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+### Still open: I need your answer on these two
+- **Backups (high if it fails):** The app uses a database (`DATABASE_URL` in `.env.example`), but nothing in the project shows backups being set up. When did you last restore a backup into a test database and check the data was there? If the answer is "never" or "not sure", this check fails.
+- **Dependencies with known security holes:** I haven't checked this yet. There is a lock file, so the next step is `npm audit --package-lock-only`. It only reads `package-lock.json` and sends the package names and versions to npm's public registry. Can I run it? Dependabot is already set to open weekly update requests, which is good.
+
+### Checks that passed or had nothing to check
+- **Secrets:** no real `.env` files and no keys in the project.
+- **Error tracking:** `@sentry/node` is installed.
+- **Testing on the live app:** the README describes separate local, staging and production environments, with a preview deploy for each pull request. `.env.example` points each one at its own database.
+- **Open database or API, destructive migrations, login and payment tests, privacy policy:** the project has no app code, schema or routes yet, so there was nothing to review. Run this review again once that code exists.
+
+This review is education, not a security audit or legal advice.
+
+---
+I didn't run the dependency audit, I didn't check your database host's backup settings, and I didn't change any files. The `.env.*` gap in `.gitignore` is the urgent one: fix it before your first `git add`.

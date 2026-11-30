@@ -6,8 +6,8 @@ const json = (value: unknown) => ({ content: [{ type: "text" as const, text: JSO
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 
 /** Every tool is read-only: it only reads the bundled index built from content/. */
-export function createServer(index: McpIndex): McpServer {
-  const server = new McpServer({ name: "vibe-to-prod", version: "0.0.0" });
+export function createServer(index: McpIndex, version = "0.0.0"): McpServer {
+  const server = new McpServer({ name: "vibe-to-prod", version });
 
   server.registerTool(
     "search_lessons",

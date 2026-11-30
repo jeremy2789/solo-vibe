@@ -124,3 +124,11 @@ describe("generated plugin script: node vibe-task-fit.js", () => {
     expect(r.stderr).toMatch(message);
   });
 });
+
+describe("plugin manifests", () => {
+  it("carry the same version as apps/mcp/package.json", () => {
+    const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
+    const { version } = json("apps/mcp/package.json");
+    expect([json("plugin/.claude-plugin/plugin.json").version, json("plugin/plugin.json").version, json(".claude-plugin/marketplace.json").metadata.version]).toEqual([version, version, version]);
+  });
+});

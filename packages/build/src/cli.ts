@@ -1,13 +1,17 @@
 // Writes every build output. Exits 1 on any content error so a broken file never ships.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile, draftFiles, loadContent, staleFiles } from "./index.js";
+import { linkErrors, readingErrors } from "./lint.js";
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkg, "../..");
 
-const { items, errors } = loadContent(join(root, "content"));
+const { items, errors: schemaErrors } = loadContent(join(root, "content"));
+// Links in content must match a web page; the page files are the list of routes.
+const pages = readdirSync(join(root, "apps/web/src/pages"), { recursive: true, encoding: "utf8" }).filter((p) => p.endsWith(".astro")).map((p) => p.replaceAll("\\", "/"));
+const errors = [...schemaErrors, ...linkErrors(items, pages), ...readingErrors(items)];
 if (errors.length > 0) {
   console.error(`Content has ${errors.length} error(s):\n${errors.map((e) => `  ${e}`).join("\n")}`);
   process.exit(1);

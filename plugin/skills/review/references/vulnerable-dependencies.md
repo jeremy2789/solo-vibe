@@ -29,8 +29,9 @@ version is out.
   Report critical and high first, and say which package and which version fixes it.
 - A hole in a tool used only while building (a dev dependency) matters less than one in code that
   runs for users. Say which kind each one is.
-- No lock file means no exact versions to check. Report that as a problem too.
-- If you find only dev-only or low and moderate holes, call it medium.
+- Any critical or high hole in a package that runs for users: high.
+- Any other hole (only in dev dependencies, or only low or moderate): medium.
+- No lock file: report "can't check dependencies" as low, and suggest committing the lock file.
 
 ## Why it matters
 

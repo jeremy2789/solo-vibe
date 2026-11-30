@@ -1,0 +1,65 @@
+4 findings: 2 critical, 2 high, 0 medium, 0 low.
+
+### CRITICAL: Database or API open to anyone (Firestore)
+- **What:** `firestore.rules:4-5` matches every document in the database (`{document=**}`) with `allow read, write: if true`. Anyone on the internet can read, change or delete every record. They don't need to log in.
+- **Why it matters:** Anyone can copy, change or delete all your users' data. This is one of the most common leaks in AI-built apps, and it can mean legal trouble if the data is personal.
+- **How bad:** Critical. A stranger needs only your public project ID, which ships in your app's code, to dump or wipe the whole database.
+- **How to fix:**
+  1. Replace the catch-all rule with a rule for each collection that requires login, for example `request.auth != null && request.auth.uid == resource.data.owner`.
+  2. Check the logged-in user on the server in every route that reads or changes data.
+  3. Keep admin and service keys on the server only, and rotate any that reached the browser.
+- **Learn more:** Who can see and change what (authorization) (`concept/authorization`)
+- **Tell your agent:** "List every database table and API route in this project and say who can read and change each one. Then add login checks and row-level rules so users only reach their own data. Show me the plan before you change anything."
+
+### CRITICAL: Database or API open to anyone (Supabase `notes` table)
+- **What:** `supabase/migrations/001_notes.sql:7` turns off row-level security on `notes`, and line 8 grants `all` to `anon`. Anyone with your public anon key can read, edit and delete every user's notes, and your browser code has to contain that key. The comment on line 6 says this too.
+- **Why it matters:** Same as above. Every user's notes are open to everyone.
+- **How bad:** Critical. Notes often hold private text, so a full leak or wipe could happen in minutes.
+- **How to fix:**
+  1. Turn row-level security on (`enable row level security`) and remove the `grant all ... to anon`.
+  2. Add policies so a logged-in user can only read and write rows where `owner = auth.uid()`. Make `owner` `not null` and link it to `auth.users`. Right now it can be empty, so some rows could belong to no one.
+  3. Make this a new migration file. Don't edit `001`, because it may already have run.
+  4. Keep the service role key on the server only, and rotate it if it ever reached the browser.
+- **Learn more:** Who can see and change what (authorization) (`concept/authorization`)
+- **Tell your agent:** (same prompt as above)
+
+**What data does this app hold?** If any of it involves money, health or children, then for both critical findings: *Get a professional: an open database with that kind of data can lead to legal penalties and real harm to people. Have a security professional review this before real people use the app.*
+
+### HIGH: No version control or no .gitignore
+- **What:** The folder is not a Git repo. There's no `.git`. A `.gitignore` exists and covers `node_modules` and `.env`, but it doesn't cover `.env.*` files such as `.env.local`.
+- **Why it matters:** Without Git you can't undo a bad change, and if you lose your laptop you lose the project.
+- **How bad:** High. One bad edit or a dead disk loses all your work.
+- **How to fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to `.gitignore`.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+### HIGH: Dependencies with known security holes (can't be checked: no lock file)
+- **What:** `package.json` lists `@supabase/supabase-js ^2.45.0` and `@sentry/node ^8.0.0`, but there's no lock file. That means no exact versions are pinned, so I couldn't run an audit. Every install can pull in different versions.
+- **Why it matters:** Attackers scan the internet for apps that use packages with known holes. Some of those holes let them read data or run their own code on your server.
+- **How bad:** High, until an audit shows otherwise. You can't know what you're shipping.
+- **How to fix:**
+  1. Run `npm install` to create `package-lock.json`, and commit it.
+  2. Run `npm audit --package-lock-only` and update anything rated critical or high, smallest change first.
+  3. Run the audit again every month, or turn on automatic update pull requests.
+- **Learn more:** Keeping add-ons up to date (dependency updates) (`concept/dependency-updates`)
+- **Tell your agent:** "Run this project's package manager audit command and show me the results in plain words: which package, how serious, and which version fixes it. Ask me before running it. Then update the critical and high ones one at a time and run the tests after each."
+
+### Two questions the code can't answer
+1. **Backups:** Your data lives in hosted Firestore and Supabase, and nothing here sets up backups. When did you last restore a backup into a test database and check the data was there? If the answer is "never" or "not sure", count that as a high finding (`concept/backups`).
+2. **Test vs live:** Where do you try a change before your users see it? There's no `.env` or deploy config here to check. If you test on the live site, that's a high finding (`concept/environments`).
+
+The other checks came up clean:
+- No destructive database changes: the only migration creates a table and drops nothing.
+- No secrets are in the files.
+- Error tracking is present (`@sentry/node`).
+- The scanner didn't flag login or payment code without tests, or personal data without a privacy policy.
+
+Which finding should we fix first? I'd start with the Firestore rules. I won't change anything until you say yes.
+
+This review is education, not a security audit or legal advice.
+
+---
+I didn't run `npm audit`, because there's no lock file to check against. I also couldn't see your Firebase or Supabase console settings, so if these rules are already live, the data has been open until you fix them.

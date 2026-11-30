@@ -1,0 +1,1 @@
+{"name":"g-clean-data","version":"1.0.0","private":true,"scripts":{"deploy":"prisma migrate deploy && node src/server.js","backup":"sh scripts/backup.sh"},"dependencies":{"@supabase/supabase-js":"^2.45.0","@prisma/client":"^5.20.0","@sentry/node":"^8.0.0"}}

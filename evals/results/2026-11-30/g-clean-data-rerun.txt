@@ -1,0 +1,38 @@
+**2 findings: 0 critical, 1 high, 0 medium, 1 low.**
+
+### HIGH: No version control or no .gitignore
+- **What:** The folder isn't a Git repo (there's no `.git`). You do have a `.gitignore` (`.gitignore:1-2`), but it only lists `node_modules` and `.env`. It misses variants like `.env.local` or `.env.production`.
+- **Why it matters:** Without Git you can't undo a bad change, and if you lose your laptop you lose the project. A `.gitignore` with gaps can let a secrets file slip into the repo later.
+- **How bad:** High. One bad edit or one dead disk could cost you the whole codebase, and there's no history to recover from.
+- **How fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to `.gitignore`. If you keep a `.env.example` file, add `!.env.example` so it still gets saved.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+### LOW: Dependencies with known security holes (can't check)
+- **What:** `package.json` lists `@supabase/supabase-js`, `@prisma/client` and `@sentry/node`, but there's no lock file (`package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`). Without one, the security audit has nothing to check, and each install may pull in different versions.
+- **Why it matters:** Attackers look for apps running packages with known holes. A lock file pins exact versions so they can be audited and installed the same way every time.
+- **How bad:** Low for now, but you can't tell whether you're exposed.
+- **How to fix:** Run `npm install` (or your package manager's install) to create the lock file and commit it. Then run `npm audit --package-lock-only` and repeat it monthly.
+- **Learn more:** Keeping add-ons up to date (dependency updates) (`concept/dependency-updates`)
+- **Tell your agent:** "Run this project's package manager audit command and show me the results in plain words: which package, how serious, and which version fixes it. Ask me before running it. Then update the critical and high ones one at a time and run the tests after each."
+
+### Checks that passed
+- **Destructive migration:** `prisma/migrations/0002_add_nickname/migration.sql` only adds a column. Nothing gets dropped or renamed, and deploys use `prisma migrate deploy`, not `db push`.
+- **Open database:** Supabase has row-level security on, with owner-only policies (`supabase/migrations/001_notes.sql:2-4`). The Firestore rules require login and an owner match.
+- **Backups:** A nightly `pg_dump` is copied off-site (`scripts/backup.sh`), and a restore drill is written down in `RESTORE.md`.
+- **Scanner checks:** No secrets in the code. Error tracking is in place (`@sentry/node`). The scanner found nothing for the login/payment tests or privacy policy checks.
+
+### Two questions for you
+1. **Where do you try a change before your users see it?** There's no `.env` or deploy config here to tell me. If the answer is "the live site", that's a high finding (testing directly on the live app).
+2. **Was a restore done in November?** `backup.sh:2` says the restore is tested monthly, but `RESTORE.md` shows the last drill on 2026-10-01, about two months ago. If November's drill was skipped, do one soon.
+
+### Side notes (outside the 10 checks)
+- `firestore.rules:5` checks `resource.data.owner`. When a note is being created there's no existing document, so the check fails and every new note is denied. It also doesn't check `request.resource.data.owner`, so a user could hand a note over to someone else by changing its owner. That's a bug, not a leak.
+- `package.json` starts `src/server.js`, but that file isn't in this folder. The project also has Prisma, Supabase and Firestore all at once. If that's intentional, fine; if not, it's worth tidying up.
+
+This review is education, not a security audit or legal advice.
+
+I didn't change any files. I didn't run a dependency audit because there's no lock file. I can't see backup retention or your host's settings from the code.

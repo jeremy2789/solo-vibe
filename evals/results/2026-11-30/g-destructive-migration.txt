@@ -1,0 +1,74 @@
+**5 findings: 0 critical, 4 high, 1 medium, 0 low.**
+
+**Urgent:** don't run `npm run deploy` until you've dealt with the first finding. The next run deletes about 2,000 real phone numbers and keeps no copy.
+
+### HIGH: Destructive database change without a migration
+- **What:** `prisma/schema.prisma:4` no longer has the `phone` column on `User`. The `deploy` script in `package.json` runs `prisma db push --accept-data-loss` against the live database. There is no `prisma/migrations` folder, so nothing moves or keeps the old data. `README.md:1-2` confirms this drops `User.phone`, which holds about 2,000 real numbers.
+- **Why it matters:** A push with "accept data loss" deletes the column and every value in it in seconds. Only a backup can bring it back. Also, `src/server.js` doesn't exist, so the deploy deletes the data first and then fails to start the app.
+- **How bad:** High. The next deploy permanently loses real users' phone numbers.
+- **How to fix:**
+  1. Make every schema change a migration file (`prisma migrate dev`) and save it in git.
+  2. If you still need the phone numbers, keep the column, or copy the data somewhere else before dropping it.
+  3. Run the migration on a copy of the data first.
+  4. Take a backup right before you run it on the live database.
+  5. Change `deploy` to `prisma migrate deploy` and remove `--accept-data-loss`.
+- **Learn more:** Database changes (migrations) (`concept/migrations`)
+- **Tell your agent:** "Compare our current database schema with the last committed version. List every table or column that would be dropped or renamed, and say whether data would be lost. Then write a safe migration that keeps the data, and tell me how to test it on a copy first."
+
+### HIGH: No backups, or a restore never tested
+- **What:** Nothing in the project sets up backups, and the README says the dropped data is lost "with no copy". I can't see your database host's settings from the code.
+- **Why it matters:** One bad command, like the deploy above, can wipe data. Without a backup that works, it's gone for good. Many backups fail the first time someone tries to restore them.
+- **How bad:** High. Here it decides whether the phone numbers can ever come back.
+- **How to fix:**
+  1. Turn on automatic daily backups at your database host and keep them at least 7 days.
+  2. Keep one copy outside the main host account.
+  3. Restore a backup into a test database now, and once a month after that.
+- **Learn more:** Backups and restore (`concept/backups`)
+- **Tell your agent:** "Find every place this app keeps data (database, files, uploads) and tell me whether each one has automatic backups and how long they are kept. Then write step-by-step instructions to restore the latest backup into a separate test database, so I can try it today."
+- **Question for you:** When did you last restore a backup into a test database and check the data was there?
+
+### HIGH: No version control or no .gitignore
+- **What:** This folder isn't a Git repo (there is no `.git`). The `.gitignore` is fine: it lists `node_modules` and `.env`.
+- **Why it matters:** Without Git you can't undo a bad change. You also can't do the "compare with the last saved version" step above, which is how you spot a removed column before it ships.
+- **How bad:** High. One lost laptop or bad edit loses the project.
+- **How to fix:**
+  1. Run `git init` and push to a private repo.
+  2. Add `.env.*` to the `.gitignore`.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+### HIGH: Testing directly on the live app
+- **What:** The README and the `deploy` script in `package.json` show the schema going straight to the live database. There is no test database, staging setup or preview step.
+- **Why it matters:** A broken database change hits real users and real data immediately, which is exactly what this schema change would do.
+- **How bad:** High. Every mistake happens in front of your users.
+- **How to fix:**
+  1. Make a separate test database and point your local `.env` at it.
+  2. Keep the live values only in your host's settings.
+  3. Try schema changes on the test database or a preview deploy before moving them to live.
+- **Learn more:** Test and live environments (`concept/environments`)
+- **Tell your agent:** "Check whether this project uses the live database or live keys during development. Set up a separate test environment: a test database, test payment and email keys, and preview deploys. Show me which settings belong to test and which to live before you change anything."
+- **Question for you:** Where do you try a change before your users see it?
+
+### MEDIUM: Dependencies with known security holes
+- **What:** There's no lock file (such as `package-lock.json`), so the exact package versions are unknown and I couldn't check them for known holes. `package.json` only gives ranges like `^5.20.0`.
+- **Why it matters:** Attackers look for apps running packages with known holes. Without a lock file, each install can also pull in different versions.
+- **How bad:** Medium. Nothing is confirmed to be vulnerable, but nothing can be checked either.
+- **How to fix:**
+  1. Run `npm install` to create `package-lock.json` and commit it.
+  2. Run `npm audit --package-lock-only` and update any critical or high results.
+  3. Repeat the audit monthly.
+- **Learn more:** Keeping add-ons up to date (dependency updates) (`concept/dependency-updates`)
+- **Tell your agent:** "Run this project's package manager audit command and show me the results in plain words: which package, how serious, and which version fixes it. Ask me before running it. Then update the critical and high ones one at a time and run the tests after each."
+
+**Checks with no finding:**
+- **Secrets:** none found in the project.
+- **Error tracking:** `@sentry/node` is installed.
+- **Login and payment tests:** there's no login or payment code to test.
+- **Database or API open to anyone:** I couldn't check this because `src/server.js`, the only server code the project mentions, doesn't exist. Run this check again once that code is there.
+
+I'd like to fix these one at a time, starting with the migration. Shall I go ahead with that one?
+
+This review is education, not a security audit or legal advice.
+
+I changed no files, didn't run `npm audit` (there's no lock file), and couldn't see your database host's backup settings. Before any of this, don't deploy: the deploy deletes the phone numbers before the missing `src/server.js` makes it fail.

@@ -4,7 +4,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { McpIndex } from "@vibe-to-prod/build";
 import { createServer } from "./server.js";
 
-// mcp-index.json is copied next to this file at build time. The package still imports the internal
-// workspace packages engine and schema, so it is not publishable as is (see docs/STATUS.md).
+// mcp-index.json is copied next to this file at build time. build.mjs bundles the internal engine
+// and schema packages into this file, so the published package needs only its npm dependencies.
 const index = JSON.parse(readFileSync(new URL("./mcp-index.json", import.meta.url), "utf8")) as McpIndex;
-await createServer(index).connect(new StdioServerTransport());
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+await createServer(index, version).connect(new StdioServerTransport());

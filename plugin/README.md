@@ -19,6 +19,8 @@ The Vibe to Prod agent plugin. One skills folder, thin manifests for each agent 
 - No MCP entry in the manifests until `@vibe-to-prod/mcp` is published to npm. Then add it back
   (`npx -y @vibe-to-prod/mcp`) to `.claude-plugin/plugin.json` and a new `mcp.json`. Until then, build it
   locally and point your MCP client at `node apps/mcp/dist/index.js`.
+- Versions: Changesets bumps only `package.json` files. On each release, set `version` in both
+  manifests by hand to match `apps/mcp/package.json`.
 
 Install in Claude Code: `/plugin install vibe-to-prod --marketplace jeremy2789/solo-vibe`.
 Try it locally: `pnpm build`, then `claude --plugin-dir ./plugin`.

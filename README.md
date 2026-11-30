@@ -4,40 +4,45 @@
 software with AI agents but never trained as developers, and for anyone who wants AI to take
 over parts of their daily work safely.
 
-> Codename. The name may change before v0.1.
-
 ## What it does
 
-- **Build track.** Eight stages from idea to a running product. Each stage asks one plain
-  question, teaches the few concepts you need, and ends with a decision and a safe default.
-- **Work track.** Find the tasks in your job an AI can take, hand them over safely, check the
-  result, and save what works as a reusable playbook.
-- **Agent plugin.** Your own coding agent becomes a patient senior engineer: it explains terms
-  (`explain`), reviews your project for common mistakes (`review`), and runs work playbooks.
-  It runs locally and sends nothing.
+- **Build track.** Start Here asks a few questions about your idea and gives you first steps and
+  a suggested app shape. Then: a journey map of 8 stages, 40 one-screen lessons, 6 app shapes
+  with rough costs, and 10 checks for common mistakes.
+- **Work track.** Find the tasks in your job an AI can take (task-fit check), pick the right
+  level of AI help (AI ladder), and run one of 15 ready playbooks in 3 areas.
+- **Agent plugin.** Your coding agent becomes a patient senior engineer: `start` (idea to plan),
+  `plan` (next small steps), `review` (finds common mistakes), `explain` (plain words),
+  `find-tasks`, and one skill per playbook. It adds no tracking and sends nothing of its own; your
+  AI helper still sends what it reads to its AI company, and `review` asks before going online.
+- **MCP server.** Read-only lookups for any MCP client: lessons, checks, the picker, task fit.
 
-One knowledge base in `content/` feeds the website, the plugin and a read-only MCP server, so
-they always give the same answer.
+One knowledge base in `content/` feeds the website, the plugin and the MCP server, so they always
+give the same answer. All content is still a draft that no person has checked yet.
 
 ## Status
 
-Early work (pre-v0.1). See [docs/STATUS.md](docs/STATUS.md) and the plan in
-[docs/PLAN.md](docs/PLAN.md).
+Version 0.1.0, the first public release. Release notes: [docs/releases/0.1.0.md](docs/releases/0.1.0.md).
+Progress and known limits: [docs/STATUS.md](docs/STATUS.md). Plan: [docs/PLAN.md](docs/PLAN.md).
 
-## Try the plugin (Claude Code)
+## Install the plugin (Claude Code)
 
 ```sh
 /plugin install vibe-to-prod --marketplace jeremy2789/solo-vibe
 ```
 
-## Develop
+Other agents: see [plugin/README.md](plugin/README.md).
+
+## Run it locally
 
 Needs Node.js 22 and pnpm 10.
 
 ```sh
 pnpm install
-pnpm check   # lint, typecheck, tests, content validation
-pnpm build   # compile content, then the plugin, MCP server and site
+pnpm check              # lint, typecheck, tests, content validation
+pnpm build              # compile content, then the plugin, MCP server and site
+pnpm --filter web dev   # the website at http://localhost:4321
+node apps/mcp/dist/index.js   # the MCP server over stdio (point your MCP client at it)
 ```
 
 ## Contribute

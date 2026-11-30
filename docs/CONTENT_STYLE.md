@@ -12,7 +12,7 @@ who wants AI to take a weekly task. They are busy, a bit worried, and want to ge
 
 1. **Plain words first, real term second.** "A lock on who can see what (authorization)."
 2. **Grade-8 reading level.** Short sentences (about 15 words, never over 25). Everyday words.
-   One idea per sentence. Check with any readability tool (Flesch-Kincaid grade 8 or lower).
+   One idea per sentence. The build checks it for you (see "Automatic checks" below).
 3. **Say "you".** Active voice: "Bots copy your key", not "keys may be copied".
 4. **No jargon without a plain meaning next to it.** If you need a term, explain it once, in
    brackets or in the same sentence.
@@ -157,8 +157,24 @@ optional) for the playbook in this domain that does the task; web and plugin sug
 
 There is no glossary file: the glossary is built from concept card titles and summaries.
 
+## Automatic checks
+
+`pnpm build` and `pnpm check` (so CI too) fail on these, naming the file:
+
+- **Reading level.** Each Markdown file gets a Flesch-Kincaid grade over its prose: the
+  frontmatter text, every section and the "Tell your agent" prompt. Code, URLs and link targets
+  are left out; each list item and table cell counts as a sentence. Aim for grade 8; the build
+  fails above 9. The error shows the grade and the three hardest sentences. The syllable count
+  is a rule of thumb, so another tool may give a slightly different grade.
+- **Sentence length.** No sentence over 25 words, in the body or the frontmatter.
+- **Links.** A link in a body must point at a real page on the site (`/concepts/secrets`,
+  `../checks/secrets-in-repo`, `/glossary`) or be an `https://` URL. Outside links are not
+  opened, so check them by hand. An id written in backticks, such as `concept/secrets`, must
+  exist (ids in plain prose are not checked).
+
 ## Before you open a pull request
 
-- Run `pnpm build`. It fails with the file name and the reason if something is wrong.
+- Run `pnpm build`. It fails with the file name and the reason if something is wrong,
+  including a reading grade over 9, a sentence over 25 words or a broken link.
 - Read your card out loud. If you stumble, shorten the sentence.
 - One engineer reviews for accuracy, one non-technical reader for clarity.

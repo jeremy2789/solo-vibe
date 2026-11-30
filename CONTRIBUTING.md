@@ -16,8 +16,9 @@ plain-word writing.
 2. Copy an existing file in `content/` of the same type and change it.
 3. Set `last_reviewed` to today's date.
 4. Run `pnpm install` and `pnpm build`. If a file breaks a rule, the build names the file and
-   the reason. The site uses Astro, which sends usage data by default; turn it off once per
-   machine with `pnpm --filter web exec astro telemetry disable`.
+   the reason; it also checks the reading level, sentence length and links
+   ([how](docs/CONTENT_STYLE.md#automatic-checks)). The site uses Astro, which sends usage data
+   by default; turn it off once per machine with `pnpm --filter web exec astro telemetry disable`.
 
 Each card is reviewed by one engineer for accuracy and one non-technical reader for clarity.
 

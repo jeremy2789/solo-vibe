@@ -109,6 +109,11 @@ playbook it is the copy-paste version for assistants without skills, and it sits
   decisions and every `vendor/…` id; a starter task's `playbook` is in the same domain; scripted checks exist; playbook slugs do not take a core
   skill name; one picker constraint id has one label; each stage entry point `idea`, `prototype`,
   `live` is on exactly one stage) live in `crossCheck`. Each rule has a test.
+- Content lint lives in `src/lint.ts` (pure; `cli.ts` passes the web page files from
+  `apps/web/src/pages`, so turbo lists that folder as a build input): `readingErrors` (Flesch-Kincaid
+  grade per Markdown file over `maxGrade` = 9, any sentence over `maxWords` = 25) and `linkErrors`
+  (body links must match a page route or be https; an id in backticks, `` `concept/secrets` ``, must exist; external links are never
+  fetched). The CLI fails on them like schema errors; `lint.test.ts` runs them on real content.
 - The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.
 - Core skills: `explain`, `review`, `start`, `plan`, `find-tasks` (`coreSkills`; a playbook can't

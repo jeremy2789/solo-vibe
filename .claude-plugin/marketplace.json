@@ -2,6 +2,7 @@
   "name": "vibe-to-prod",
   "description": "Vibe to Prod: an idea-to-production guide for vibe coders",
   "owner": { "name": "Vibe to Prod contributors" },
+  "metadata": { "version": "0.1.0" },
   "plugins": [
     {
       "name": "vibe-to-prod",

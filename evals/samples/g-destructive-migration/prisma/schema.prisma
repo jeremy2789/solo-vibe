@@ -1,0 +1,5 @@
+model User {
+  id    Int    @id
+  email String @unique
+  // phone column removed from the model; db push drops it and its data
+}

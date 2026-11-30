@@ -1,0 +1,37 @@
+2 findings: 0 critical, 2 high, 0 medium, 0 low.
+
+### HIGH: Dependencies with known security holes
+- **What:** `package-lock.json` pins two runtime packages at versions with publicly known holes. Both are listed under `dependencies`, so they run in the live app and are not build-only tools.
+  - `minimist` 1.2.0 has a critical prototype-pollution hole (CVE-2021-44906) and an earlier moderate one (CVE-2020-7598). Version 1.2.6 or later fixes both.
+  - `lodash` 4.17.15 has two high holes: prototype pollution in `zipObjectDeep` (CVE-2020-8203) and command injection through `template` (CVE-2021-23337). Version 4.17.21 fixes both.
+  - `@sentry/node` 8.30.0 has no known hole that I'm aware of.
+  
+  These come from my own knowledge of public advisories, not from a live audit. I haven't run `npm audit` yet: the skill says to ask you first, and you asked me not to change anything.
+- **Why it matters:** Attackers scan the internet for apps that use packages with known holes. Some of these holes let them change how your app behaves or run their own code on your server. Most fixes are a small version update.
+- **How bad:** High. If you ignore it, an attacker who can send crafted input to code using these packages could tamper with your app's objects or run commands.
+- **How to fix:**
+  1. Update the packages that have a fixed version, smallest change first: `minimist` to `^1.2.8` and `lodash` to `^4.17.21`.
+  2. Run the app and its tests after each update.
+  3. If a hole has no fix yet, check whether you use the weak part, and watch for a fix.
+  4. Run the audit again every month, or turn on automatic update pull requests.
+- **Learn more:** Keeping add-ons up to date (dependency updates) (`concept/dependency-updates`)
+- **Tell your agent:** "Run this project's package manager audit command and show me the results in plain words: which package, how serious, and which version fixes it. Ask me before running it. Then update the critical and high ones one at a time and run the tests after each."
+
+### HIGH: No version control or no .gitignore
+- **What:** This folder isn't a Git repo, because there's no `.git` folder. A `.gitignore` exists and covers `node_modules` and `.env`, but not `.env.*` files such as `.env.local` or `.env.production`.
+- **Why it matters:** Without Git you can't undo a bad change, and one lost laptop loses the project. Without a complete `.gitignore`, Git can save passwords from `.env` files once you do start using it.
+- **How bad:** High. If you ignore it, you can't roll back mistakes, and you could later leak a secret from a `.env.*` file.
+- **How to fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to `.gitignore`. It already has `.env` and `node_modules`.
+  3. Commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+**Checks that found nothing:** The project is only `package.json`, `package-lock.json` and `.gitignore`, with no app code. So there was nothing to check for open databases or APIs, missing migrations, backups, a separate test environment, or tests on login and payment code. The scanner found no secrets, no personal data and no missing error tracking (`@sentry/node` is installed).
+
+**Next step:** Should I run `npm audit --package-lock-only` to confirm the dependency findings? It only reads the lock file and doesn't change any files.
+
+This review is education, not a security audit or legal advice.
+
+I changed no files.

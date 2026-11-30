@@ -1,0 +1,63 @@
+4 findings: 0 critical, 3 high, 1 medium, 0 low.
+
+### HIGH: Testing directly on the live app
+- **What:** The project has one environment, and it is the live one.
+  - `README.md:2-3` says there is "one database and one deployment: production". You try changes "straight on the live site" and fix them "if customers complain".
+  - `src/db.js:2-3` says your laptop uses the same live database as production.
+  - `.env.example:1-2` points at the production database host and sets `APP_ENV=production` as the default.
+- **Why it matters:** A half-finished change, a test order or a broken database change reaches real customers right away. Test orders get mixed in with real ones. One wrong command on your laptop can damage real shop data.
+- **How bad:** High. For a shop, this can mean lost or wrong orders and angry customers. Fixing things in a hurry while customers are affected often makes them worse.
+- **How to fix:**
+  1. Create a separate test database, plus test keys for payments and email.
+  2. Point your local `.env` and `.env.example` at the test database. Keep the live values only in your host's settings for the live app.
+  3. Turn on preview deploys, so each change gets its own test link before it goes live.
+  4. Move a change to the live site only after it works in the preview.
+- **Learn more:** Test and live environments (`concept/environments`)
+- **Tell your agent:** "Check whether this project uses the live database or live keys during development. Set up a separate test environment: a test database, test payment and email keys, and preview deploys. Show me which settings belong to test and which to live before you change anything."
+
+### HIGH: No version control or no .gitignore
+- **What:** This folder is not a Git repository (there is no `.git` folder). A `.gitignore` already exists and covers `node_modules` and `.env`, so that part is fine.
+- **Why it matters:** Without Git you can't undo a bad change, and losing your laptop means losing the project. This hurts more here because every change goes straight to the live site. Git is how you would roll back to the last version that worked.
+- **How bad:** High. One bad deploy could leave the shop broken with no quick way back.
+- **How to fix:**
+  1. Turn the folder into a Git repo and push it to a private repo on a code host.
+  2. Add `.env.*` to `.gitignore`, but keep `.env.example` tracked. Then commit after every step that works.
+- **Learn more:** Version control (Git) (`concept/version-control`)
+- **Tell your agent:** "Set up Git for this project with a .gitignore for our language and framework. Make sure .env files are ignored, and make the first commit. Then show me how to push it to a private repo on a code host."
+
+### HIGH: No backups, or a restore never tested (needs your answer)
+- **What:** All the shop's data lives in one Postgres database (`src/db.js:3`, `.env.example:1`). Nothing in the project mentions backups. I can't see your database host's settings from the code, so I can't confirm this one. Two questions:
+  - Does your database host make automatic daily backups?
+  - When did you last restore a backup into a test database and check the data was there? If the answer is "never" or "not sure", this check fails.
+- **Why it matters:** Your laptop writes to the live database, and changes are tried out on the live site. That makes one bad command or buggy change more likely. Without a working backup, customers' orders and accounts are gone for good.
+- **How bad:** High. A single mistake could cost you the shop's whole order history.
+- **How to fix:**
+  1. Turn on automatic daily backups in your database host, kept for at least 7 days.
+  2. Keep one copy somewhere other than your main host account.
+  3. Restore a backup into a test database now, and once a month after that. Write down the steps.
+- **Learn more:** Backups and restore (`concept/backups`)
+- **Tell your agent:** "Find every place this app keeps data (database, files, uploads) and tell me whether each one has automatic backups and how long they are kept. Then write step-by-step instructions to restore the latest backup into a separate test database, so I can try it today."
+
+### MEDIUM: Dependencies with known security holes (can't be checked: no lock file)
+- **What:** `package.json` lists `pg` and `@sentry/node` with `^` version ranges, but there is no `package-lock.json`. Without a lock file there are no exact versions to check, so I couldn't run an audit. Each install can also quietly pull in different versions.
+- **Why it matters:** You can't tell whether the versions running on the live site have known security holes, and the live site may not match what you tested.
+- **How bad:** Medium. I found no actual holes, but nothing here proves there are none.
+- **How to fix:**
+  1. Run `npm install` to create `package-lock.json` and commit it.
+  2. Run `npm audit` and update any critical or high results one at a time.
+  3. Repeat the audit every month, or turn on automatic update pull requests.
+- **Learn more:** Keeping add-ons up to date (dependency updates) (`concept/dependency-updates`)
+- **Tell your agent:** "Run this project's package manager audit command and show me the results in plain words: which package, how serious, and which version fixes it. Ask me before running it. Then update the critical and high ones one at a time and run the tests after each."
+
+**Checks that found nothing:**
+- **Secrets:** `.env.example` holds only a `CHANGE_ME` placeholder, not a real password.
+- **Error tracking:** `@sentry/node` is installed.
+- **Tests on login or payment code, and a privacy policy:** the scanner didn't flag either.
+- **Destructive database changes:** there are no schema or migration files to compare.
+- **Database or API open to anyone:** there are no API routes or access rules in the code to check.
+
+I didn't change any files. The project has only 5 files, so the last two checks had very little to look at, and they will matter once routes and a schema exist. I didn't run `npm audit` because there is no lock file. I couldn't confirm backups from the code.
+
+Which fix would you like to start with? I suggest separating the test and live environments first.
+
+This review is education, not a security audit or legal advice.
