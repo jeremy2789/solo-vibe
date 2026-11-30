@@ -1,0 +1,13 @@
+// Hosted read-only MCP endpoint. Bundled by wrangler from src/worker.ts; not part of the npm package.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "vibe-to-prod-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Project rule: no telemetry.
+  "send_metrics": false,
+  // Workers Logs would store request metadata such as client IPs: keep it off.
+  "observability": { "enabled": false }
+}

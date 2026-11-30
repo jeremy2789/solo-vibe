@@ -16,4 +16,10 @@
   through its bin. It needs `pnpm build` first; turbo runs it before `test`.
 - Publish with `changeset publish` or `pnpm publish`, never `npm publish`: npm keeps `workspace:*`
   in `devDependencies`.
+- `src/worker.ts` is the hosted endpoint (Cloudflare Workers, Hono, stateless Streamable HTTP,
+  `wrangler.jsonc`). It reuses `createServer` and the same index; wrangler bundles it, it is not in
+  the npm package. No fetch, storage, secrets, cookies or body/IP logging; keep the 64 KB body cap.
+  CI deploys it on push to `main` (`deploy-mcp` job) after approval in the `cloudflare`
+  environment; keep that job's actions pinned to commit SHAs. `src/worker.test.ts` calls the Hono app and
+  runs `wrangler deploy --dry-run`.
 - Run locally: `pnpm build`, then `node apps/mcp/dist/index.js` from any MCP client config.

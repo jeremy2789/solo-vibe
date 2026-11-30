@@ -17,6 +17,15 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
   profile as `/start/work`. The builder quiz now asks the `live` question (9 questions), so the
   realtime app shape can win.
 
+- Step 2 hosted MCP: `apps/mcp/src/worker.ts` (Hono on Cloudflare Workers, worker
+  `vibe-to-prod-mcp`) serves the same 5 read-only tools over stateless Streamable HTTP at `/mcp`;
+  `GET /` is a plain-text page. 64 KB body cap, JSON-RPC errors, security headers, no logging,
+  no telemetry. npm package unchanged. CI job `deploy-mcp` deploys on push to `main` after
+  `check`, waiting for approval in the `cloudflare` environment; its actions are SHA-pinned. Not
+  yet deployed. User steps first: the four one-time steps in apps/mcp/README.md "Deploying"
+  (workers.dev subdomain, narrow token with expiry, `cloudflare` environment holding both secrets
+  as environment secrets, fork PR approval for all external contributors).
+
 ## v0.1 progress
 - M1 content model and engine: done and committed, including the tech-lead fix round, decision
   0003 accepted.
