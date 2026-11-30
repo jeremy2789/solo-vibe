@@ -1,17 +1,17 @@
 # Graph Report - solo-vibe  (2026-11-30)
 
 ## Corpus Check
-- 357 files · ~123,968 words
+- 401 files · ~156,093 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 31 file(s) not represented in the graph (top: (none) 22, .example 4, .css 2)
 
 ## Summary
-- 2266 nodes · 2555 edges · 295 communities (227 shown, 68 thin omitted)
+- 2645 nodes · 2914 edges · 333 communities (257 shown, 76 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0ce3d31`
+- Built from commit: `25ed4a0d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -67,11 +67,11 @@
 - leaky-app/config.js
 - scripts/package.json
 - tools.ts
-- BuilderStart.tsx
+- task-fit.ts
 - clean-app/db.js
 - leaky-app/db.js
-- WorkStart.tsx
-- ref_node_fs
+- start.ts
+- Call notes to a CRM update
 - pnpm-workspace.yaml
 - web/package.json
 - content.ts
@@ -241,7 +241,7 @@
 - 0004: Package names for scripted checks live in vendors.yaml
 - production
 - main.js
-- task-fit-core.ts
+- slug
 - The 8 stages
 - AI assistant
 - Automation
@@ -266,62 +266,100 @@
 - astro.config.mjs
 - scripts
 - ProgressScript.astro
-- checks/[slug].astro
+- concepts/[slug].astro
 - slug
 - g-clean-data/package.json
 - DraftLabel.astro
-- read-repo.ts
+- Candidate status email
 - g-clean-ops/package.json
 - g-destructive-migration/package.json
 - g-vulnerable-deps/package.json
-- eval.test.ts
+- v0.2 plan (in progress)
 - m5.spec.ts
 - 0003: Picker and task-fit are rules over content data
 - search.astro
-- scan.js
+- Sort expenses into categories
 - Vibe to Prod 0.1.0
 - db
 - g-no-backups/package.json
 - g-open-database/package.json
 - g-single-environment/package.json
-- Status
+- pick
 - updates
-- Contributing
+- First-week plan for a new hire
 - 0.1.0
 - run-guidance-eval.sh
 - backup.sh
 - g-no-backups/README.md
 - g-single-environment/README.md
 - mcp/README.md
+- Follow-up after a sales call
+- Interview scorecard
+- Check an invoice against its purchase order
+- Job post from notes
+- Month-end commentary
+- Monthly spend summary
+- Payment reminder email
+- Answer a policy question
+- First draft of a proposal
+- Research a lead before a call
+- Weekly pipeline summary
+- Content site
+- Marketplace
+- Mobile app
+- Realtime app
+- call-notes-to-crm-update.md
+- candidate-status-email.md
+- categorize-expenses.md
+- first-week-plan.md
+- follow-up-after-a-call.md
+- interview-scorecard.md
+- invoice-against-purchase-order.md
+- job-post-from-notes.md
+- month-end-commentary.md
+- monthly-spend-summary.md
+- payment-reminder-email.md
+- policy-question-answer.md
+- proposal-first-draft.md
+- research-a-lead.md
+- weekly-pipeline-summary.md
+- Evals
+- content/archetypes/content-site.md
+- content/archetypes/marketplace.md
+- content/archetypes/mobile-app.md
+- content/archetypes/realtime-app.md
+- finance-and-accounting.md
+- hr-and-recruiting.md
+- sales.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `slug()` - 23 edges
+1. `slug()` - 26 edges
 2. `Development plan: idea-to-production guide for vibe coders` - 20 edges
 3. `WorkStart()` - 18 edges
-4. `compilerOptions` - 15 edges
-5. `Content style guide` - 15 edges
-6. `BuilderStart()` - 14 edges
-7. `data` - 14 edges
+4. `data` - 15 edges
+5. `compilerOptions` - 15 edges
+6. `Content style guide` - 15 edges
+7. `BuilderStart()` - 14 edges
 8. `when` - 13 edges
-9. `pick()` - 12 edges
-10. `PickerAnswers` - 12 edges
+9. `taskFit()` - 13 edges
+10. `pick()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Decision` --references--> `pick()`  [INFERRED]
   docs/decisions/0003-picker-and-task-fit.md → packages/engine/src/picker.ts
-- `v0.1 progress` --references--> `pick()`  [INFERRED]
-  docs/STATUS.md → packages/engine/src/picker.ts
 - `apps/mcp` --references--> `taskFit()`  [INFERRED]
   apps/mcp/AGENTS.md → packages/engine/src/task-fit.ts
 - `Decision` --references--> `taskFit()`  [INFERRED]
   docs/decisions/0003-picker-and-task-fit.md → packages/engine/src/task-fit.ts
 - `v0.1 progress` --references--> `taskFit()`  [INFERRED]
   docs/STATUS.md → packages/engine/src/task-fit.ts
+- `apps/mcp` --references--> `pick()`  [INFERRED]
+  apps/mcp/AGENTS.md → packages/engine/src/picker.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (295 total, 68 thin omitted)
+## Communities (333 total, 76 thin omitted)
 
 ### Community 0 - "Development plan: idea-to-production guide for vibe coders"
 Cohesion: 0.10
@@ -332,8 +370,8 @@ Cohesion: 0.20
 Nodes (9): Agents, API keys and secrets, Architecture in one breath, CodeGraph, Commands, graphify, Rules, Rules for agents (+1 more)
 
 ### Community 2 - "scan.test.ts"
-Cohesion: 0.16
-Nodes (19): Budget, Finding, gitignoreRules(), IgnoreRule, isIgnored(), scanRepo(), ScriptedCheck, scriptedChecks (+11 more)
+Cohesion: 0.05
+Nodes (48): cases, data, root, hasGitAbove(), readRepo(), skipDirs, Budget, Finding (+40 more)
 
 ### Community 3 - "clean-vite-spa/package.json"
 Cohesion: 0.09
@@ -344,8 +382,8 @@ Cohesion: 0.10
 Nodes (24): devDependencies, @biomejs/biome@2.6.9, @changesets/cli@3.1.0, turbo@2.11.13, @types/node@^22.0.0, typescript@7.0.2, vitest@5.1.2, engines (+16 more)
 
 ### Community 5 - "mcp/package.json"
-Cohesion: 0.07
-Nodes (33): pkg, bin, vibe-to-prod-mcp, dependencies, yaml@2.9.1, zod@4.6.7, description, devDependencies (+25 more)
+Cohesion: 0.06
+Nodes (34): pkg, bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, yaml@2.9.1, zod@4.6.7, description (+26 more)
 
 ### Community 6 - "Blog post to newsletter"
 Cohesion: 0.17
@@ -372,7 +410,7 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, declaration, exactOptionalPropertyTypes, module, moduleResolution, noUncheckedIndexedAccess, noUnusedLocals, noUnusedParameters (+7 more)
 
 ### Community 12 - "Contributor Covenant Code of Conduct"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines (+4 more)
 
 ### Community 13 - "tasks"
@@ -508,20 +546,20 @@ Cohesion: 0.50
 Nodes (3): name, private, type
 
 ### Community 50 - "tools.ts"
-Cohesion: 0.13
-Nodes (22): apps/mcp, @modelcontextprotocol/sdk@1.32.2, index, { version }, createServer(), json(), readOnly, connect() (+14 more)
+Cohesion: 0.17
+Nodes (18): index, { version }, createServer(), json(), readOnly, connect(), checkTaskFit(), count() (+10 more)
 
-### Community 51 - "BuilderStart.tsx"
-Cohesion: 0.20
-Nodes (17): apps/web, Arch, BuilderStart(), Stage, btn, Card(), Choice(), CopyLine() (+9 more)
+### Community 51 - "task-fit.ts"
+Cohesion: 0.23
+Nodes (13): highTimeMinutes, LadderLevel, levelSlugs, Quadrant, quadrantOrder, rankTasks(), reason, runsPerMonth (+5 more)
 
-### Community 54 - "WorkStart.tsx"
-Cohesion: 0.10
-Nodes (31): Domain, Group(), Level, minuteChoices(), Playbook, Props, slugOf(), WorkStart() (+23 more)
+### Community 54 - "start.ts"
+Cohesion: 0.08
+Nodes (52): apps/web, Arch, BuilderStart(), Stage, btn, Card(), Choice(), CopyLine() (+44 more)
 
-### Community 55 - "ref_node_fs"
-Cohesion: 0.20
-Nodes (7): hasGitAbove(), readRepo(), skipDirs, data, findings, root, snapshot
+### Community 55 - "Call notes to a CRM update"
+Cohesion: 0.17
+Nodes (11): Call notes to a CRM update, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
 
 ### Community 61 - "web/package.json"
 Cohesion: 0.15
@@ -529,10 +567,10 @@ Nodes (13): devDependencies, @astrojs/check@0.9.12, pagefind@1.6.0, @types/react
 
 ### Community 62 - "content.ts"
 Cohesion: 0.14
-Nodes (17): esc(), md, promptOf(), render(), safeHref, Section, TELL, a() (+9 more)
+Nodes (17): conceptByCheck(), esc(), md, promptOf(), render(), safeHref, Section, TELL (+9 more)
 
 ### Community 63 - "Best practices"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (9): 1. Token-saving toolchain (every session, every agent), 2. One source, three outputs, 3. Content, 4. Code, 5. Testing, 6. Security and safety, 7. Agent team workflow, 8. Git and GitHub (+1 more)
 
 ### Community 64 - "Product"
@@ -560,20 +598,20 @@ Cohesion: 0.50
 Nodes (3): name, private, type
 
 ### Community 72 - "slug"
-Cohesion: 0.27
-Nodes (9): shortName(), slug(), terms, archetypes, pickerData, stages, domains, levels (+1 more)
+Cohesion: 0.38
+Nodes (5): shortName(), terms, archetypes, pickerData, stages
 
 ### Community 73 - "schema/src/index.ts"
-Cohesion: 0.07
-Nodes (36): Decision, packages/schema, base, Check, Concept, ContentError, ContentItem, ContentType (+28 more)
+Cohesion: 0.06
+Nodes (37): Decision, packages/schema, base, Check, Concept, ContentError, ContentItem, ContentType (+29 more)
 
 ### Community 74 - "when"
 Cohesion: 0.10
 Nodes (19): constraints, because, id, label, when, last_reviewed, review, ai (+11 more)
 
 ### Community 76 - "picker-core.ts"
-Cohesion: 0.20
-Nodes (13): Props, BuilderProfile, ArchetypeMatch, Constraint, fires(), pickChecked(), PickerData, PickerResult (+5 more)
+Cohesion: 0.22
+Nodes (12): Props, ArchetypeMatch, Constraint, fires(), pickChecked(), PickerData, PickerResult, score() (+4 more)
 
 ### Community 77 - "Content style guide"
 Cohesion: 0.13
@@ -992,8 +1030,8 @@ Cohesion: 0.29
 Nodes (6): How to fix, How to tell, No backups, or a restore never tested, Tell your agent, What's wrong, Why it matters
 
 ### Community 205 - "Contributing"
-Cohesion: 0.23
-Nodes (4): Evals, Guidance checks (live, manual), v0.1 gate (2026-11-30), plugin/
+Cohesion: 0.17
+Nodes (6): Contributing, Pull requests, Ways to help, Writing code, Writing content, plugin/
 
 ### Community 206 - "Testing directly on the live app"
 Cohesion: 0.29
@@ -1067,9 +1105,9 @@ Nodes (5): 0004: Package names for scripted checks live in vendors.yaml, Decisio
 Cohesion: 0.50
 Nodes (3): production, adapter, url
 
-### Community 238 - "task-fit-core.ts"
-Cohesion: 0.21
-Nodes (14): highTimeMinutes, LadderLevel, levelSlugs, Quadrant, quadrantOrder, rankTasks(), reason, runsPerMonth (+6 more)
+### Community 238 - "slug"
+Cohesion: 0.33
+Nodes (7): slug(), domains, levels, domains, levels, playbooks, playbooks
 
 ### Community 239 - "The 8 stages"
 Cohesion: 0.18
@@ -1116,8 +1154,8 @@ Cohesion: 0.13
 Nodes (21): dependencies, marked@18.3.0, react@19.3.1, react-dom@19.3.1, tailwindcss@4.3.5, @vibe-to-prod/build@workspace:*, @vibe-to-prod/engine@workspace:*, @vibe-to-prod/schema@workspace:* (+13 more)
 
 ### Community 250 - "Domains, starter tasks and playbooks"
-Cohesion: 0.40
-Nodes (4): Customer support, Domains, starter tasks and playbooks, Marketing and content, Operations and admin
+Cohesion: 0.25
+Nodes (7): Customer support, Domains, starter tasks and playbooks, Finance and accounting, HR and recruiting, Marketing and content, Operations and admin, Sales
 
 ### Community 251 - "Plan"
 Cohesion: 0.40
@@ -1128,8 +1166,8 @@ Cohesion: 0.18
 Nodes (8): allPaths, data, Item, pages, @axe-core/playwright@4.14.1, @playwright/test@1.65.1, @axe-core/playwright, @playwright/test
 
 ### Community 260 - "script-input.ts"
-Cohesion: 0.39
-Nodes (9): Allowed, checkAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf(), run() (+1 more)
+Cohesion: 0.22
+Nodes (13): Allowed, checkAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf(), run() (+5 more)
 
 ### Community 261 - "astro.config.mjs"
 Cohesion: 0.29
@@ -1143,9 +1181,9 @@ Nodes (7): scripts, build, check, dev, test, test:e2e, typecheck
 Cohesion: 0.33
 Nodes (4): boxes, count(), done, read()
 
-### Community 264 - "checks/[slug].astro"
+### Community 264 - "concepts/[slug].astro"
 Cohesion: 0.22
-Nodes (7): paras, Props, conceptByCheck(), concept, getStaticPaths(), next, prompt
+Nodes (7): paras, Props, checks, getStaticPaths(), next, prompt, related
 
 ### Community 265 - "slug"
 Cohesion: 0.17
@@ -1159,9 +1197,9 @@ Nodes (13): dependencies, @prisma/client@^5.20.0, @sentry/node@^8.0.0, @supabase
 Cohesion: 0.21
 Nodes (7): Props, Props, checks, decisions, getStaticPaths(), lessons, nextStage
 
-### Community 268 - "read-repo.ts"
-Cohesion: 0.20
-Nodes (10): hasGitAbove(), readRepo(), skipDirs, RepoFile, RepoSnapshot, scanData, data, findings (+2 more)
+### Community 268 - "Candidate status email"
+Cohesion: 0.17
+Nodes (11): Candidate status email, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
 
 ### Community 269 - "g-clean-ops/package.json"
 Cohesion: 0.24
@@ -1175,13 +1213,9 @@ Nodes (10): dependencies, @prisma/client@^5.20.0, @sentry/node@^8.0.0, @prisma/c
 Cohesion: 0.24
 Nodes (10): dependencies, lodash@4.17.15, minimist@1.2.0, @sentry/node@^8.0.0, lodash, minimist, @sentry/node, name (+2 more)
 
-### Community 272 - "eval.test.ts"
-Cohesion: 0.25
-Nodes (3): cases, data, root
-
 ### Community 273 - "m5.spec.ts"
-Cohesion: 0.15
-Nodes (10): btn(), data, hydrated(), junk, levelTitles, paths, realtime, Row (+2 more)
+Cohesion: 0.13
+Nodes (12): bigDom, btn(), data, hydrated(), junk, levelTitles, paths, quadHeads (+4 more)
 
 ### Community 274 - "0003: Picker and task-fit are rules over content data"
 Cohesion: 0.33
@@ -1191,9 +1225,9 @@ Nodes (5): 0003: Picker and task-fit are rules over content data, Approved by th
 Cohesion: 0.33
 Nodes (6): decode(), Hit, input, list, run(), status
 
-### Community 276 - "scan.js"
-Cohesion: 0.31
-Nodes (9): gitignoreRules(), isIgnored(), scanRepo(), scriptedChecks, secretPatterns, segmentMatch(), usesPackage(), wildcard() (+1 more)
+### Community 276 - "Sort expenses into categories"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Sort expenses into categories, Steps (+3 more)
 
 ### Community 277 - "Vibe to Prod 0.1.0"
 Cohesion: 0.20
@@ -1215,41 +1249,165 @@ Nodes (8): dependencies, @sentry/node@^8.0.0, @supabase/supabase-js@^2.45.0, @se
 Cohesion: 0.28
 Nodes (8): dependencies, pg@^8.12.0, @sentry/node@^8.0.0, pg, @sentry/node, name, private, version
 
-### Community 282 - "Status"
-Cohesion: 0.40
-Nodes (5): Done, Known limits, Next, Status, v0.1 progress
+### Community 282 - "pick"
+Cohesion: 0.18
+Nodes (9): apps/mcp, Done, Known limits, Next, Status, v0.1 progress, v0.2 progress, packages/engine (+1 more)
 
 ### Community 283 - "updates"
 Cohesion: 0.29
 Nodes (6): interval, updates, directory, package-ecosystem, schedule, version
 
-### Community 284 - "Contributing"
-Cohesion: 0.40
-Nodes (5): Contributing, Pull requests, Ways to help, Writing code, Writing content
+### Community 284 - "First-week plan for a new hire"
+Cohesion: 0.17
+Nodes (11): Data rules, First-week plan for a new hire, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
 
 ### Community 285 - "0.1.0"
 Cohesion: 0.50
 Nodes (3): 0.1.0, Minor Changes, @vibe-to-prod/mcp
 
+### Community 295 - "Follow-up after a sales call"
+Cohesion: 0.17
+Nodes (11): Data rules, Follow-up after a sales call, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 296 - "Interview scorecard"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Interview scorecard, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 297 - "Check an invoice against its purchase order"
+Cohesion: 0.17
+Nodes (11): Check an invoice against its purchase order, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 298 - "Job post from notes"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Job post from notes, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 299 - "Month-end commentary"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Month-end commentary, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 300 - "Monthly spend summary"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Monthly spend summary, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 301 - "Payment reminder email"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Payment reminder email, Review checklist, Safety, Steps (+3 more)
+
+### Community 302 - "Answer a policy question"
+Cohesion: 0.17
+Nodes (11): Answer a policy question, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 303 - "First draft of a proposal"
+Cohesion: 0.17
+Nodes (11): Data rules, First draft of a proposal, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
+
+### Community 304 - "Research a lead before a call"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Research a lead before a call, Review checklist, Safety, Steps (+3 more)
+
+### Community 305 - "Weekly pipeline summary"
+Cohesion: 0.17
+Nodes (11): Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps, Tell your agent (+3 more)
+
+### Community 306 - "Content site"
+Cohesion: 0.20
+Nodes (9): Content site, Custom: Pages built at the edge with your own content model, only with a developer, In plain words, Lines for the decision record, Outgrow signals, Simplest: A hosted blog or site platform with a built-in editor, Stack tiers, Standard: A content editor (headless CMS) feeding a static site framework (+1 more)
+
+### Community 307 - "Marketplace"
+Cohesion: 0.20
+Nodes (9): Custom: Your own fraud checks, dispute handling and search, only with a developer, In plain words, Lines for the decision record, Marketplace, Outgrow signals, Simplest: A ready-made marketplace builder with payments built in, Stack tiers, Standard: A full-stack framework with split payouts, search and a way to report bad listings (+1 more)
+
+### Community 308 - "Mobile app"
+Cohesion: 0.20
+Nodes (9): Custom: Separate apps for each phone type and your own sync, only with a developer, In plain words, Lines for the decision record, Mobile app, Outgrow signals, Simplest: A no-code app builder on a managed backend, Stack tiers, Standard: One app for both phone types, a managed backend and push alerts (+1 more)
+
+### Community 309 - "Realtime app"
+Cohesion: 0.20
+Nodes (9): Custom: Your own servers that keep live connections open, only with a developer, In plain words, Lines for the decision record, Outgrow signals, Realtime app, Simplest: A managed backend with live updates built in, Stack tiers, Standard: A full-stack framework, managed Postgres and a realtime service (+1 more)
+
+### Community 310 - "call-notes-to-crm-update.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 311 - "candidate-status-email.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 312 - "categorize-expenses.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 313 - "first-week-plan.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 314 - "follow-up-after-a-call.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 315 - "interview-scorecard.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 316 - "invoice-against-purchase-order.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 317 - "job-post-from-notes.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 318 - "month-end-commentary.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 319 - "monthly-spend-summary.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 320 - "payment-reminder-email.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 321 - "policy-question-answer.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 322 - "proposal-first-draft.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 323 - "research-a-lead.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 324 - "weekly-pipeline-summary.md"
+Cohesion: 0.25
+Nodes (7): Data rules, Last step: human check, Output format, Review checklist, Steps, Tell your agent, When to use
+
+### Community 325 - "Evals"
+Cohesion: 0.50
+Nodes (3): Evals, Guidance checks (live, manual), v0.1 gate (2026-11-30)
+
 ## Knowledge Gaps
 - **8 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict`, `clean-tested-app`, `./tsconfig.json` (+3 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1550 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1880 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `v0.1 progress` connect `Status` to `tools.ts`, `task-fit-core.ts`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Why does `v0.1 progress` connect `pick` to `task-fit.ts`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **What connects `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Development plan: idea-to-production guide for vibe coders` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `Status` connect `Status` to `Contributing`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Why does `Status` connect `pick` to `Contributing`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Should `scan.test.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.05407925407925408 - nodes in this community are weakly interconnected._
+- **Why does `taskFit()` connect `task-fit.ts` to `schema/src/index.ts`, `pick`, `tools.ts`, `start.ts`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Should `clean-vite-spa/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08994708994708994 - nodes in this community are weakly interconnected._
-- **Why does `pick()` connect `tools.ts` to `schema/src/index.ts`, `Status`, `BuilderStart.tsx`, `picker-core.ts`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._

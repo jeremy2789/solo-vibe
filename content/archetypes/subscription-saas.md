@@ -3,7 +3,7 @@ id: archetype/subscription-saas
 title: Subscription app (SaaS)
 summary: An online tool people pay for every month, with accounts for each customer and payment emails.
 example: A reporting tool small firms pay for each month
-order: 6
+order: 7
 match:
   - when: { money: [subscriptions] }
     points: 6

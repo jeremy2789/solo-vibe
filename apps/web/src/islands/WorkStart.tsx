@@ -1,7 +1,7 @@
 import { rankTasks, taskFit } from "@vibe-to-prod/engine/task-fit";
 import { dataTools, harmLevels, taskFrequencies } from "@vibe-to-prod/schema";
 import { useState } from "react";
-import { decodeWork, encodeWork, type Frequency, frequencyLabel, harmLabel, INSTALL, minutesLabel, quadrantLabel, type Tool, toolLabel, type WorkTask } from "../lib/start";
+import { decodeWork, encodeWork, type Frequency, frequencyLabel, harmLabel, INSTALL, minutesLabel, quadrantHeading, type Tool, toolLabel, type WorkTask } from "../lib/start";
 import { Card, Choice, CopyLine, Draft, Ghost, Primary, Progress, StepHeading } from "./ui";
 
 interface Domain { slug: string; title: string; summary: string; roles: string[]; tasks: { task: string; frequency: Frequency; minutes: number; playbook?: string }[] }
@@ -51,7 +51,7 @@ export default function WorkStart({ domains, levels, playbooks }: Props) {
 						return (
 							<li key={name} className="rounded-xl border-2 border-line bg-card p-4" data-task-fit={r.quadrant}>
 								<h3 className="text-xl">{name}</h3>
-								<p className="mt-1 inline-block rounded-full bg-tint px-3 py-0.5 text-base font-semibold">{quadrantLabel[r.quadrant]}</p>
+								<p className="mt-1 inline-block rounded-full bg-tint px-3 py-0.5 text-base font-semibold">{quadrantHeading[r.quadrant].title}</p>
 								<p className="mt-3">{r.reason}</p>
 								{lv && (
 									<p className="mt-2" data-level-title>
@@ -80,7 +80,8 @@ export default function WorkStart({ domains, levels, playbooks }: Props) {
 					<p className="mt-2 text-muted">Type this line in Claude Code. Then ask it to find tasks to hand over.</p>
 					<div className="mt-3"><CopyLine text={INSTALL} /></div>
 				</section>
-				<div className="mt-8"><Ghost onClick={() => { setDone(false); setStep(0); }}>Change my answers</Ghost></div>
+				<p className="mt-8"><a className="font-semibold" href={`/start/work/map${window.location.search}`}>See your full job map</a></p>
+				<div className="mt-4"><Ghost onClick={() => { setDone(false); setStep(0); }}>Change my answers</Ghost></div>
 			</div>
 		);
 	}

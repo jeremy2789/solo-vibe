@@ -2,6 +2,21 @@
 
 Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1.md).
 
+## v0.2 progress
+- Step 1 archetypes: 4 more (`marketplace`, `mobile-app`, `realtime-app`, `content-site`), 10 in
+  all, `review: draft`. `order` renumbered so simpler shapes win ties (content site 2, after the
+  static site). A `packages/build` test pins one full web-intake answer set per archetype (each
+  wins outright) the two ties settled by
+  `order`, and app-store + live, where the phone answer decides.
+- Step 1 Work domains: `domain/sales`, `domain/hr-and-recruiting` and
+  `domain/finance-and-accounting`, 5 playbooks each (6 domains, 30 playbooks in all). All
+  `review: draft` with `expert_reviewer: null`. HR and finance playbooks draft only: people decide
+  hiring, pay, ratings, approvals and payments. No code change: web, MCP and `find-tasks` read
+  the domains from the build.
+- Step 1 job map: `/start/work/map` shows every ticked task by quadrant, from the same URL
+  profile as `/start/work`. The builder quiz now asks the `live` question (9 questions), so the
+  realtime app shape can win.
+
 ## v0.1 progress
 - M1 content model and engine: done and committed, including the tech-lead fix round, decision
   0003 accepted.

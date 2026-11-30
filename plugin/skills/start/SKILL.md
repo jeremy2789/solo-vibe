@@ -65,7 +65,11 @@ Answer names to use in the JSON. Ask in plain words, not with these names.
 ## Shapes the picker knows
 - `references/archetypes/ai-assistant.md`: AI assistant. A chatbot or helper that calls an AI model, often to answer questions from your own documents.
 - `references/archetypes/automation.md`: Automation. A workflow that moves data between tools you already use, like a form to a spreadsheet to an email.
+- `references/archetypes/content-site.md`: Content site. Many pages you write and update often, like a blog, docs or local news. Lots of readers, no logins.
 - `references/archetypes/internal-tool.md`: Internal tool. A simple app for you or your team, like a stock tracker, on a managed database with sign-in.
+- `references/archetypes/marketplace.md`: Marketplace. An app that brings buyers and sellers together, like tutors and students, and pays sellers their share.
+- `references/archetypes/mobile-app.md`: Mobile app. An app people install from an app store, like a habit tracker, with a managed backend and push alerts.
+- `references/archetypes/realtime-app.md`: Realtime app. An app where screens update live for everyone at once, like a team chat or a shared board.
 - `references/archetypes/standard-web-app.md`: Standard web app. A public app where people log in and save things, like a booking app, on a managed database.
 - `references/archetypes/static-site.md`: Static site. Pages that look the same for everyone, like a portfolio or a landing page. No logins and no stored data.
 - `references/archetypes/subscription-saas.md`: Subscription app (SaaS). An online tool people pay for every month, with accounts for each customer and payment emails.

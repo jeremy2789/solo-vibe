@@ -13,12 +13,23 @@ vendors:
   # Forms and content
   - { id: vendor/formspree, name: Formspree, url: https://formspree.io, what: "Form service that emails you each submission" }
   - { id: vendor/tally, name: Tally, url: https://tally.so, what: "Form builder with no code" }
+  - { id: vendor/ghost, name: Ghost, url: https://ghost.org, what: "Hosted platform for blogs and newsletters" }
+  - { id: vendor/wordpress-com, name: WordPress.com, url: https://wordpress.com, what: "Hosted sites and blogs with a built-in editor" }
+  - { id: vendor/sanity, name: Sanity, url: https://www.sanity.io, what: "Content editor (headless CMS) that sends content to your site" }
+  - { id: vendor/decap-cms, name: Decap CMS, url: https://decapcms.org, what: "Free content editor that saves pages to your Git repo" }
+  - { id: vendor/contentful, name: Contentful, url: https://www.contentful.com, what: "Content editor (headless CMS) for larger teams" }
+  - { id: vendor/strapi, name: Strapi, url: https://strapi.io, what: "Open-source content editor (headless CMS) you can host yourself" }
   # Managed backends, databases and sign-in
   - { id: vendor/supabase, name: Supabase, url: https://supabase.com, what: "Managed Postgres database with sign-in and file storage" }
   - { id: vendor/firebase, name: Firebase, url: https://firebase.google.com, what: "Managed database, sign-in and hosting from Google" }
   - { id: vendor/neon, name: Neon, url: https://neon.tech, what: "Managed Postgres database" }
   - { id: vendor/clerk, name: Clerk, url: https://clerk.com, what: "Managed sign-in and user accounts" }
   - { id: vendor/auth0, name: Auth0, url: https://auth0.com, what: "Managed sign-in, including company single sign-on" }
+  # Live updates
+  - { id: vendor/ably, name: Ably, url: https://ably.com, what: "Realtime service for live updates and chat" }
+  - { id: vendor/pusher, name: Pusher, url: https://pusher.com, what: "Realtime service for live updates" }
+  - { id: vendor/liveblocks, name: Liveblocks, url: https://liveblocks.io, what: "Realtime service for shared boards and documents" }
+  - { id: vendor/cloudflare-durable-objects, name: Cloudflare Durable Objects, url: https://developers.cloudflare.com/durable-objects/, what: "Small servers at the edge that keep live connections open" }
   # Frameworks
   - { id: vendor/nextjs, name: Next.js, url: https://nextjs.org, what: "Full-stack web framework for React" }
   - { id: vendor/sveltekit, name: SvelteKit, url: https://svelte.dev, what: "Full-stack web framework for Svelte" }
@@ -30,6 +41,18 @@ vendors:
   - { id: vendor/airtable, name: Airtable, url: https://www.airtable.com, what: "Spreadsheet-style database with simple apps on top" }
   - { id: vendor/retool, name: Retool, url: https://retool.com, what: "Builder for internal tools on top of your data" }
   - { id: vendor/glide, name: Glide, url: https://www.glideapps.com, what: "No-code apps built from a spreadsheet" }
+  # Mobile apps
+  - { id: vendor/flutterflow, name: FlutterFlow, url: https://flutterflow.io, what: "No-code builder for phone apps" }
+  - { id: vendor/expo, name: Expo, url: https://expo.dev, what: "Tools to build one app for both phone types" }
+  - { id: vendor/flutter, name: Flutter, url: https://flutter.dev, what: "Framework to build one app for both phone types" }
+  - { id: vendor/swift, name: Swift, url: https://www.swift.org, what: "Language for native iPhone apps" }
+  - { id: vendor/kotlin, name: Kotlin, url: https://kotlinlang.org, what: "Language for native Android apps" }
+  - { id: vendor/onesignal, name: OneSignal, url: https://onesignal.com, what: "Push alerts for phone apps" }
+  # Marketplaces and search
+  - { id: vendor/sharetribe, name: Sharetribe, url: https://www.sharetribe.com, what: "Ready-made marketplace builder" }
+  - { id: vendor/stripe-connect, name: Stripe Connect, url: https://stripe.com/connect, what: "Split payments and payouts to sellers" }
+  - { id: vendor/algolia, name: Algolia, url: https://www.algolia.com, what: "Hosted search for listings and pages" }
+  - { id: vendor/meilisearch, name: Meilisearch, url: https://www.meilisearch.com, what: "Open-source search you can host or rent" }
   # Payments and email
   - { id: vendor/stripe, name: Stripe, url: https://stripe.com, what: "Card payments, subscriptions and payouts" }
   - { id: vendor/paddle, name: Paddle, url: https://www.paddle.com, what: "Payments that also handle sales tax for you" }

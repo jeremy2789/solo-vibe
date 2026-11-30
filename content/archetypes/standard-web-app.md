@@ -3,7 +3,7 @@ id: archetype/standard-web-app
 title: Standard web app
 summary: A public app where people log in and save things, like a booking app, on a managed database.
 example: A booking app for a hair salon
-order: 5
+order: 6
 match:
   - when: { audience: [public] }
     points: 2

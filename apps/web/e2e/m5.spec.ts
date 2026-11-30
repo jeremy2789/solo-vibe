@@ -13,7 +13,7 @@ const short = (t: string) => t.split(" (")[0];
 const NOTE = "rough range, check current prices";
 const IDEA = "zebra-candle-shop-7731";
 
-const paths = ["/start/build", "/start/work", "/archetypes", "/journey", "/glossary", "/ai-ladder", "/search",
+const paths = ["/start/build", "/start/work", "/start/work/map", "/archetypes", "/journey", "/glossary", "/ai-ladder", "/search",
 	...data.archetypes.map((a) => `/archetypes/${slugOf(a.id)}`), ...data.stages.map((s) => `/stages/${slugOf(s.id)}`)];
 
 for (const p of paths) {
@@ -41,7 +41,7 @@ async function saasQuiz(page: Page) {
 	await next(page);
 	await btn(page, "Just an idea Nothing is built yet.").click();
 	await next(page);
-	for (const a of ["Anyone on the internet", "A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "The United States", "In a web browser", "No"]) {
+	for (const a of ["Anyone on the internet", "A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "The United States", "In a web browser", "No", "No"]) {
 		await btn(page, a).click();
 		await next(page);
 	}
@@ -103,7 +103,7 @@ test("builder: keyboard only completes the quiz", async ({ page }) => {
 	await page.keyboard.press("Space");
 	await tabTo("Next");
 	await page.keyboard.press("Enter");
-	for (const a of ["Anyone on the internet", "Fewer than 100", "No", "Yes, monthly or yearly plans", "Names, emails or addresses", "Europe or the UK", "In a web browser"]) {
+	for (const a of ["Anyone on the internet", "Fewer than 100", "No", "Yes, monthly or yearly plans", "Names, emails or addresses", "Europe or the UK", "In a web browser", "No"]) {
 		await tabTo(a);
 		await page.keyboard.press("Space");
 		await tabTo("Next");
@@ -295,7 +295,7 @@ test("builder: skipping the last question drops its answer from URL and result",
 	await next(page);
 	await btn(page, "Just an idea Nothing is built yet.").click();
 	await next(page);
-	for (const a of ["Anyone on the internet", "A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "The United States", "In a web browser"]) {
+	for (const a of ["Anyone on the internet", "A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "The United States", "In a web browser", "No"]) {
 		await btn(page, a).click();
 		await next(page);
 	}
@@ -409,3 +409,91 @@ test("worker: fractional minutes in the URL are rejected", async ({ page }) => {
 	await expect(page.getByText("0.5 min")).toHaveCount(0);
 	await expect(page.getByText(/0\.5/)).toHaveCount(0);
 });
+
+// ---- job map + live question ----
+test("builder: the live question is asked and its answer reaches the URL", async ({ page }) => {
+	await page.goto("/start/build");
+	await hydrated(page);
+	await next(page);
+	await btn(page, "Just an idea Nothing is built yet.").click();
+	await next(page);
+	for (const a of ["Anyone on the internet", "A few hundred", "No", "No", "Only things anyone can see", "The United States", "In a web browser"]) {
+		await btn(page, a).click();
+		await next(page);
+	}
+	await expect(page.getByRole("heading", { name: "Does anything need to update live, like chat or a shared board?" })).toBeVisible();
+	await btn(page, "Yes").click();
+	await next(page);
+	await expect(page.getByRole("heading", { name: "Does AI do part of the work inside it?" })).toBeVisible();
+	await btn(page, "No").click();
+	await next(page);
+	await expect(page.getByRole("heading", { name: "The shape that fits" })).toBeVisible();
+	expect(page.url()).toContain("live=yes");
+});
+
+const quadHeads: Record<string, string> = { "start-here": "Start here", "add-checks": "Add checks", "nice-to-have": "Nice to have", "keep-it-yours": "Keep it yours" };
+const bigDom = data.domains.reduce((a, b) => (b.tasks.length > a.tasks.length ? b : a));
+// Every task, with extremes so tasks land in different quadrants.
+const mapUrl = `/start/work/map?d=${slugOf(bigDom.id)}&` + bigDom.tasks.map((_, i) => `t=${i}~${i % 2 ? "daily~240~low" : "rarely~15~high"}~`).join("&");
+
+test("job map: every ticked task shown, grouped, level title next to reason, playbook link, axe, 375px", async ({ page, request }) => {
+	await page.goto(mapUrl);
+	await expect(page.getByRole("heading", { level: 1, name: "Your job map" })).toBeVisible();
+	await expect(page.locator("[data-task-fit]")).toHaveCount(bigDom.tasks.length);
+	const quads = await page.locator("section[data-quadrant]").evaluateAll((e) => e.map((x) => x.getAttribute("data-quadrant") ?? ""));
+	expect(quads.length).toBeGreaterThanOrEqual(2);
+	for (const q of quads) await expect(page.getByRole("heading", { level: 2, name: quadHeads[q] })).toBeVisible();
+	for (const el of await page.locator("[data-task-fit]").all()) {
+		const m = (await el.locator("[data-level-title]").innerText()).match(/AI level: (.+?) \(step (\d) of 6\)/);
+		expect(levelTitles).toContain(m?.[1]);
+		expect((await el.locator("[data-reason]").innerText()).length).toBeGreaterThan(10);
+	}
+	const links = await page.locator('main a[href^="/playbooks/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+	for (const h of links) expect((await request.get(h as string)).status()).toBe(200);
+	await expect(page.locator("main h2").last()).toHaveText("What to do next");
+	const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+	expect(violations.map((v) => v.id)).toEqual([]);
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.goto(mapUrl);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("job map: reached by click from the Work result and from /daily-work", async ({ page }) => {
+	const dom = bigDom;
+	await page.goto("/start/work");
+	await hydrated(page);
+	await page.getByRole("button", { name: dom.title }).first().click();
+	await page.getByRole("button", { name: "Next" }).click();
+	await page.getByRole("button", { name: dom.tasks[0].task, exact: true }).click();
+	await page.getByRole("button", { name: "Next" }).click();
+	await page.getByRole("button", { name: "Show my tasks" }).click();
+	await page.getByRole("link", { name: "See your full job map" }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "Your job map" })).toBeVisible();
+	await expect(page.locator("[data-task-fit]")).toHaveCount(1);
+	await page.goto("/daily-work");
+	await page.getByRole("link", { name: /See your full job map/ }).click();
+	await expect(page).toHaveURL(/\/start\/work\/map$/);
+});
+
+test("job map: keyboard can reach the link from the Work result", async ({ page }) => {
+	await page.goto(`/start/work?d=${slugOf(bigDom.id)}&t=0~daily~60~low~email`);
+	await hydrated(page);
+	const link = page.getByRole("link", { name: "See your full job map" });
+	await expect(link).toBeVisible();
+	for (let i = 0; i < 60; i++) {
+		await page.keyboard.press("Tab");
+		if (await link.evaluate((a) => a === document.activeElement)) break;
+	}
+	await expect(link).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("heading", { level: 1, name: "Your job map" })).toBeVisible();
+});
+
+for (const u of ["/start/work/map", "/start/work/map?d=nope&t=99~x~y~z", `/start/work/map?d=${slugOf(bigDom.id)}&t=abc&t=0~bad~0~worse~nope`]) {
+	test(`job map: empty or invalid profile asks for the quiz: ${u}`, async ({ page }) => {
+		await page.goto(u);
+		await expect(page.getByText("Take the quiz first")).toBeVisible();
+		await page.getByRole("link", { name: "Take the quiz" }).click();
+		await expect(page).toHaveURL(/\/start\/work$/);
+	});
+}

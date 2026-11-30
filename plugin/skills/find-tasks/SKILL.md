@@ -10,7 +10,7 @@ Coach the user to find work an AI assistant can take over, and what to keep. Pla
 hype. The user decides; you show the trade-offs.
 
 ## Steps
-1. Ask about their role. Match it to a domain in `references/domains.md` (Customer support, Marketing and content, Operations and admin).
+1. Ask about their role. Match it to a domain in `references/domains.md` (Customer support, Finance and accounting, HR and recruiting, Marketing and content, Operations and admin, Sales).
    Show that domain's starter tasks as a checklist and ask which they do. Ask for tasks of their own too.
 2. For each task, ask how often (daily, weekly, monthly, rarely) and about how many minutes each time.
 3. For each task, ask how bad a mistake would be:

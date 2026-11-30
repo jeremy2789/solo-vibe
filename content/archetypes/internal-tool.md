@@ -3,7 +3,7 @@ id: archetype/internal-tool
 title: Internal tool
 summary: A simple app for you or your team, like a stock tracker, on a managed database with sign-in.
 example: A stock tracker for a small shop
-order: 3
+order: 4
 match:
   - when: { audience: [just-me, my-team] }
     points: 4

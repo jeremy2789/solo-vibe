@@ -10,7 +10,7 @@ export const wheres: { id: Where; label: string; note: string }[] = [
 ];
 
 type Q = { id: PickerQuestion; ask: string; options: Record<string, string> };
-/** The 8 questions we ask, in everyday words. Not asked: live (realtime), connects, budget, maintainer. */
+/** The 9 questions we ask, in everyday words. Not asked: connects, budget, maintainer. */
 export const builderQuestions: Q[] = [
 	{ id: "audience", ask: "Who will use it?", options: { "just-me": "Just me", "my-team": "My team or company", public: "Anyone on the internet" } },
 	{ id: "users", ask: "How many people at the start?", options: { "under-100": "Fewer than 100", hundreds: "A few hundred", thousands: "Thousands" } },
@@ -19,6 +19,7 @@ export const builderQuestions: Q[] = [
 	{ id: "data", ask: "What information will it hold?", options: { public: "Only things anyone can see", personal: "Names, emails or addresses", sensitive: "Health, money or ID details" } },
 	{ id: "region", ask: "Where are your users?", options: { "eu-uk": "Europe or the UK", us: "The United States", other: "Somewhere else", worldwide: "All over the world" } },
 	{ id: "phone", ask: "How will people open it?", options: { website: "In a web browser", "app-store": "As an app from an app store", offline: "As an app that works offline" } },
+	{ id: "live", ask: "Does anything need to update live, like chat or a shared board?", options: { no: "No", yes: "Yes" } },
 	{ id: "ai", ask: "Does AI do part of the work inside it?", options: { none: "No", "call-model": "Yes, it writes or answers", "search-docs": "Yes, it answers from my own documents", acts: "Yes, it takes actions for people" } },
 ];
 
@@ -78,11 +79,12 @@ export function decodeWork(search: string, taskCount: number): WorkProfile {
 	return { domain: u.get("d") ?? undefined, tasks };
 }
 
-export const quadrantLabel: Record<TaskFitResult["quadrant"], string> = {
-	"start-here": "Start here",
-	"add-checks": "Hand over, with checks",
-	"nice-to-have": "A small win",
-	"keep-it-yours": "Fine to keep",
+/** Quadrant names on the Work result and job map (decision 0003 names) and one plain line each. */
+export const quadrantHeading: Record<TaskFitResult["quadrant"], { title: string; note: string }> = {
+	"start-here": { title: "Start here", note: "Often done, safe to hand over. The biggest win." },
+	"add-checks": { title: "Add checks", note: "Worth handing over, but look at every result first." },
+	"nice-to-have": { title: "Nice to have", note: "Safe, but it does not take much of your time." },
+	"keep-it-yours": { title: "Keep it yours", note: "Risky or rare. Keep these in your own hands for now." },
 };
 
 export const costRange = (c: { min_usd: number; max_usd: number }): string => `$${c.min_usd} to $${c.max_usd} a month`;

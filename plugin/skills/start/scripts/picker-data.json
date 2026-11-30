@@ -72,7 +72,7 @@
     {
       "id": "archetype/ai-assistant",
       "title": "AI assistant",
-      "order": 4,
+      "order": 5,
       "match": [
         {
           "when": {
@@ -115,7 +115,7 @@
     {
       "id": "archetype/automation",
       "title": "Automation",
-      "order": 2,
+      "order": 3,
       "match": [
         {
           "when": {
@@ -189,9 +189,102 @@
       ]
     },
     {
+      "id": "archetype/content-site",
+      "title": "Content site",
+      "order": 2,
+      "match": [
+        {
+          "when": {
+            "users": [
+              "thousands"
+            ]
+          },
+          "points": 3,
+          "because": "you expect thousands of readers, like a busy blog or news site"
+        },
+        {
+          "when": {
+            "audience": [
+              "public"
+            ]
+          },
+          "points": 2,
+          "because": "it is for the public"
+        },
+        {
+          "when": {
+            "login": [
+              "none"
+            ]
+          },
+          "points": 2,
+          "because": "readers don't need to log in"
+        },
+        {
+          "when": {
+            "data": [
+              "public"
+            ]
+          },
+          "points": 2,
+          "because": "it only shows public information"
+        },
+        {
+          "when": {
+            "login": [
+              "one-role",
+              "roles"
+            ]
+          },
+          "points": -4,
+          "because": "people need to log in, which means member areas"
+        },
+        {
+          "when": {
+            "data": [
+              "personal",
+              "sensitive"
+            ]
+          },
+          "points": -3,
+          "because": "it keeps personal data, which needs a database"
+        },
+        {
+          "when": {
+            "money": [
+              "subscriptions",
+              "payouts"
+            ]
+          },
+          "points": -4,
+          "because": "it handles ongoing payments"
+        },
+        {
+          "when": {
+            "live": [
+              "yes"
+            ]
+          },
+          "points": -3,
+          "because": "things need to update live"
+        },
+        {
+          "when": {
+            "ai": [
+              "call-model",
+              "search-docs",
+              "acts"
+            ]
+          },
+          "points": -3,
+          "because": "it uses AI, which needs a server to keep your key safe"
+        }
+      ]
+    },
+    {
       "id": "archetype/internal-tool",
       "title": "Internal tool",
-      "order": 3,
+      "order": 4,
       "match": [
         {
           "when": {
@@ -253,9 +346,141 @@
       ]
     },
     {
+      "id": "archetype/marketplace",
+      "title": "Marketplace",
+      "order": 10,
+      "match": [
+        {
+          "when": {
+            "money": [
+              "payouts"
+            ]
+          },
+          "points": 6,
+          "because": "it pays money out to sellers or other people"
+        },
+        {
+          "when": {
+            "login": [
+              "roles"
+            ]
+          },
+          "points": 2,
+          "because": "buyers and sellers see different things"
+        },
+        {
+          "when": {
+            "audience": [
+              "public"
+            ]
+          },
+          "points": 1,
+          "because": "it is for the public"
+        },
+        {
+          "when": {
+            "money": [
+              "none"
+            ]
+          },
+          "points": -3,
+          "because": "it takes no payments"
+        },
+        {
+          "when": {
+            "audience": [
+              "just-me",
+              "my-team"
+            ]
+          },
+          "points": -4,
+          "because": "only you or your team use it, so there are no buyers or sellers"
+        }
+      ]
+    },
+    {
+      "id": "archetype/mobile-app",
+      "title": "Mobile app",
+      "order": 9,
+      "match": [
+        {
+          "when": {
+            "phone": [
+              "app-store"
+            ]
+          },
+          "points": 10,
+          "because": "people get it from an app store"
+        },
+        {
+          "when": {
+            "phone": [
+              "offline"
+            ]
+          },
+          "points": 10,
+          "because": "it must work without a connection, which needs an app on the phone"
+        },
+        {
+          "when": {
+            "login": [
+              "one-role",
+              "roles"
+            ]
+          },
+          "points": 1,
+          "because": "people log in, so their data follows them to a new phone"
+        },
+        {
+          "when": {
+            "phone": [
+              "website"
+            ]
+          },
+          "points": -3,
+          "because": "people open it in a web browser"
+        }
+      ]
+    },
+    {
+      "id": "archetype/realtime-app",
+      "title": "Realtime app",
+      "order": 8,
+      "match": [
+        {
+          "when": {
+            "live": [
+              "yes"
+            ]
+          },
+          "points": 8,
+          "because": "screens update live, like a chat or a shared board"
+        },
+        {
+          "when": {
+            "login": [
+              "one-role",
+              "roles"
+            ]
+          },
+          "points": 1,
+          "because": "people log in, so others can see who wrote what"
+        },
+        {
+          "when": {
+            "live": [
+              "no"
+            ]
+          },
+          "points": -3,
+          "because": "nothing needs to update live"
+        }
+      ]
+    },
+    {
       "id": "archetype/standard-web-app",
       "title": "Standard web app",
-      "order": 5,
+      "order": 6,
       "match": [
         {
           "when": {
@@ -413,7 +638,7 @@
     {
       "id": "archetype/subscription-saas",
       "title": "Subscription app (SaaS)",
-      "order": 6,
+      "order": 7,
       "match": [
         {
           "when": {

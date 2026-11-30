@@ -7,10 +7,10 @@ over parts of their daily work safely.
 ## What it does
 
 - **Build track.** Start Here asks a few questions about your idea and gives you first steps and
-  a suggested app shape. Then: a journey map of 8 stages, 40 one-screen lessons, 6 app shapes
+  a suggested app shape. Then: a journey map of 8 stages, 40 one-screen lessons, 10 app shapes
   with rough costs, and 10 checks for common mistakes.
 - **Work track.** Find the tasks in your job an AI can take (task-fit check), pick the right
-  level of AI help (AI ladder), and run one of 15 ready playbooks in 3 areas.
+  level of AI help (AI ladder), and run one of 30 ready playbooks in 6 areas.
 - **Agent plugin.** Your coding agent becomes a patient senior engineer: `start` (idea to plan),
   `plan` (next small steps), `review` (finds common mistakes), `explain` (plain words),
   `find-tasks`, and one skill per playbook. It adds no tracking and sends nothing of its own; your

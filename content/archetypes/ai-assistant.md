@@ -3,7 +3,7 @@ id: archetype/ai-assistant
 title: AI assistant
 summary: A chatbot or helper that calls an AI model, often to answer questions from your own documents.
 example: A chatbot that answers questions from your help pages
-order: 4
+order: 5
 match:
   - when: { ai: [search-docs] }
     points: 6

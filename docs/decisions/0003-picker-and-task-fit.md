@@ -55,7 +55,10 @@ mark content that no person has checked yet?
 
 ## Trade-offs
 - Hand-set points are easy to read and change, but need tuning; scenario tests in
-  `packages/build` pin the six common cases so a change that breaks one is caught.
+  `packages/build` pin the common cases and one web-intake answer set per archetype (v0.2: 10),
+  so a change that breaks one is caught.
+- Content site and static site are split only by expected readers (`users: thousands`). Add an
+  `updates` question when real users land on the wrong one.
 - Task-fit thresholds are in code, not data. They are few and need tests when they change.
 - The `review` flag is a promise, not a proof: the build can't tell who flipped it. Pull
   request review is the guard.

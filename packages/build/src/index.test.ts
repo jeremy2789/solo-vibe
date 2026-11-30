@@ -25,9 +25,9 @@ describe("content/", () => {
     expect(count("playbook")).toBeGreaterThanOrEqual(2);
   });
 
-  it("has the M1 slice: 8 stages, 6 levels, 3 domains, 6 archetypes, vendors and picker rules", () => {
+  it("has the M1 slice plus v0.2: 8 stages, 6 levels, 6 domains, 10 archetypes, vendors and picker rules", () => {
     const count = (t: string) => items.filter((i) => i.type === t).length;
-    expect([count("stage"), count("level"), count("domain"), count("archetype")]).toEqual([8, 6, 3, 6]);
+    expect([count("stage"), count("level"), count("domain"), count("archetype")]).toEqual([8, 6, 6, 10]);
     expect([count("vendors"), count("picker")]).toEqual([1, 1]);
   });
 
@@ -346,21 +346,46 @@ describe("picker and task-fit on real content", () => {
     expect(best(answers)).toBe(id);
   });
 
-  it("solo founder SaaS with payments → subscription SaaS; every archetype is reachable; same answers twice → deep equal", () => {
+  it("solo founder SaaS with payments → subscription SaaS; same answers twice → deep equal", () => {
     const saas: PickerAnswers = { audience: "public", users: "hundreds", login: "one-role", data: "personal", money: "subscriptions" };
     expect(best(saas)).toBe("archetype/subscription-saas");
     expect(pick(saas, web)).toEqual(pick({ ...saas }, web));
-    const wins = new Set(
-      [
-        { audience: "public", login: "none", data: "public", money: "none" },
-        { audience: "just-me", login: "none", connects: ["spreadsheets", "email"] },
-        { audience: "my-team", users: "under-100", login: "one-role", data: "personal", money: "none" },
-        { audience: "public", users: "hundreds", login: "one-role", data: "personal", money: "one-off" },
-        saas,
-        { audience: "public", login: "none", data: "public", ai: "search-docs" },
-      ].map((a) => best(a as PickerAnswers)),
-    );
-    expect([...wins].sort()).toEqual(web.archetypes.map((a) => a.id).sort());
+  });
+
+  // V0.2 done when: every archetype wins for one full answer set the web intake can give (its 9 questions, no `connects`).
+  const intake = (audience: string, users: string, login: string, money: string, data: string, region: string, phone: string, ai: string, live: string) =>
+    ({ audience, users, login, money, data, region, phone, ai, live }) as PickerAnswers;
+  const reachable: [string, PickerAnswers][] = [
+    ["archetype/static-site", intake("public", "under-100", "none", "none", "public", "worldwide", "website", "none", "no")],
+    ["archetype/content-site", intake("public", "thousands", "none", "none", "public", "worldwide", "website", "none", "no")],
+    ["archetype/automation", intake("my-team", "hundreds", "none", "none", "personal", "eu-uk", "website", "acts", "no")],
+    ["archetype/internal-tool", intake("my-team", "under-100", "one-role", "none", "personal", "us", "website", "none", "no")],
+    ["archetype/ai-assistant", intake("public", "hundreds", "none", "none", "public", "worldwide", "website", "search-docs", "no")],
+    ["archetype/standard-web-app", intake("public", "hundreds", "one-role", "one-off", "personal", "us", "website", "none", "no")],
+    ["archetype/subscription-saas", intake("public", "hundreds", "roles", "subscriptions", "personal", "us", "website", "none", "no")],
+    ["archetype/realtime-app", intake("my-team", "hundreds", "one-role", "none", "personal", "eu-uk", "website", "none", "yes")],
+    ["archetype/mobile-app", intake("public", "thousands", "one-role", "none", "personal", "worldwide", "app-store", "none", "no")],
+    ["archetype/marketplace", intake("public", "hundreds", "roles", "payouts", "personal", "us", "website", "none", "no")],
+  ];
+
+  it.each(reachable)("web intake reaches %s, and wins outright (not on a tie)", (id, answers) => {
+    const r = pick(answers, web);
+    expect(r.best?.id).toBe(id);
+    expect(r.best?.score ?? 0).toBeGreaterThan(r.runnerUp?.score ?? 0);
+  });
+
+  // Two ties settled by `order` (v0.2 step 1 review; the extra need still shows as constraint and runner-up), plus app-store + live, where the phone answer decides.
+  it.each([
+    ["app-store + live: the phone answer decides", "archetype/mobile-app", "archetype/realtime-app", intake("public", "hundreds", "one-role", "none", "personal", "us", "app-store", "none", "yes")],
+    ["live + subscriptions + roles: SaaS on order", "archetype/subscription-saas", "archetype/realtime-app", intake("public", "hundreds", "roles", "subscriptions", "personal", "us", "website", "none", "yes")],
+    ["live + payouts: realtime on order", "archetype/realtime-app", "archetype/marketplace", intake("public", "hundreds", "roles", "payouts", "personal", "us", "website", "none", "yes")],
+  ])("%s", (_name, best, runnerUp, answers) => {
+    const r = pick(answers, web);
+    expect([r.best?.id, r.runnerUp?.id]).toEqual([best, runnerUp]);
+  });
+
+  it("every archetype is reachable from the web intake", () => {
+    expect(reachable.map(([id]) => id).sort()).toEqual(web.archetypes.map((a) => a.id).sort());
   });
 
   it("no answers suggest no archetype", () => {

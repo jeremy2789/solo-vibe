@@ -34,6 +34,7 @@ const groups = data.domains.map((d) => ({ d, items: data.playbooks.filter((p) =>
 	<p class="mt-8 text-muted">More playbooks are coming soon.</p>
 	<Next links={[
 		{ href: "/start/work", label: "Find the best tasks to hand over", note: "A short quiz about your own work." },
+		{ href: "/start/work/map", label: "See your full job map", note: "Every task you ticked, grouped by what to hand over first." },
 		{ href: "/ai-ladder", label: "Learn the 6 levels of AI help", note: "Know how much to hand over." },
 		...(data.playbooks[0] ? [{ href: `/playbooks/${slug(data.playbooks[0].id)}`, label: `Try the first playbook: ${data.playbooks[0].title}`, note: data.playbooks[0].summary }] : []),
 	]} />

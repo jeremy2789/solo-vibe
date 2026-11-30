@@ -3,7 +3,7 @@ id: archetype/automation
 title: Automation
 summary: A workflow that moves data between tools you already use, like a form to a spreadsheet to an email.
 example: A form that adds a row to a spreadsheet and emails the team
-order: 2
+order: 3
 match:
   - when: { connects: [email, calendar, payments, crm, spreadsheets, other] }
     points: 3

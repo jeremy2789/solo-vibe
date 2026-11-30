@@ -28,6 +28,57 @@ Data cautions:
 - Never paste card numbers, passwords or ID documents
 - Refunds, account closures and anything legal stay a human decision
 
+## Finance and accounting
+Explaining the month's numbers, checking invoices, sorting expenses and chasing late payments.
+
+Roles: Bookkeeper or accountant; Finance manager; Founder or office manager who does the books.
+
+Starter tasks:
+- Write notes on the month-end numbers (monthly, about 120 minutes). Playbook: `month-end-commentary`.
+- Check supplier invoices against purchase orders (weekly, about 60 minutes). Playbook: `invoice-against-purchase-order`.
+- Sort expenses into categories (monthly, about 90 minutes). Playbook: `categorize-expenses`.
+- Draft reminders for late payments (weekly, about 30 minutes). Playbook: `payment-reminder-email`.
+- Write a monthly summary of spending (monthly, about 60 minutes). Playbook: `monthly-spend-summary`.
+
+Playbooks (skill name: task, highest AI level it needs):
+- `categorize-expenses`: Sort expenses into categories. level 1 (Ask).
+- `invoice-against-purchase-order`: Check a supplier invoice against its purchase order. level 2 (Assist with your files).
+- `month-end-commentary`: Write notes that explain the month-end numbers. level 3 (Playbook).
+- `monthly-spend-summary`: Write a monthly summary of what we spent. level 3 (Playbook).
+- `payment-reminder-email`: Draft a reminder for a late payment. level 1 (Ask).
+
+Data cautions:
+- Never paste bank account numbers, card numbers, passwords or tax IDs
+- Remove staff pay and personal details, unless your tool is approved for them
+- Approving, paying or writing off money stays a human decision
+- Tax and legal questions go to your accountant or adviser
+
+## HR and recruiting
+Writing job posts, getting ready for interviews, welcoming new staff and answering policy questions.
+
+Roles: HR generalist or people partner; Recruiter or hiring manager; Office manager or founder who handles HR.
+
+Starter tasks:
+- Write a job post from the hiring manager's notes (rarely, about 60 minutes). Playbook: `job-post-from-notes`.
+- Build an interview scorecard for a role (rarely, about 45 minutes). Playbook: `interview-scorecard`.
+- Plan a new hire's first week (rarely, about 60 minutes). Playbook: `first-week-plan`.
+- Draft status emails to candidates (weekly, about 30 minutes). Playbook: `candidate-status-email`.
+- Answer staff questions about company policy (weekly, about 45 minutes). Playbook: `policy-question-answer`.
+
+Playbooks (skill name: task, highest AI level it needs):
+- `candidate-status-email`: Draft a status email to a candidate. level 3 (Playbook).
+- `first-week-plan`: Plan a new hire's first week. level 1 (Ask).
+- `interview-scorecard`: Build an interview scorecard from the job's criteria. level 1 (Ask).
+- `job-post-from-notes`: Write a job post from the hiring manager's notes. level 1 (Ask).
+- `policy-question-answer`: Answer a staff question about company policy. level 2 (Assist with your files).
+
+Data cautions:
+- Never paste health details, pay, home addresses, ID documents or reviews of a person's work
+- Remove candidate names and contact details, unless your tool is approved for personal data
+- Hiring, rejection, pay, ratings and firing stay a human decision
+- Judge people only on the job's stated criteria, never on age, race, sex or gender, disability or health, pregnancy or family, religion or national origin
+- Policy answers quote your own policy and are not legal advice
+
 ## Marketing and content
 Planning, writing and reporting on posts, emails and campaigns.
 
@@ -76,3 +127,29 @@ Data cautions:
 - Keep staff personal details, pay and health information out of unapproved tools
 - Don't paste confidential contracts or supplier prices
 - Check dates, names and numbers before you send anything on
+
+## Sales
+Getting ready for calls, following up with leads and keeping track of open deals.
+
+Roles: Salesperson or account manager; Sales team lead; Founder who does their own selling.
+
+Starter tasks:
+- Research a lead before a call (daily, about 20 minutes). Playbook: `research-a-lead`.
+- Write a follow-up after a sales call (daily, about 20 minutes). Playbook: `follow-up-after-a-call`.
+- Update deal records from call notes (daily, about 25 minutes). Playbook: `call-notes-to-crm-update`.
+- Write a weekly summary of open deals (weekly, about 45 minutes). Playbook: `weekly-pipeline-summary`.
+- Write the first draft of a proposal (weekly, about 90 minutes). Playbook: `proposal-first-draft`.
+
+Playbooks (skill name: task, highest AI level it needs):
+- `call-notes-to-crm-update`: Update the deal record in our CRM from call notes. level 4 (Agent that acts).
+- `follow-up-after-a-call`: Write a follow-up email after a sales call. level 1 (Ask).
+- `proposal-first-draft`: Write the first draft of a sales proposal. level 2 (Assist with your files).
+- `research-a-lead`: Research a lead before a sales call. level 1 (Ask).
+- `weekly-pipeline-summary`: Write a weekly summary of open deals. level 3 (Playbook).
+
+Data cautions:
+- Use only what the lead shared with you and their company's public website
+- Never scrape, buy or dig up personal details about a lead
+- Never invent facts about a lead, a product or a deal
+- Prices, discounts and contract terms stay a human decision
+- You send every message to a lead yourself
