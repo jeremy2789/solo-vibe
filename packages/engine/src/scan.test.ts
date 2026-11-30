@@ -245,7 +245,7 @@ describe("hostile input", () => {
     // Loose bound so slow CI runners don't flake; unbounded it takes minutes.
     expect(performance.now() - start).toBeLessThan(15_000);
     expect(found.map((f) => f.file)).toContain(".env");
-  });
+  }, 30_000); // ~2 s locally, ~5.5 s on a shared CI runner; vitest's 5 s default is too tight.
   it("still matches the personal-data field shapes", () => {
     for (const field of ["type={'password'}", 'type = { "email"', 'type="tel"']) expect(only("check/no-privacy-policy", { "a.html": `<input ${field}>` })).toEqual(["a.html"]);
   });
