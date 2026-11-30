@@ -1,28 +1,31 @@
 ---
 import Base from "../layouts/Base.astro";
 import Next from "../components/Next.astro";
+import { dict, l, localeOf } from "../i18n";
+const locale = localeOf(Astro.url);
+const t = dict(locale).home;
 const choices = [
-	{ href: "/build-something", title: "Build something", text: "You have an idea or a prototype. Learn what to do before real people use it." },
-	{ href: "/daily-work", title: "Make my daily work easier with AI", text: "Hand a small, boring task to AI. Keep the decisions for yourself." },
+	{ href: "/build-something", ...t.build },
+	{ href: "/daily-work", ...t.work },
 ];
 ---
-<Base title="Vibe to Prod: what brings you here?">
-	<h1 class="mt-6 text-4xl sm:text-5xl">What brings you here?</h1>
-	<p class="mt-4 max-w-prose text-muted">Pick one. You can come back and pick the other any time.</p>
+<Base title={t.title}>
+	<h1 class="mt-6 text-4xl sm:text-5xl">{t.h1}</h1>
+	<p class="mt-4 max-w-prose text-muted">{t.lead}</p>
 	<ul class="mt-8 grid gap-4">
 		{choices.map((c) => (
 			<li>
-				<a href={c.href} class="block min-h-32 rounded-2xl border-2 border-line bg-card p-6 no-underline hover:border-accent">
+				<a href={l(locale, c.href)} class="block min-h-32 rounded-2xl border-2 border-line bg-card p-6 no-underline hover:border-accent">
 					<span class="block text-2xl font-bold text-ink">{c.title}</span>
 					<span class="mt-2 block text-muted">{c.text}</span>
 				</a>
 			</li>
 		))}
 	</ul>
-	<p class="mt-8 text-muted">Want a path made for you? Take the short quiz after you pick a door.</p>
+	<p class="mt-8 text-muted">{t.quizHint}</p>
 	<Next links={[
-		{ href: "/start/build", label: "Get my personal path", note: "A few quick questions, no sign-up." },
-		{ href: "/journey", label: "See the journey from idea to product" },
-		{ href: "/concepts/version-control", label: "Not sure? Start with saving your work", note: "A short lesson on version control. It helps whether you build or automate." },
+		{ href: "/start/build", ...t.next.path },
+		{ href: "/journey", ...t.next.journey },
+		{ href: "/concepts/version-control", ...t.next.vc },
 	]} />
 </Base>

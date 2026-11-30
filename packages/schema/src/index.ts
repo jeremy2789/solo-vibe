@@ -361,6 +361,32 @@ export function requiredSections(item: ContentItem): string[] | null {
   }
 }
 
+/** Site languages. English is the source; a Vietnamese file translates one English file (decision 0007). */
+export const langs = ["en", "vi"] as const;
+export type Lang = (typeof langs)[number];
+
+/**
+ * Vietnamese label for every fixed `## ` heading. Translations keep the English heading (the data
+ * key); the site shows this label. A heading in a Vietnamese file must be listed here.
+ */
+export const viHeadings: Record<string, string> = {
+  "In plain words": "Nói đơn giản",
+  "Why it matters": "Vì sao quan trọng",
+  "What goes wrong without it": "Thiếu nó thì sao",
+  "Your decision": "Quyết định của bạn",
+  "Tell your agent": "Dặn trợ lý AI của bạn",
+  "What's wrong": "Có gì sai",
+  "How to tell": "Cách nhận biết",
+  "How to fix": "Cách sửa",
+  "When to use": "Khi nào dùng",
+  Steps: "Các bước",
+  "Output format": "Kết quả trông thế nào",
+  "Review checklist": "Danh sách kiểm tra lại",
+  "Data rules": "Quy tắc về dữ liệu",
+  "Last step: human check": "Bước cuối: người kiểm tra",
+  "Trade-offs": "Được và mất",
+};
+
 export class ContentError extends Error {}
 
 /** Splits a Markdown file into YAML frontmatter and body. */

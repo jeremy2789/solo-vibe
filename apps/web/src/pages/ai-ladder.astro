@@ -2,29 +2,35 @@
 import Base from "../layouts/Base.astro";
 import Next from "../components/Next.astro";
 import DraftLabel from "../components/DraftLabel.astro";
-import { data, slug } from "../lib/content";
+import { dict, localeOf } from "../i18n";
+import { dataFor, langAttr, slug } from "../lib/content";
+const locale = localeOf(Astro.url);
+const t = dict(locale).ladder;
+const data = dataFor(locale);
 const vendor = (id: string) => data.vendors.find((v) => v.id === id)?.name ?? id;
 ---
-<Base title="The 6 levels of AI help | Vibe to Prod">
-	<h1 class="mt-6 text-4xl">The 6 levels of AI help</h1>
-	<p class="mt-3 text-muted">Start at the lowest level that does the job. Move up only when a task repeats and a mistake is cheap.</p>
+<Base title={`${t.title} | Vibe to Prod`}>
+	<h1 class="mt-6 text-4xl">{t.title}</h1>
+	<p class="mt-3 text-muted">{t.lead}</p>
 	<ol class="mt-8 grid gap-5">
-		{data.levels.map((l) => (
-			<li id={slug(l.id)} class="scroll-mt-4 rounded-xl border-2 border-line bg-card p-5">
-				<p class="text-muted">Level {l.order}</p>
-				<h2 class="text-2xl">{l.title}</h2>
-				<DraftLabel review={l.review} tag />
-				<p class="mt-2">{l.what_it_is}</p>
-				<p class="mt-3"><strong>Use it when:</strong> {l.good_for}.</p>
-				<p class="mt-1"><strong>For example:</strong> {l.example}.</p>
-				<p class="mt-3 font-semibold">Watch out for</p>
-				<ul class="list-disc pl-6">{l.risks.map((r) => <li>{r}</li>)}</ul>
-				<p class="mt-3 text-muted">Tools: {l.tools.map(vendor).join(", ")}</p>
+		{data.levels.map((lv) => (
+			<li id={slug(lv.id)} class="scroll-mt-4 rounded-xl border-2 border-line bg-card p-5">
+				<p class="text-muted">{t.level(lv.order)}</p>
+				<div lang={langAttr(locale, lv)}>
+					<h2 class="text-2xl">{lv.title}</h2>
+					<DraftLabel review={lv.review} tag />
+					<p class="mt-2">{lv.what_it_is}</p>
+					<p class="mt-3"><strong>{t.useWhen}</strong> {lv.good_for}.</p>
+					<p class="mt-1"><strong>{t.example}</strong> {lv.example}.</p>
+					<p class="mt-3 font-semibold">{t.watch}</p>
+					<ul class="list-disc pl-6">{lv.risks.map((r) => <li>{r}</li>)}</ul>
+					<p class="mt-3 text-muted">{t.tools} {lv.tools.map(vendor).join(", ")}</p>
+				</div>
 			</li>
 		))}
 	</ol>
 	<Next links={[
-		{ href: "/start/work", label: "Find which level fits your tasks", note: "Tick your tasks and we place each one." },
-		{ href: "/daily-work", label: "Browse the playbooks" },
+		{ href: "/start/work", ...t.next.tasks },
+		{ href: "/daily-work", ...t.next.playbooks },
 	]} />
 </Base>

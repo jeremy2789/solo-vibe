@@ -1,10 +1,30 @@
-import type { WebContent } from "@vibe-to-prod/build";
+import type { WebContent, WebContentVi } from "@vibe-to-prod/build";
 import content from "@vibe-to-prod/build/content.json" with { type: "json" };
+import vi from "@vibe-to-prod/build/content.vi.json" with { type: "json" };
 import { Marked } from "marked";
+import type { Locale } from "../i18n";
+
+type Langed = { lang?: "vi" | "en" };
 
 export const data = content as WebContent;
+// content.vi.json has the same shape as content.json, plus `lang` on every item and `headings`.
+const viData = vi as unknown as WebContentVi;
+export const dataFor = (locale: Locale): WebContent => (locale === "vi" ? (viData as unknown as WebContent) : data);
+/** Section headings stay English in the data; content.vi.json carries `headings` (English to Vietnamese label). */
+export const headingOf = (locale: Locale, heading: string): string => (locale === "vi" ? viData.headings[heading] : undefined) ?? heading;
+/** True when a Vietnamese page shows English text (no translation yet). */
+// `object`, not Langed: WebContent item types have no `lang`; only content.vi.json items carry it.
+export const untranslated = (locale: Locale, item: object): boolean => locale === "vi" && ((item as Langed).lang ?? "en") === "en";
+export const langAttr = (locale: Locale, item: object): "en" | undefined => (untranslated(locale, item) ? "en" : undefined);
 
 export const slug = (id: string): string => id.slice(id.indexOf("/") + 1);
+
+/** The item a `[slug]` route serves, from the page's own language. Ids are the same in both languages. */
+export const bySlug = <T extends { id: string }>(list: T[], param: string | undefined): T => {
+	const found = list.find((i) => slug(i.id) === param);
+	if (!found) throw new Error(`No content item for slug ${param}`);
+	return found;
+};
 
 // Content is our own reviewed Markdown, but raw HTML is escaped anyway so it can never inject.
 const esc = (s: string): string =>
@@ -29,16 +49,17 @@ export const render = (markdown: string): string => md.parse(markdown, { async: 
 
 type Section = { heading: string; markdown: string };
 export const TELL = "Tell your agent";
+export const isTell = (heading: string): boolean => heading === TELL; // section headings stay English in content.vi.json
 
 /** The prompt text of a "Tell your agent" section, without the wrapping quote marks. */
 export const promptOf = (sections: Section[]): string | undefined =>
 	sections
-		.find((s) => s.heading === TELL)
+		.find((s) => isTell(s.heading))
 		?.markdown.trim()
 		.replace(/^["“]|["”]$/g, "")
 		.replace(/(?<!\n)\n(?!\n)/g, " "); // single line wraps are not real breaks; blank lines stay
 
-export const conceptByCheck = (concept: string) => data.concepts.find((c) => c.id === concept);
+export const conceptByCheck = (d: WebContent, concept: string) => d.concepts.find((c) => c.id === concept);
 
 /** Short lesson name: the title up to " (". */
 export const shortName = (title: string): string => title.split(" (")[0];

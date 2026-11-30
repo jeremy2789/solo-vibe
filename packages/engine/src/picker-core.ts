@@ -1,6 +1,6 @@
 // System design picker rules on answers that are already checked. Type imports only, so the compiled
 // file has no imports at all: the build copies it into the plugin's start skill as is.
-import type { Archetype, ConstraintRule, PickerAnswers, When } from "@vibe-to-prod/schema";
+import type { Archetype, ConstraintRule, Lang, PickerAnswers, When } from "@vibe-to-prod/schema";
 
 export interface PickerData {
   archetypes: Pick<Archetype, "id" | "title" | "order" | "match">[];
@@ -41,30 +41,44 @@ export function fires(when: When, answers: PickerAnswers): boolean {
   });
 }
 
-function score(a: PickerData["archetypes"][number], answers: PickerAnswers): ArchetypeMatch {
+// Reason lines per language. `because` and `label` come from content in the same language.
+const phrases: Record<Lang, { fits: (because: string) => string; fitsLess: (because: string) => string; suggest: (label: string, because: string) => string }> = {
+  en: {
+    fits: (b) => `Fits because ${b}.`,
+    fitsLess: (b) => `Fits less well because ${b}.`,
+    suggest: (l, b) => `We suggest ${l} because ${b}.`,
+  },
+  vi: {
+    fits: (b) => `Phù hợp vì ${b}.`,
+    fitsLess: (b) => `Kém phù hợp hơn vì ${b}.`,
+    suggest: (l, b) => `Chúng tôi gợi ý ${l} vì ${b}.`,
+  },
+};
+
+function score(a: PickerData["archetypes"][number], answers: PickerAnswers, lang: Lang): ArchetypeMatch {
   // Stable sort keeps content order among rules with the same weight.
   const hit = a.match.filter((r) => fires(r.when, answers)).sort((x, y) => Math.abs(y.points) - Math.abs(x.points));
   return {
     id: a.id,
     title: a.title,
     score: hit.reduce((sum, r) => sum + r.points, 0),
-    reasons: hit.map((r) => `${r.points > 0 ? "Fits" : "Fits less well"} because ${r.because}.`),
+    reasons: hit.map((r) => (r.points > 0 ? phrases[lang].fits(r.because) : phrases[lang].fitsLess(r.because))),
   };
 }
 
-/** `pick` without the Zod check: the caller has already validated `answers`. */
-export function pickChecked(a: PickerAnswers, data: PickerData): PickerResult {
+/** `pick` without the Zod check: the caller has already validated `answers`. `lang` only changes the reason lines. */
+export function pickChecked(a: PickerAnswers, data: PickerData, lang: Lang = "en"): PickerResult {
   if (data.archetypes.length === 0) throw new Error("pick needs at least one archetype");
   const order = new Map(data.archetypes.map((x) => [x.id, x.order]));
   const ranked = data.archetypes
-    .map((x) => score(x, a))
+    .map((x) => score(x, a, lang))
     .sort((x, y) => y.score - x.score || (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
 
   const constraints = new Map<string, Constraint>();
   for (const r of data.constraints) {
     if (!fires(r.when, a)) continue;
     const c = constraints.get(r.id) ?? { id: r.id, label: r.label, reasons: [] };
-    const reason = `We suggest ${r.label} because ${r.because}.`;
+    const reason = phrases[lang].suggest(r.label, r.because);
     if (!c.reasons.includes(reason)) c.reasons.push(reason);
     constraints.set(r.id, c);
   }

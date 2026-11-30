@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { clientDict } from "../i18n";
 
 const box = "block min-h-12 w-full rounded-xl border-2 p-4 text-left";
 export const btn = "min-h-12 rounded-lg px-5 font-semibold";
@@ -36,13 +37,14 @@ export function StepHeading({ children, step }: { children: ReactNode; step: unk
 export function Progress({ at, of }: { at: number; of: number }) {
 	return (
 		<div className="mt-6">
-			<p className="text-muted">Step {at} of {of}</p>
+			<p className="text-muted">{clientDict().quiz.step(at, of)}</p>
 			<div className="mt-2 h-2 rounded-full bg-line" aria-hidden="true"><div className="h-2 rounded-full bg-accent" style={{ width: `${(at / of) * 100}%` }} /></div>
 		</div>
 	);
 }
 
 export function CopyLine({ text }: { text: string }) {
+	const t = clientDict().common;
 	const [msg, setMsg] = useState("");
 	return (
 		<div>
@@ -51,16 +53,16 @@ export function CopyLine({ text }: { text: string }) {
 				type="button"
 				className={`${btn} mt-3 border-2 border-line bg-card hover:border-accent`}
 				onClick={async () => {
-					try { await navigator.clipboard.writeText(text); setMsg("Copied."); } catch { setMsg("Could not copy. Select the line and copy it by hand."); }
+					try { await navigator.clipboard.writeText(text); setMsg(t.copiedShort); } catch { setMsg(t.copyLineFail); }
 				}}
-			>Copy line</button>
+			>{t.copyLine}</button>
 			<p role="status" className="mt-1 text-muted empty:hidden">{msg}</p>
 		</div>
 	);
 }
 
 export function Draft() {
-	return <p data-review="draft" className="mt-2 block w-fit rounded-full border border-line bg-tint px-2 py-0.5 text-sm text-ink">Draft</p>;
+	return <p data-review="draft" className="mt-2 block w-fit rounded-full border border-line bg-tint px-2 py-0.5 text-sm text-ink">{clientDict().common.draftTag}</p>;
 }
 
 export function Card({ href, title, children }: { href?: string; title: ReactNode; children?: ReactNode }) {

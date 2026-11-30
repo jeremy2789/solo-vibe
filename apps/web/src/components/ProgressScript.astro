@@ -1,7 +1,10 @@
 ---
 // Progress lives only in this browser (localStorage key "vtp-progress"): a list of ticked lesson and check ids.
+// A checklist's ticks are namespaced "<checklist id>:<item id>"; its [data-reset-prefix] button clears just those.
 ---
 <script>
+	import { clientDict } from "../i18n";
+	const t = clientDict();
 	const KEY = "vtp-progress";
 	const read = (): string[] => {
 		try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
@@ -13,7 +16,7 @@
 			const ids = (el.dataset.stageIds ?? "").split(" ").filter(Boolean);
 			const n = ids.filter((i) => done.has(i)).length;
 			const out = el.querySelector("[data-stage-count]");
-			if (out) out.textContent = ids.length ? `${n} of ${ids.length} done` : "";
+			if (out) out.textContent = ids.length ? t.common.doneOf(n, ids.length) : "";
 		});
 	};
 	const boxes = document.querySelectorAll<HTMLInputElement>("input[data-progress-id]");
@@ -26,6 +29,18 @@
 			if (b.checked) s.add(b.dataset.progressId ?? ""); else s.delete(b.dataset.progressId ?? "");
 			write([...s]);
 			count();
+		});
+	});
+	document.querySelectorAll<HTMLButtonElement>("button[data-reset-prefix]").forEach((btn) => {
+		btn.hidden = false;
+		btn.addEventListener("click", () => {
+			const prefix = btn.dataset.resetPrefix ?? "";
+			if (!prefix) return; // an empty prefix would clear every tick
+			write(read().filter((id) => !id.startsWith(prefix)));
+			boxes.forEach((b) => { if ((b.dataset.progressId ?? "").startsWith(prefix)) b.checked = false; });
+			count();
+			const msg = document.querySelector("[data-reset-status]");
+			if (msg) msg.textContent = t.checklist.againDone;
 		});
 	});
 	count();

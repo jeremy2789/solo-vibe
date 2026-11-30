@@ -2,19 +2,23 @@
 import Base from "../../../layouts/Base.astro";
 import Next from "../../../components/Next.astro";
 import WorkMap from "../../../islands/WorkMap";
-import { data, slug } from "../../../lib/content";
+import { dict, l, localeOf } from "../../../i18n";
+import { dataFor, slug } from "../../../lib/content";
+const locale = localeOf(Astro.url);
+const t = dict(locale).workMap;
+const data = dataFor(locale);
 
 const domains = data.domains.map((d) => ({ slug: slug(d.id), title: d.title, tasks: d.tasks }));
-const levels = data.levels.map((l) => ({ id: l.id, order: l.order, title: l.title }));
+const levels = data.levels.map((x) => ({ id: x.id, order: x.order, title: x.title }));
 const playbooks = data.playbooks.map((p) => ({ slug: slug(p.id), title: p.title, summary: p.summary, review: p.review }));
 ---
-<Base title="Your job map | Vibe to Prod">
-	<h1 class="mt-6 text-4xl">Your job map</h1>
-	<WorkMap client:only="react" domains={domains} levels={levels} playbooks={playbooks} />
-	<noscript><p class="mt-6 rounded-lg border border-line bg-tint p-4">This page needs JavaScript. You can still browse <a href="/daily-work">all playbooks</a>.</p></noscript>
+<Base title={`${t.title} | Vibe to Prod`}>
+	<h1 class="mt-6 text-4xl">{t.title}</h1>
+	<WorkMap client:only="react" locale={locale} domains={domains} levels={levels} playbooks={playbooks} />
+	<noscript><p class="mt-6 rounded-lg border border-line bg-tint p-4">{t.noscriptBefore}<a href={l(locale, "/daily-work")}>{t.noscriptLink}</a>{t.noscriptAfter}</p></noscript>
 	<Next links={[
-		{ href: "/start/work", label: "Change my answers", note: "Redo the quiz with different tasks." },
-		{ href: "/daily-work", label: "Browse all playbooks", note: "Step-by-step help, grouped by kind of work." },
-		{ href: "/ai-ladder", label: "Learn the 6 levels of AI help", note: "Know how much to hand over." },
+		{ href: "/start/work", ...t.next.redo },
+		{ href: "/daily-work", ...t.next.playbooks },
+		{ href: "/ai-ladder", ...t.next.ladder },
 	]} />
 </Base>

@@ -21,6 +21,10 @@
   fields pass through) are data from the build, never hard-coded. Answers must cover exactly
   the items, or it throws. `src/vibe-ship.ts` is its plugin CLI (in `ship-check`, with
   `checkShipAnswers` from `script-input.ts`); it reads `ship-data.json` beside it.
+- Language (decision 0007): `pick`, `taskFit`, `shipVerdict` and their `…Checked` cores take an
+  optional last `lang` (`"en" | "vi"`, default `"en"`). It changes only the reason lines, from
+  phrase tables inside the cores; results are the same. Plugin CLIs never pass it (plugin stays
+  English). A new reason line needs both languages and a case in `src/lang.test.ts`.
 - `src/scan.ts` is pure: `scanRepo(snapshot, data)` takes file paths and text, returns findings. No I/O.
   `data` holds package names per check (`scanData(vendors)` from the `packages` lists in
   content/vendors.yaml); never hard-code a product or package name in a rule.

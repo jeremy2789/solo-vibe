@@ -1,5 +1,11 @@
 # @vibe-to-prod/mcp
 
+## 0.2.0
+
+### Minor Changes
+
+- New read-only `get_checklist` tool, returning a checklist's items in order with their titles, severities and yes/no questions. Picker and task-fit results now cover 10 app shapes and 6 work areas. The same server also runs hosted on Cloudflare Workers, so you can use it without installing anything.
+
 ## 0.1.0
 
 ### Minor Changes

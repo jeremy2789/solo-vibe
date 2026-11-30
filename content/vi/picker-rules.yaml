@@ -1,0 +1,89 @@
+# Vietnamese text for content/picker-rules.yaml. Only `label` and `because` are translated; every
+# other value must match the English file. The site shows "Chúng tôi gợi ý <label> vì <because>."
+review: draft
+last_reviewed: 2026-12-01
+constraints:
+  - id: managed-auth
+    label: một dịch vụ đăng nhập có sẵn (managed authentication)
+    when: { login: [one-role, roles] }
+    because: người dùng phải đăng nhập, mà phần đăng nhập thì rất dễ làm sai
+  - id: managed-auth
+    label: một dịch vụ đăng nhập có sẵn (managed authentication)
+    when: { data: [sensitive] }
+    because: bạn nói bạn lưu dữ liệu nhạy cảm, như thông tin sức khỏe, tiền bạc hay thông tin về trẻ em
+  - id: access-rules
+    label: quy tắc truy cập cho từng vai trò (authorization)
+    when: { login: [roles] }
+    because: mỗi người có thể được xem và sửa những thứ khác nhau
+  - id: encryption
+    label: mã hóa dữ liệu được lưu trữ
+    when: { data: [sensitive] }
+    because: bạn nói bạn lưu dữ liệu nhạy cảm, như thông tin sức khỏe, tiền bạc hay thông tin về trẻ em
+  - id: backups
+    label: sao lưu hằng ngày mà bạn đã thử khôi phục
+    when: { data: [personal, sensitive] }
+    because: bạn giữ dữ liệu cá nhân, mà mất rồi thì không lấy lại được
+  - id: backups
+    label: sao lưu hằng ngày mà bạn đã thử khôi phục
+    when: { money: [one-off, subscriptions, payouts] }
+    because: bạn giữ hồ sơ thanh toán
+  - id: data-region
+    label: chọn nơi lưu trữ dữ liệu (data region)
+    when: { data: [personal, sensitive], region: [eu-uk, worldwide] }
+    because: bạn có người dùng ở EU hoặc Anh, nơi luật về quyền riêng tư (GDPR) đặt ra quy tắc cho dữ liệu cá nhân
+  - id: data-region
+    label: chọn nơi lưu trữ dữ liệu (data region)
+    when: { data: [sensitive] }
+    because: luật về dữ liệu nhạy cảm thường quy định dữ liệu đó được lưu ở nước nào
+  - id: privacy-notice
+    label: một chính sách quyền riêng tư, nói rõ bạn giữ gì và vì sao
+    when: { data: [personal, sensitive] }
+    because: bạn giữ dữ liệu cá nhân của mọi người
+  - id: payment-provider
+    label: một dịch vụ thanh toán, để thông tin thẻ không bao giờ đi qua ứng dụng của bạn
+    when: { money: [one-off, subscriptions, payouts] }
+    because: ứng dụng có xử lý tiền
+  - id: payout-platform
+    label: một dịch vụ thanh toán làm riêng cho việc trả tiền cho người khác (split payouts)
+    when: { money: [payouts] }
+    because: bạn trả tiền cho người khác, và việc này cần kiểm tra danh tính
+  - id: ai-spend-limits
+    label: giới hạn chi tiêu cho dịch vụ AI (usage caps)
+    when: { ai: [call-model, search-docs, acts] }
+    because: dịch vụ AI tính tiền theo mức dùng, và một vòng lặp lỗi hay một ngày đông khách có thể tạo ra hóa đơn lớn
+  - id: human-approval
+    label: một người duyệt hành động của AI trước khi nó xảy ra
+    when: { ai: [acts] }
+    because: AI tự hành động, và một hành động sai có thể khó hoàn tác
+  - id: realtime-service
+    label: một dịch vụ thời gian thực (realtime), để màn hình tự cập nhật mà không cần tải lại
+    when: { live: [yes] }
+    because: nội dung cần cập nhật ngay lập tức
+  - id: app-store
+    label: một ứng dụng chạy được trên nhiều loại điện thoại, và thời gian chờ cửa hàng ứng dụng duyệt
+    when: { phone: [app-store] }
+    because: bạn muốn có ứng dụng trên các cửa hàng ứng dụng
+  - id: offline-sync
+    label: lưu dữ liệu ngay trên máy, tự đồng bộ khi điện thoại có mạng lại
+    when: { phone: [offline] }
+    because: ứng dụng phải chạy được khi không có mạng
+  - id: error-tracking
+    label: theo dõi lỗi và cảnh báo khi ứng dụng ngừng chạy
+    when: { audience: [public] }
+    because: người lạ sẽ dùng ứng dụng, và họ hiếm khi báo cho bạn khi nó hỏng
+  - id: error-tracking
+    label: theo dõi lỗi và cảnh báo khi ứng dụng ngừng chạy
+    when: { users: [hundreds, thousands] }
+    because: nhiều người sẽ dùng ứng dụng cùng lúc
+  - id: secrets
+    label: giữ khóa của từng kết nối bên ngoài code (thông tin bí mật)
+    when: { connects: [email, calendar, payments, crm, spreadsheets, other] }
+    because: ứng dụng kết nối với các công cụ khác, và mỗi công cụ cần một khóa
+  - id: free-tiers
+    label: các dịch vụ có gói miễn phí và giới hạn chi tiêu cứng
+    when: { budget: [free, under-25] }
+    because: ngân sách hằng tháng của bạn nhỏ
+  - id: handover-notes
+    label: một bản ghi quyết định ngắn và tệp README mà lập trình viên làm theo được
+    when: { maintainer: [developer, agency] }
+    because: một năm nữa sẽ có người khác chăm sóc ứng dụng

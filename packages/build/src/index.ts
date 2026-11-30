@@ -27,6 +27,7 @@ import {
 import { type ChecklistEntry, resolveChecklist, skillFiles, type WebChecklist } from "./skills.js";
 
 export type { ChecklistEntry, WebChecklist } from "./skills.js";
+export type { WebContentVi } from "./translate.js";
 
 export type Entry<T> = T & { sections: Section[] };
 
@@ -97,16 +98,25 @@ export type Loaded = (
 
 /** Reads and validates every Markdown file in the known content folders. */
 export function loadContent(dir: string): { items: Loaded[]; errors: string[] } {
+  const { items, errors } = readFiles(dir, "");
+  return { items, errors: [...errors, ...crossCheck(items)] };
+}
+
+/**
+ * Per-file rules only: each file under `dir/sub` (sub is "" for English, "vi/" for translations)
+ * passes its schema, sits in its type's folder and has an id that matches its file name.
+ */
+export function readFiles(dir: string, sub: "" | "vi/"): { items: Loaded[]; errors: string[] } {
   const items: Loaded[] = [];
   const errors: string[] = [];
   for (const folder of Object.values(folders)) {
-    const path = join(dir, folder);
+    const path = join(dir, sub, folder);
     if (!existsSync(path)) continue;
     for (const name of readdirSync(path).filter((n) => n.endsWith(".md")).sort()) {
-      const file = `${folder}/${name}`;
+      const file = `${sub}${folder}/${name}`;
       try {
         const item = parseContent(readFileSync(join(path, name), "utf8"));
-        if (folders[item.type] !== folder) throw new ContentError(`a ${item.type} belongs in content/${folders[item.type]}/`);
+        if (folders[item.type] !== folder) throw new ContentError(`a ${item.type} belongs in content/${sub}${folders[item.type]}/`);
         if (item.data.id !== `${item.type}/${basename(name, ".md")}`) {
           throw new ContentError(`id "${item.data.id}" must match the file name`);
         }
@@ -118,21 +128,23 @@ export function loadContent(dir: string): { items: Loaded[]; errors: string[] } 
     }
   }
   const read = (file: string) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), "utf8") : null);
+  const vendors = `${sub}${dataFiles.vendors}`;
   try {
-    const raw = read(dataFiles.vendors);
-    if (raw !== null) items.push({ type: "vendors", data: parseYamlFile(VendorFile, raw), sections: [], file: dataFiles.vendors });
+    const raw = read(vendors);
+    if (raw !== null) items.push({ type: "vendors", data: parseYamlFile(VendorFile, raw), sections: [], file: vendors });
   } catch (e) {
     if (!(e instanceof Error)) throw e;
-    errors.push(`content/${dataFiles.vendors}: ${e.message}`);
+    errors.push(`content/${vendors}: ${e.message}`);
   }
+  const picker = `${sub}${dataFiles.picker}`;
   try {
-    const raw = read(dataFiles.picker);
-    if (raw !== null) items.push({ type: "picker", data: parseYamlFile(PickerRules, raw), sections: [], file: dataFiles.picker });
+    const raw = read(picker);
+    if (raw !== null) items.push({ type: "picker", data: parseYamlFile(PickerRules, raw), sections: [], file: picker });
   } catch (e) {
     if (!(e instanceof Error)) throw e;
-    errors.push(`content/${dataFiles.picker}: ${e.message}`);
+    errors.push(`content/${picker}: ${e.message}`);
   }
-  return { items, errors: [...errors, ...crossCheck(items)] };
+  return { items, errors };
 }
 
 /** Skill folder names the build writes itself; a playbook with one of these slugs would overwrite it. */
@@ -231,11 +243,8 @@ const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 const firstParagraph = (sections: Section[]) => (sections[0]?.markdown ?? "").split(/\n\s*\n/)[0] ?? "";
 const toMarkdown = (sections: Section[]) => sections.map((s) => `## ${s.heading}\n\n${s.markdown}`).join("\n\n");
 
-/**
- * Pure: turns validated content into every build output. Skill paths are relative to plugin/skills/.
- * `scripts` are engine files keyed by their path there (`review/scripts/scan.js`); `agentsTemplate` is templates/AGENTS.md.
- */
-export function compile(items: Loaded[], scripts: Record<string, string>, agentsTemplate: string) {
+/** Pure: the web content for one set of items (English, or English with translations swapped in). */
+export function webContent(items: Loaded[]): WebContent {
   const web: WebContent = {
     concepts: [],
     checks: [],
@@ -275,7 +284,15 @@ export function compile(items: Loaded[], scripts: Record<string, string>, agents
   web.levels.sort(byOrder);
   // After the loop, so every check and concept a list names is already in `web`.
   web.checklists = lists.sort(byId).map((c) => resolveChecklist(web, c));
+  return web;
+}
 
+/**
+ * Pure: turns validated content into every build output. Skill paths are relative to plugin/skills/.
+ * `scripts` are engine files keyed by their path there (`review/scripts/scan.js`); `agentsTemplate` is templates/AGENTS.md.
+ */
+export function compile(items: Loaded[], scripts: Record<string, string>, agentsTemplate: string) {
+  const web = webContent(items);
   const lessons: Lesson[] = [
     ...web.concepts.map((c) => ({ id: c.id, type: "concept" as const, title: c.title, summary: c.summary, markdown: toMarkdown(c.sections) })),
     ...web.checks.map((c) => ({ id: c.id, type: "check" as const, title: c.title, summary: firstParagraph(c.sections), markdown: toMarkdown(c.sections) })),

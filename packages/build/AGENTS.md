@@ -8,6 +8,7 @@ runs `tsc`, then `node dist/cli.js`, which exits 1 on any content error.
 | Output | Path | Read by |
 | --- | --- | --- |
 | Web content | `packages/build/dist/data/content.json` | `apps/web` |
+| Vietnamese web content | `packages/build/dist/data/content.vi.json` | `apps/web` (`/vi/`) |
 | MCP index (lessons, checks, checklists, picker data, level titles) | `packages/build/dist/data/mcp-index.json` | `apps/mcp` |
 | Skills | `plugin/skills/` (wiped and rewritten each build) | agents |
 
@@ -93,6 +94,25 @@ label when it is `"draft"`:
 }
 ```
 
+## Vietnamese content (for apps/web, decision 0007)
+
+```ts
+import type { WebContentVi } from "@vibe-to-prod/build";
+import vi from "@vibe-to-prod/build/content.vi.json" with { type: "json" };
+const data = vi as WebContentVi;
+```
+
+`WebContentVi` is the `WebContent` shape plus `headings`. Every entry has every English entry's
+fields and `lang: "vi" | "en"`: `"en"` means not translated yet, so the entry is the English one
+(show the "Not translated yet" note). `review` is the Vietnamese file's own (show the Vietnamese
+Draft label when `"draft"`). Lists hold the same ids in the same order as `content.json`.
+Checklists, archetype costs and the glossary already use Vietnamese text where it exists. Site
+links in section Markdown and checklist `href`s already point under `/vi/` (relative links stay
+relative). Section `heading` stays English; show `headings[heading]` (English heading →
+Vietnamese label, from `viHeadings` in `@vibe-to-prod/schema`), falling back to the heading.
+Engine reason lines in Vietnamese: pass `"vi"` as the last argument to `pick` (with this file's
+`{ archetypes, constraints }`), `taskFit` and `shipVerdict`.
+
 Glossary: there is no glossary type. Build it from `concepts` (`title` + `summary`).
 Picker and task-fit: `pick(answers, data)` from `@vibe-to-prod/engine/picker` takes `data` as is
 (it reads `archetypes` and `constraints`) and returns `best: null` when no archetype scores above
@@ -122,6 +142,13 @@ playbook it is the copy-paste version for assistants without skills, and it sits
   grade per Markdown file over `maxGrade` = 9, any sentence over `maxWords` = 25) and `linkErrors`
   (body links must match a page route or be https; an id in backticks, `` `concept/secrets` ``, must exist; external links are never
   fetched). The CLI fails on them like schema errors; `lint.test.ts` runs them on real content.
+- Translations live in `src/translate.ts`: `loadTranslations` reads `content/vi/` with the same
+  `readFiles` as English, then per file `nonTextErrors` (every value outside `textFields[type]`
+  and `ownFields` equals the English file) and `sectionErrors` (same `## ` headings in order, same
+  link targets and backticked text per section, every heading has a `viHeadings` label), and the
+  cross-file rules on the merged set. `viContent` builds `content.vi.json`. Vietnamese lint:
+  `viReadingErrors` (no sentence over `maxViSyllables` = 40) and `linkErrors(items, pages, vi)`
+  against the English pages; no Flesch-Kincaid. `translate.test.ts` covers each rule.
 - The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.
 - Core skills: `explain`, `review`, `start`, `plan`, `find-tasks`, `ship-check`, `make-playbook` (`coreSkills`; a playbook can't

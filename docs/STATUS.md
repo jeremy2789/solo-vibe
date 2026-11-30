@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1.md).
+Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.2.md](V0.2.md) (earlier: [V0.1.md](V0.1.md)).
 
 ## v0.2 progress
 - Step 1 archetypes: 4 more (`marketplace`, `mobile-app`, `realtime-app`, `content-site`), 10 in
@@ -37,6 +37,15 @@ Last updated: 2026-11-30. Plan: [PLAN.md](PLAN.md); release plan: [V0.1.md](V0.1
   Engine: `shipVerdict` (pure core `ship-check-core.ts`): Not yet / Go, after these fixes / Go.
   Plugin: `ship-check` ("Can I launch?") runs its own copy of the scanner, asks before going
   online, and passes the answers to `vibe-ship.js`. MCP: read-only `get_checklist` (6 tools).
+
+- Step 4 Vietnamese (decision 0007): the whole website at `/vi/…` with a language switcher (URL
+  only, nothing stored). 116 content files in `content/vi/`, agent-translated, all `review: draft`,
+  terms unified in the word list (docs/CONTENT_STYLE.md). The build checks every non-text value,
+  heading, link, backticked text and code fence against English; Vietnamese sentences are capped at
+  40 syllables. `content.vi.json` falls back to English per item. Engine reason lines in Vietnamese
+  (same results). Plugin and MCP stay English. Start-again button on each checklist.
+- Release prep: 0.2.0 (MCP changeset and CHANGELOG, plugin manifests, docs/releases/0.2.0.md).
+  Expert-review issue drafts in docs/expert-review.md, waiting for the user's approval.
 
 ## v0.1 progress
 - M1 content model and engine: done and committed, including the tech-lead fix round, decision

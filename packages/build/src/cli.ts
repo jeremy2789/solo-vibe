@@ -3,15 +3,25 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile, draftFiles, loadContent, staleFiles } from "./index.js";
-import { linkErrors, readingErrors } from "./lint.js";
+import { linkErrors, readingErrors, viReadingErrors } from "./lint.js";
+import { loadTranslations, viContent } from "./translate.js";
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkg, "../..");
 
 const { items, errors: schemaErrors } = loadContent(join(root, "content"));
+const vi = loadTranslations(join(root, "content"), items);
 // Links in content must match a web page; the page files are the list of routes.
 const pages = readdirSync(join(root, "apps/web/src/pages"), { recursive: true, encoding: "utf8" }).filter((p) => p.endsWith(".astro")).map((p) => p.replaceAll("\\", "/"));
-const errors = [...schemaErrors, ...linkErrors(items, pages), ...readingErrors(items)];
+const errors = [
+  ...schemaErrors,
+  ...linkErrors(items, pages),
+  ...readingErrors(items),
+  // Vietnamese links use the English targets (the build adds /vi/), so they resolve against the English pages.
+  ...vi.errors,
+  ...linkErrors(items, pages, vi.items),
+  ...viReadingErrors(vi.items),
+];
 if (errors.length > 0) {
   console.error(`Content has ${errors.length} error(s):\n${errors.map((e) => `  ${e}`).join("\n")}`);
   process.exit(1);
@@ -41,6 +51,7 @@ const write = (path: string, text: string) => {
   writeFileSync(path, text);
 };
 write(join(pkg, "dist/data/content.json"), `${JSON.stringify(out.web, null, 2)}\n`);
+write(join(pkg, "dist/data/content.vi.json"), `${JSON.stringify(viContent(items, vi.items), null, 2)}\n`);
 write(join(pkg, "dist/data/mcp-index.json"), `${JSON.stringify(out.mcp)}\n`);
 
 const skillsDir = join(root, "plugin/skills");
@@ -48,4 +59,5 @@ rmSync(skillsDir, { recursive: true, force: true });
 for (const [path, text] of Object.entries(out.skills)) write(join(skillsDir, path), text);
 
 console.log(`Built ${items.length} content files and ${Object.keys(out.skills).length} skill files.`);
+console.log(`${vi.items.length} Vietnamese translations; ${draftFiles(vi.items).length} still draft.`);
 console.log(`${draftFiles(items).length} files still draft (review: draft). Only a person marks a file reviewed.`);

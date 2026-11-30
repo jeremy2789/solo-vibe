@@ -194,6 +194,120 @@ There is no glossary file: the glossary is built from concept card titles and su
   opened, so check them by hand. An id written in backticks, such as `concept/secrets`, must
   exist (ids in plain prose are not checked).
 
+## Translations (Vietnamese)
+
+The site has a Vietnamese version at `/vi/` (decision 0007). Each Vietnamese file translates one
+English file. The plugin and the MCP server stay English, so only translate files in `content/`.
+
+### Steps
+
+1. Copy the English file to the same path under `content/vi/`, with the same file name:
+   `content/concepts/secrets.md` becomes `content/vi/concepts/secrets.md`. The picker rules go
+   to `content/vi/picker-rules.yaml`.
+2. Translate the text fields (list below) and every line of body prose, the "Tell your agent"
+   prompt included. Leave everything else exactly as it is.
+3. Set `review: draft` and `last_reviewed` to today. Never write `reviewed`: only a Vietnamese
+   speaker who checked the file changes that.
+4. Run `pnpm build`. It names the file and the field if a kept value changed.
+
+### Text fields you translate
+
+Only these frontmatter fields (`[]` means every entry of the list). Keep the number of entries.
+
+| Type | Text fields |
+| --- | --- |
+| concept | `title`, `summary` |
+| check | `title` |
+| stage | `title`, `question`, `output` |
+| decision | `title`, `question`, `options[].name`, `options[].good_for`, `options[].watch_out`, `criteria[]`, `safe_default`, `revisit_when[]` |
+| archetype | `title`, `summary`, `example`, `match[].because`, `outgrow_signals[]`, `stack_tiers.<tier>.summary`, `stack_tiers.<tier>.parts[].what` |
+| playbook | `title`, `summary`, `role`, `task`, `inputs[]`, `tools_needed[]`, `time_saved` |
+| domain | `title`, `summary`, `roles[]`, `tasks[].task`, `data_cautions[]` |
+| level | `title`, `what_it_is`, `good_for`, `example`, `risks[]` |
+| checklist | `title`, `summary`, `when`, `items[].ask` |
+| picker-rules.yaml | `constraints[].label`, `constraints[].because` |
+
+### What you keep exactly as in English
+
+- Every other frontmatter value: `id`, `stage`, `level`, `severity`, `order`, `points`,
+  `ladder_level`, `frequency`, `minutes`, `monthly_cost`, `when`, `detect`, `concept`,
+  `related`, `concepts`, `decisions`, `checklist`, `entry_for`, `domain`, `playbook`, `items[].id`,
+  `expert_reviewer`, every `vendor/…` id, every URL and every key name.
+- The `## ` headings, in English and in the same order. The site shows a Vietnamese label for
+  each one. A new heading needs a label in `viHeadings` (`packages/schema`) first.
+- Every link target: write `[danh sách kiểm tra](/checklists/pre-launch)`, never `/vi/…`. Translate
+  the link text, keep the target. The build points the link at the Vietnamese page.
+- Every text in backticks, such as `` `.env` `` or `` `concept/secrets` ``. In the "Tell your
+  agent" prompt, keep commands and file names (`git rm --cached .env`, `.gitignore`) as written.
+- Markers the AI writes, such as `[CHECK: …]`. Translate only the words after the colon:
+  `[CHECK: date]` becomes `[CHECK: ngày]`. A marker inside backticks stays as written.
+
+### How to write
+
+1. **Plain everyday Vietnamese, grade-8 feel.** Write as you would explain it to a friend who
+   runs a small shop. Short sentences, one idea each. No Sino-Vietnamese word where a common
+   word works ("dùng", not "sử dụng" when both fit; "giúp", not "hỗ trợ").
+2. **Say "bạn".** Talk to the reader as "bạn"; in prompts the reader speaks as "tôi" to the
+   agent, which is "bạn". Active voice.
+3. **Explain a technical term once, in brackets.** Plain Vietnamese first, the English term in
+   brackets the first time on the page: "thông tin bí mật (secret)", "biến môi trường
+   (environment variable)". After that, use the Vietnamese words only.
+4. **No brand names in prose**, as in English (rule 7). Product names live only as vendor ids.
+   Open tools the English text names, such as Git or an `npm` command, stay as they are.
+5. **Meaning over words.** Translate what the sentence means, not word by word. Keep every fact,
+   number and warning; add nothing.
+6. **Sentence limit.** No sentence over 40 syllables (count the space-separated words). The
+   build fails on a longer one and shows it. Grade level is checked in English only.
+7. **Keep `summary` under 200 characters**, as in English. Save files as UTF-8 with composed
+   accents (NFC), which is what normal Vietnamese keyboards type.
+8. **Titles.** Write the title in Vietnamese. Where the English title has a term in brackets,
+   keep that English term in brackets after the Vietnamese: "Nơi ứng dụng của bạn chạy
+   (hosting)". Add one only for a word the reader will meet in tools, such as migration or
+   dependency. Otherwise no brackets.
+
+### Words to use
+
+Use the same Vietnamese word for the same idea on every page.
+
+| English | Vietnamese |
+| --- | --- |
+| secret, API key, token | thông tin bí mật (secret), khóa API (API key), mã truy cập (token) |
+| environment variable | biến môi trường (environment variable) |
+| host, hosting | dịch vụ chạy ứng dụng (host) |
+| code host, repo | nơi lưu code, kho code (repo) |
+| database | cơ sở dữ liệu (database) |
+| deploy, live app | đưa lên mạng (deploy), ứng dụng đang chạy thật |
+| launch, ship | ra mắt |
+| agent | trợ lý AI (agent) |
+| chat assistant | trợ lý chat |
+| playbook | quy trình mẫu (playbook) |
+| AI ladder, level | thang AI, bậc (an AI level is never "cấp" or "mức") |
+| level names | exactly the `title` of each `content/vi/levels/` file: Hỏi, Giúp việc với tệp của bạn, Quy trình mẫu, Trợ lý AI tự làm việc, Trợ lý AI chạy theo lịch, Làm một công cụ (lower case mid-sentence: "bậc 2 trên thang AI (giúp việc với tệp của bạn)") |
+| checklist | danh sách kiểm tra |
+| critical, high, medium, low | nghiêm trọng, cao, trung bình, thấp |
+| sign in, authentication | đăng nhập, xác thực đăng nhập (authentication) |
+| authorization | phân quyền (authorization) |
+| backup, restore | sao lưu (backup), khôi phục (restore) |
+| rotate a key | đổi khóa (rotate) |
+| commit | lưu vào git (commit) |
+| framework | khung (framework) |
+| managed service | dịch vụ có sẵn (managed service) |
+| system shape, stack tier | hình dạng hệ thống, mức công nghệ |
+| stage | giai đoạn |
+| privacy policy, privacy notice | chính sách quyền riêng tư (privacy policy). The English uses both for the same page, so use one term |
+| dependency, package | gói phần mềm (dependency), then gói; dev dependency: gói chỉ dùng lúc dựng ứng dụng (dev dependency) |
+| migration | bản thay đổi cơ sở dữ liệu (migration), then bản thay đổi. A folder name such as "thư mục migrations" stays |
+| schema | cấu trúc cơ sở dữ liệu (schema), then cấu trúc |
+| environment | môi trường (environment) |
+| staging, test copy | bản chạy thử (staging) or (test copy), as the English says |
+| production, live app | bản đang chạy thật (production), ứng dụng đang chạy thật; a live or test database, key or email is "thật" or "thử" |
+| test, testing | bài kiểm thử (test), kiểm thử |
+| API route | đường dẫn API (API route) |
+| row-level security | bảo mật theo dòng (row-level security) |
+| runbook | sổ tay xử lý sự cố (runbook) |
+| server, log | máy chủ (server), nhật ký (log) |
+| Build track (level 6) | phần Xây dựng sản phẩm, the site's "Build something" label |
+
 ## Before you open a pull request
 
 - Run `pnpm build`. It fails with the file name and the reason if something is wrong,

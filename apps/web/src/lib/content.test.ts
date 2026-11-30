@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { promptOf, render, safeHref, shortName } from "./content";
+import { dataFor, headingOf, isTell, langAttr, promptOf, render, safeHref, shortName, untranslated } from "./content";
 
 const a = (md: string) => render(md);
 
@@ -46,4 +46,28 @@ describe("promptOf", () => {
 it("shortName cuts at ' ('", () => {
 	expect(shortName("Backups (the safety net)")).toBe("Backups");
 	expect(shortName("Plain")).toBe("Plain");
+});
+
+describe("Vietnamese loader", () => {
+	it("serves content.vi.json on Vietnamese pages, same ids in the same order as English", () => {
+		const ids = (l: "en" | "vi") => dataFor(l).concepts.map((c) => c.id);
+		expect(ids("vi")).toEqual(ids("en"));
+		expect(dataFor("vi").concepts.every((c) => ["vi", "en"].includes((c as { lang?: string }).lang ?? ""))).toBe(true);
+	});
+	it("flags only English items on a Vietnamese page", () => {
+		expect(untranslated("vi", { lang: "en" })).toBe(true);
+		expect(untranslated("vi", {})).toBe(true);
+		expect(untranslated("vi", { lang: "vi" })).toBe(false);
+		expect(untranslated("en", { lang: "en" })).toBe(false);
+		expect(langAttr("vi", { lang: "en" })).toBe("en");
+		expect(langAttr("vi", { lang: "vi" })).toBeUndefined();
+	});
+	it("matches the Tell your agent heading, which stays English in the data", () => {
+		expect(isTell("Tell your agent")).toBe(true);
+		expect(isTell("Other")).toBe(false);
+	});
+	it("shows a heading as is in English and when no label is known", () => {
+		expect(headingOf("en", "Why it matters")).toBe("Why it matters");
+		expect(headingOf("vi", "A heading nobody mapped")).toBe("A heading nobody mapped");
+	});
 });

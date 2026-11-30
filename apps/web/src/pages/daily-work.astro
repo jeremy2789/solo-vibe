@@ -2,40 +2,49 @@
 import Base from "../layouts/Base.astro";
 import DraftLabel from "../components/DraftLabel.astro";
 import Next from "../components/Next.astro";
-import { data, slug } from "../lib/content";
-const levelOf = (n: number) => data.levels.find((l) => l.order === n)?.title ?? "";
+import { dict, l, localeOf } from "../i18n";
+import { dataFor, langAttr, slug } from "../lib/content";
+const locale = localeOf(Astro.url);
+const t = dict(locale).dailyWork;
+const data = dataFor(locale);
+const levelOf = (n: number) => data.levels.find((x) => x.order === n)?.title ?? "";
 const groups = data.domains.map((d) => ({ d, items: data.playbooks.filter((p) => p.domain === d.id) }));
+const first = data.playbooks[0];
 ---
-<Base title="Make my daily work easier with AI | Vibe to Prod">
-	<h1 class="mt-6 text-4xl">Make my daily work easier with AI</h1>
-	<p class="mt-4 text-muted">Step-by-step playbooks for one task each. AI drafts. You decide.</p>
-	<a href="/start/work" class="mt-6 block min-h-12 rounded-xl border-2 border-accent bg-tint p-4 no-underline hover:brightness-95">
-		<span class="font-semibold text-ink">Not sure where to start? Find my tasks</span>
-		<span class="block text-muted">Tick what you repeat each week. We show the best 3 to hand over.</span>
+<Base title={`${t.title} | Vibe to Prod`}>
+	<h1 class="mt-6 text-4xl">{t.title}</h1>
+	<p class="mt-4 text-muted">{t.lead}</p>
+	<a href={l(locale, "/start/work")} class="mt-6 block min-h-12 rounded-xl border-2 border-accent bg-tint p-4 no-underline hover:brightness-95">
+		<span class="font-semibold text-ink">{t.pathTitle}</span>
+		<span class="block text-muted">{t.pathNote}</span>
 	</a>
 	{groups.map(({ d, items }) => (
 		<section class="mt-10" aria-labelledby={`d-${slug(d.id)}`}>
-			<h2 id={`d-${slug(d.id)}`} class="text-2xl">{d.title}</h2>
-			<p class="mt-1 text-muted">{d.summary}</p>
+			<div lang={langAttr(locale, d)}>
+				<h2 id={`d-${slug(d.id)}`} class="text-2xl">{d.title}</h2>
+				<p class="mt-1 text-muted">{d.summary}</p>
+			</div>
 			<ul class="mt-4 grid gap-4">
 				{items.map((p) => (
 					<li>
-						<a href={`/playbooks/${slug(p.id)}`} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
-							<span class="font-semibold text-ink">{p.title}</span>
-							<DraftLabel review={p.review} tag />
-							<span class="block text-muted">{p.summary}</span>
-							<span class="block text-muted">AI level: {levelOf(p.ladder_level)} (step {p.ladder_level} of 6). Time saved: {p.time_saved}</span>
+						<a href={l(locale, `/playbooks/${slug(p.id)}`)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+							<span lang={langAttr(locale, p)}>
+								<span class="font-semibold text-ink">{p.title}</span>
+								<DraftLabel review={p.review} tag />
+								<span class="block text-muted">{p.summary}</span>
+							</span>
+							<span class="block text-muted">{t.level(levelOf(p.ladder_level), p.ladder_level, p.time_saved)}</span>
 						</a>
 					</li>
 				))}
 			</ul>
 		</section>
 	))}
-	<p class="mt-8 text-muted">More playbooks are coming soon.</p>
+	<p class="mt-8 text-muted">{t.soon}</p>
 	<Next links={[
-		{ href: "/start/work", label: "Find the best tasks to hand over", note: "A short quiz about your own work." },
-		{ href: "/start/work/map", label: "See your full job map", note: "Every task you ticked, grouped by what to hand over first." },
-		{ href: "/ai-ladder", label: "Learn the 6 levels of AI help", note: "Know how much to hand over." },
-		...(data.playbooks[0] ? [{ href: `/playbooks/${slug(data.playbooks[0].id)}`, label: `Try the first playbook: ${data.playbooks[0].title}`, note: data.playbooks[0].summary }] : []),
+		{ href: "/start/work", ...t.next.tasks },
+		{ href: "/start/work/map", ...t.next.map },
+		{ href: "/ai-ladder", ...t.next.ladder },
+		...(first ? [{ href: `/playbooks/${slug(first.id)}`, label: t.next.first(first.title), note: first.summary }] : []),
 	]} />
 </Base>

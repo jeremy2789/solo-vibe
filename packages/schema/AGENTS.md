@@ -9,6 +9,9 @@
   so a typo in a question or answer fails the build.
 - `parseContent(raw)` picks the schema from the `id` prefix, then checks the body's `## `
   sections against `requiredSections` (exact names, exact order, none empty).
+- Translations (decision 0007) use the same schemas. `langs`/`Lang` and `viHeadings` (the
+  Vietnamese label for every fixed `## ` heading) live here; a new heading in English content
+  needs a label (a build test checks).
 - Changing a schema or the required sections changes the content format: update
   docs/CONTENT_STYLE.md, the content files and a decision record in the same change.
 - Every schema keeps one valid and one invalid fixture in `src/index.test.ts`.

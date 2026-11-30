@@ -2,36 +2,44 @@
 import Base from "../../layouts/Base.astro";
 import DraftLabel from "../../components/DraftLabel.astro";
 import LinkCard from "../../components/LinkCard.astro";
+import NotTranslated from "../../components/NotTranslated.astro";
 import Next from "../../components/Next.astro";
 import ProgressScript from "../../components/ProgressScript.astro";
-import { data, render, shortName, slug } from "../../lib/content";
+import { dict, localeOf } from "../../i18n";
+import { bySlug, data as english, dataFor, langAttr, render, shortName, slug, untranslated } from "../../lib/content";
 
-export function getStaticPaths() {
-	return data.stages.map((s) => ({ params: { slug: slug(s.id) }, props: { s } }));
-}
-const { s } = Astro.props;
+// Same slugs in every language; each route renders the item from its own language.
+export const getStaticPaths = () => english.stages.map((x) => ({ params: { slug: slug(x.id) } }));
+const locale = localeOf(Astro.url);
+const s = bySlug(dataFor(locale).stages, Astro.params.slug);
+const T = dict(locale);
+const t = T.stage;
+const data = dataFor(locale);
 const lessons = s.concepts.map((id) => data.concepts.find((c) => c.id === id)).filter((c) => c !== undefined);
 const checks = s.checklist.map((id) => data.checks.find((c) => c.id === id)).filter((c) => c !== undefined);
 const decisions = s.decisions.map((id) => data.decisions.find((c) => c.id === id)).filter((c) => c !== undefined);
 const nextStage = data.stages.find((x) => x.order === s.order + 1);
 const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
 ---
-<Base title={`${s.title}: stage ${s.order} | Vibe to Prod`} description={s.question}>
+<Base title={`${t.title(s.title, s.order)} | Vibe to Prod`} description={s.question}>
+	<NotTranslated show={untranslated(locale, s)} />
 	<article class="mt-6">
-		<p class="text-muted">Stage {s.order} of {data.stages.length}</p>
-		<h1 class="text-4xl">{s.title}</h1>
-		<DraftLabel review={s.review} />
-		<p class="mt-4 text-2xl font-semibold">{s.question}</p>
-		{s.sections.map((x) => <div class="prose mt-4" set:html={render(x.markdown)} />)}
+		<p class="text-muted">{t.count(s.order, data.stages.length)}</p>
+		<div lang={langAttr(locale, s)}>
+			<h1 class="text-4xl">{s.title}</h1>
+			<DraftLabel review={s.review} />
+			<p class="mt-4 text-2xl font-semibold">{s.question}</p>
+			{s.sections.map((x) => <div class="prose mt-4" set:html={render(x.markdown)} />)}
+		</div>
 
 		<section class="mt-10" aria-labelledby="lessons-h" data-stage-ids={[...s.concepts, ...s.checklist].join(" ")}>
-			<h2 id="lessons-h" class="text-2xl">Lessons</h2>
-			<p class="mt-1 text-muted">Read one, then tick it. <span data-stage-count></span></p>
+			<h2 id="lessons-h" class="text-2xl">{t.lessons}</h2>
+			<p class="mt-1 text-muted">{t.lessonsHelp} <span data-stage-count></span></p>
 			<ul class="mt-4 grid gap-3">
 				{lessons.map((c) => (
 					<li class="flex items-start gap-3">
-						<input type="checkbox" id={`p-${slug(c.id)}`} data-progress-id={c.id} hidden class={box} aria-label={`Done: ${shortName(c.title)}`} />
-						<div class="flex-1"><LinkCard href={`/concepts/${slug(c.id)}`} title={c.title} review={c.review}><span class="block text-muted">{c.summary}</span></LinkCard></div>
+						<input type="checkbox" id={`p-${slug(c.id)}`} data-progress-id={c.id} hidden class={box} aria-label={T.common.done(shortName(c.title))} />
+						<div class="flex-1" lang={langAttr(locale, c)}><LinkCard href={`/concepts/${slug(c.id)}`} title={c.title} review={c.review}><span class="block text-muted">{c.summary}</span></LinkCard></div>
 					</li>
 				))}
 			</ul>
@@ -39,36 +47,36 @@ const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
 
 		{decisions.length > 0 && (
 			<section class="mt-10" aria-labelledby="dec-h">
-				<h2 id="dec-h" class="text-2xl">Decide</h2>
+				<h2 id="dec-h" class="text-2xl">{t.decide}</h2>
 				<ul class="mt-4 grid gap-3">
-					{decisions.map((d) => <li class="rounded-xl border-2 border-line bg-card p-4"><span class="font-semibold">{d.title}</span><DraftLabel review={d.review} tag /><span class="block text-muted">{d.question}</span><span class="block">Safe default: {d.safe_default}</span></li>)}
+					{decisions.map((d) => <li class="rounded-xl border-2 border-line bg-card p-4"><span lang={langAttr(locale, d)}><span class="font-semibold">{d.title}</span><DraftLabel review={d.review} tag /><span class="block text-muted">{d.question}</span><span class="block">{t.safeDefault} {d.safe_default}</span></span></li>)}
 				</ul>
 			</section>
 		)}
 
 		{checks.length > 0 && (
 			<section class="mt-10" aria-labelledby="chk-h">
-				<h2 id="chk-h" class="text-2xl">Checklist</h2>
+				<h2 id="chk-h" class="text-2xl">{t.checklist}</h2>
 				<ul class="mt-4 grid gap-3">
 					{checks.map((c) => (
 						<li class="flex items-start gap-3">
-							<input type="checkbox" data-progress-id={c.id} hidden class={box} aria-label={`Done: ${c.title}`} />
-							<div class="flex-1"><LinkCard href={`/checks/${slug(c.id)}`} title={c.title} review={c.review} /></div>
+							<input type="checkbox" data-progress-id={c.id} hidden class={box} aria-label={T.common.done(c.title)} />
+							<div class="flex-1" lang={langAttr(locale, c)}><LinkCard href={`/checks/${slug(c.id)}`} title={c.title} review={c.review} /></div>
 						</li>
 					))}
 				</ul>
 			</section>
 		)}
 
-		<section class="mt-10" aria-labelledby="out-h">
-			<h2 id="out-h" class="text-2xl">What you end up with</h2>
+		<section class="mt-10" aria-labelledby="out-h" lang={langAttr(locale, s)}>
+			<h2 id="out-h" class="text-2xl">{t.output}</h2>
 			<p class="mt-2">{s.output}</p>
 		</section>
 	</article>
 	<ProgressScript />
 	<Next links={[
-		...(nextStage ? [{ href: `/stages/${slug(nextStage.id)}`, label: `Next stage: ${nextStage.title}`, note: nextStage.question }] : []),
-		...(s.id === "stage/ship" ? [{ href: "/checklists/pre-launch", label: "Run the launch checklist", note: "Tick each item before real people use your app." }] : []),
-		{ href: "/journey", label: "Back to the journey map" },
+		...(nextStage ? [{ href: `/stages/${slug(nextStage.id)}`, label: t.next.stage(nextStage.title), note: nextStage.question }] : []),
+		...(s.id === "stage/ship" ? [{ href: "/checklists/pre-launch", ...t.next.launch }] : []),
+		{ href: "/journey", ...t.next.journey },
 	]} />
 </Base>

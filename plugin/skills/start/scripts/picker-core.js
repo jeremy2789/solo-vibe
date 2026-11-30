@@ -9,30 +9,43 @@ export function fires(when, answers) {
         return (Array.isArray(answer) ? answer : [answer]).some((a) => values.includes(a));
     });
 }
-function score(a, answers) {
+// Reason lines per language. `because` and `label` come from content in the same language.
+const phrases = {
+    en: {
+        fits: (b) => `Fits because ${b}.`,
+        fitsLess: (b) => `Fits less well because ${b}.`,
+        suggest: (l, b) => `We suggest ${l} because ${b}.`,
+    },
+    vi: {
+        fits: (b) => `Phù hợp vì ${b}.`,
+        fitsLess: (b) => `Kém phù hợp hơn vì ${b}.`,
+        suggest: (l, b) => `Chúng tôi gợi ý ${l} vì ${b}.`,
+    },
+};
+function score(a, answers, lang) {
     // Stable sort keeps content order among rules with the same weight.
     const hit = a.match.filter((r) => fires(r.when, answers)).sort((x, y) => Math.abs(y.points) - Math.abs(x.points));
     return {
         id: a.id,
         title: a.title,
         score: hit.reduce((sum, r) => sum + r.points, 0),
-        reasons: hit.map((r) => `${r.points > 0 ? "Fits" : "Fits less well"} because ${r.because}.`),
+        reasons: hit.map((r) => (r.points > 0 ? phrases[lang].fits(r.because) : phrases[lang].fitsLess(r.because))),
     };
 }
-/** `pick` without the Zod check: the caller has already validated `answers`. */
-export function pickChecked(a, data) {
+/** `pick` without the Zod check: the caller has already validated `answers`. `lang` only changes the reason lines. */
+export function pickChecked(a, data, lang = "en") {
     if (data.archetypes.length === 0)
         throw new Error("pick needs at least one archetype");
     const order = new Map(data.archetypes.map((x) => [x.id, x.order]));
     const ranked = data.archetypes
-        .map((x) => score(x, a))
+        .map((x) => score(x, a, lang))
         .sort((x, y) => y.score - x.score || (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
     const constraints = new Map();
     for (const r of data.constraints) {
         if (!fires(r.when, a))
             continue;
         const c = constraints.get(r.id) ?? { id: r.id, label: r.label, reasons: [] };
-        const reason = `We suggest ${r.label} because ${r.because}.`;
+        const reason = phrases[lang].suggest(r.label, r.because);
         if (!c.reasons.includes(reason))
             c.reasons.push(reason);
         constraints.set(r.id, c);
