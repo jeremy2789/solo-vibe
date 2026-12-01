@@ -22,11 +22,15 @@ The Vibe to Prod agent plugin. One skills folder, thin manifests for each agent 
 - `plugin.json`: Agent Plugins 1.0 manifest.
 - `.claude-plugin/plugin.json`: Claude Code manifest. The repo-root `.claude-plugin/marketplace.json`
   lists this folder, so `claude plugin marketplace add jeremy2789/solo-vibe` works.
-- No MCP entry in the manifests until `@vibe-to-prod/mcp` is published to npm. Then add it back
-  (`npx -y @vibe-to-prod/mcp`) to `.claude-plugin/plugin.json` and a new `mcp.json`. Until then, build it
-  locally and point your MCP client at `node apps/mcp/dist/index.js`.
+- MCP: `.claude-plugin/plugin.json` starts the read-only server with `npx -y @vibe-to-prod/mcp@<version>`,
+  pinned to the plugin's own version so a later npm publish can't change what you run (a test keeps the
+  two in step). The Agent Plugins 1.0 manifest has no MCP field: in other agents, add the server from
+  apps/mcp/README.md, or use the hosted endpoint.
 - Versions: Changesets bumps only `package.json` files. On each release, set `version` in both
-  manifests by hand to match `apps/mcp/package.json`.
+  manifests and the `mcpServers` pin in `.claude-plugin/plugin.json` by hand to match
+  `apps/mcp/package.json` (a test checks all of them). The marketplace serves this folder from
+  `main`, so a version bump pushed to `main` is a plugin release: publish `@vibe-to-prod/mcp@X` to
+  npm first, then push the bump.
 
 Install in Claude Code: `/plugin install vibe-to-prod --marketplace jeremy2789/solo-vibe`.
 Try it locally: `pnpm build`, then `claude --plugin-dir ./plugin`.

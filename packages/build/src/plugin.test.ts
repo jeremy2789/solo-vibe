@@ -216,8 +216,14 @@ describe("generated plugin script: node vibe-maintain.js", () => {
 });
 
 describe("plugin manifests", () => {
+  const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
+
+  it("start the MCP server pinned to the same version", () => {
+    const { version } = json("apps/mcp/package.json");
+    expect(json("plugin/.claude-plugin/plugin.json").mcpServers).toEqual({ "vibe-to-prod": { command: "npx", args: ["-y", `@vibe-to-prod/mcp@${version}`] } });
+  });
+
   it("carry the same version as apps/mcp/package.json", () => {
-    const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
     const { version } = json("apps/mcp/package.json");
     expect([json("plugin/.claude-plugin/plugin.json").version, json("plugin/plugin.json").version, json(".claude-plugin/marketplace.json").metadata.version]).toEqual([version, version, version]);
   });

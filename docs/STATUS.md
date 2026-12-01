@@ -37,7 +37,7 @@ Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.3.md](V0.3
   per-page `<meta>` with Astro's script and style hashes (`security.csp`), other headers in
   `public/_headers`, 404 page in both languages. CI job `deploy-web` deploys like `deploy-mcp`:
   push to `main` after `check`, only when the site changes, waiting for approval in the
-  `cloudflare` environment. Not deployed yet: the first deploy needs the user's approval. The
+  `cloudflare` environment. Live since 2026-12-01 (first deploy approved by the user). The
   review, ship-check and maintain reports now give the Health check address.
 
 ## v0.2 progress
@@ -160,7 +160,7 @@ Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.3.md](V0.3
 - `packages/build`: content to web JSON, MCP index and generated skills (`explain`, `review`,
   2 playbooks).
 - `plugin/`: Agent Plugins and Claude Code manifests; marketplace file at the repo root. The MCP
-  server entry is out of the manifests until `@vibe-to-prod/mcp` is published to npm.
+  server entry was out of the manifests until `@vibe-to-prod/mcp` was published to npm (done in 0.3.0).
 - `apps/mcp`: read-only MCP server with `search_lessons`, `get_check`, `list_checks` (M4 adds
   `run_picker` and `task_fit`).
 - `templates/AGENTS.md`: rules file the `start` skill will write.
@@ -171,10 +171,10 @@ Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.3.md](V0.3
 
 ## Next
 - Test the 2 playbooks as skills in ChatGPT and Claude.
-- npm: `@vibe-to-prod/mcp` 0.1.0 is bundled (esbuild puts engine and schema inside it; a test
-  runs the packed tarball in an empty folder, offline); publishing needs the npm scope
-  `@vibe-to-prod` reserved (user). After publishing, add the MCP entry back to the plugin
-  manifests (`npx -y @vibe-to-prod/mcp`).
+- npm: done. `@vibe-to-prod/mcp` 0.3.0 is published (npm org `vibe-to-prod`, staged publish
+  approved by the user, 2026-12-01). The Claude Code manifest starts it with
+  `npx -y @vibe-to-prod/mcp@<plugin version>`; a test keeps the pin in step. Release order is in
+  plugin/README.md "Versions": publish to npm before pushing the version bump to `main`.
 - Release 0.1.0: versions bumped and release notes ready in [releases/0.1.0.md](releases/0.1.0.md);
   the git tag and GitHub release are the user's step.
 - Turn on GitHub private vulnerability reporting; set a private Code of Conduct contact.

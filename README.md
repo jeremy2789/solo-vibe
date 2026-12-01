@@ -21,7 +21,8 @@ Website: https://vibe-to-prod.jeremy2789.workers.dev (English; Vietnamese at `/v
   your AI helper still sends what it reads to its AI company, and `review`, `ship-check` and `maintain` ask
   before going online.
 - **MCP server.** Read-only lookups for any MCP client: lessons, checks, checklists, the picker,
-  task fit.
+  task fit. Run it with `npx -y @vibe-to-prod/mcp`, or use the hosted endpoint
+  (https://vibe-to-prod-mcp.jeremy2789.workers.dev/mcp). The Claude Code plugin starts it for you.
 
 One knowledge base in `content/` feeds the website, the plugin and the MCP server, so they always
 give the same answer. All content is still a draft that no person has checked yet.

@@ -14,5 +14,14 @@
     "security",
     "playbooks",
     "vibe-coding"
-  ]
+  ],
+  "mcpServers": {
+    "vibe-to-prod": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@vibe-to-prod/mcp@0.3.0"
+      ]
+    }
+  }
 }
