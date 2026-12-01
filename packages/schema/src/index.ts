@@ -1,6 +1,9 @@
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
+// No `new Function` probe: the site's CSP allows no eval, and the data is small enough without the fast path.
+z.config({ jitless: true });
+
 const slug = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const ref = (type: string) =>
   z.string().regex(new RegExp(`^${type}/${slug}$`), `must look like "${type}/some-name"`);

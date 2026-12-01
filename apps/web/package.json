@@ -9,7 +9,8 @@
     "check": "astro check",
     "typecheck": "astro check",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
-    "test": "vitest run src"
+    "test": "vitest run src",
+    "deploy:site": "wrangler deploy"
   },
   "dependencies": {
     "@astrojs/react": "5.0.7",
@@ -32,6 +33,7 @@
     "@types/react-dom": "19.3.0",
     "pagefind": "1.6.0",
     "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.169.1"
   }
 }

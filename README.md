@@ -4,6 +4,8 @@
 software with AI agents but never trained as developers, and for anyone who wants AI to take
 over parts of their daily work safely.
 
+Website: https://vibe-to-prod.jeremy2789.workers.dev (English; Vietnamese at `/vi`).
+
 ## What it does
 
 - **Build track.** Start Here asks a few questions about your idea and gives you first steps and

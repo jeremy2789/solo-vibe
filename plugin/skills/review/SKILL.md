@@ -38,7 +38,7 @@ people use the app." Ask the user what data the app handles if you can't tell.
 
 No findings: say which checks you ran, by title only (no ids), and that it found nothing they cover.
 
-Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website."
+Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website: https://vibe-to-prod.jeremy2789.workers.dev/health"
 
 End every report with: "This review is education, not a security audit or legal advice."
 

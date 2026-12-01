@@ -1,17 +1,17 @@
 # Graph Report - solo-vibe  (2026-12-01)
 
 ## Corpus Check
-- 656 files · ~297,946 words
+- 658 files · ~299,159 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 33 file(s) not represented in the graph (top: (none) 22, .example 4, .css 2)
+- Unclassified: 35 file(s) not represented in the graph (top: (none) 23, .example 4, .jsonc 2)
 
 ## Summary
-- 4272 nodes · 4900 edges · 549 communities (428 shown, 121 thin omitted)
+- 4292 nodes · 4938 edges · 557 communities (436 shown, 121 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 67 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7c798a18`
+- Built from commit: `3c10e2d4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -70,7 +70,7 @@
 - picker.ts
 - clean-app/db.js
 - leaky-app/db.js
-- review/scripts/vibe-scan.js
+- team-log.test.ts
 - Call notes to a CRM update
 - pnpm-workspace.yaml
 - web/package.json
@@ -277,7 +277,7 @@
 - v0.2 plan (in progress)
 - m5.spec.ts
 - 0003: Picker and task-fit are rules over content data
-- team-log.test.ts
+- health.ts
 - Sort expenses into categories
 - Vibe to Prod 0.1.0
 - db
@@ -335,8 +335,8 @@
 - ship-check/scripts/scan.js
 - scan.js
 - Evals
-- 0006: Checklists and the ship check
-- ship-check/scripts/vibe-scan.js
+- Status
+- l
 - Contributing
 - The AI ladder: 6 levels
 - No backups, or a restore never tested
@@ -523,7 +523,7 @@
 - vi/domains/small-business-and-retail.md
 - vi/domains/teaching-and-training.md
 - worker.test.ts
-- Translations (Vietnamese)
+- concepts/[slug].astro
 - Consent note
 - Destructive database change without a migration
 - Bringing in a developer (developer handoff)
@@ -547,11 +547,19 @@
 - Templates: README.md and docs/ARCHITECTURE.md
 - Monthly upkeep
 - maintain/scripts/package.json
+- Monthly check-up
+- WorkMap.tsx
+- stories/[slug].astro
+- journey.astro
+- Teams.tsx
+- astro.config.mjs
+- ship-check/scripts/vibe-scan.js
+- Ship check
 
 ## God Nodes (most connected - your core abstractions)
-1. `dict` - 42 edges
+1. `dict` - 43 edges
 2. `slug()` - 40 edges
-3. `localeOf()` - 31 edges
+3. `localeOf()` - 32 edges
 4. `l()` - 29 edges
 5. `langAttr()` - 26 edges
 6. `dataFor()` - 23 edges
@@ -561,21 +569,21 @@
 10. `Content style guide` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Vietnamese (decision 0007)` --references--> `health()`  [INFERRED]
+  apps/web/AGENTS.md → packages/engine/src/health.ts
+- `apps/mcp` --references--> `pick()`  [INFERRED]
+  apps/mcp/AGENTS.md → packages/engine/src/picker.ts
 - `Vietnamese (decision 0007)` --references--> `pick()`  [INFERRED]
   apps/web/AGENTS.md → packages/engine/src/picker.ts
 - `Decision` --references--> `pick()`  [INFERRED]
   docs/decisions/0003-picker-and-task-fit.md → packages/engine/src/picker.ts
 - `Decision` --references--> `pick()`  [INFERRED]
   docs/decisions/0007-vietnamese.md → packages/engine/src/picker.ts
-- `v0.1 progress` --references--> `pick()`  [INFERRED]
-  docs/STATUS.md → packages/engine/src/picker.ts
-- `Vietnamese (decision 0007)` --references--> `shipVerdict()`  [INFERRED]
-  apps/web/AGENTS.md → packages/engine/src/ship-check.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (549 total, 121 thin omitted)
+## Communities (557 total, 121 thin omitted)
 
 ### Community 0 - "Development plan: idea-to-production guide for vibe coders"
 Cohesion: 0.10
@@ -598,8 +606,8 @@ Cohesion: 0.10
 Nodes (24): devDependencies, @biomejs/biome@2.6.9, @changesets/cli@3.1.0, turbo@2.11.13, @types/node@^22.0.0, typescript@7.0.2, vitest@5.1.2, engines (+16 more)
 
 ### Community 5 - "mcp/package.json"
-Cohesion: 0.06
-Nodes (40): pkg, bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, yaml@2.9.1, zod@4.6.7, description (+32 more)
+Cohesion: 0.05
+Nodes (42): pkg, bin, vibe-to-prod-mcp, dependencies, @modelcontextprotocol/sdk@1.32.2, yaml@2.9.1, zod@4.6.7, description (+34 more)
 
 ### Community 6 - "Blog post to newsletter"
 Cohesion: 0.17
@@ -607,7 +615,7 @@ Nodes (11): Blog post to newsletter, Data rules, How to run this playbook, Last 
 
 ### Community 7 - "steps"
 Cohesion: 0.05
-Nodes (44): runs-on, steps, cancel-in-progress, group, concurrency, environment, if, needs (+36 more)
+Nodes (53): if, outputs, permissions, runs-on, steps, runs-on, steps, cancel-in-progress (+45 more)
 
 ### Community 8 - "schema/package.json"
 Cohesion: 0.12
@@ -766,20 +774,20 @@ Cohesion: 0.18
 Nodes (20): index, { version }, createServer(), json(), readOnly, connect(), checkTaskFit(), count() (+12 more)
 
 ### Community 51 - "picker.ts"
-Cohesion: 0.18
-Nodes (14): apps/mcp, Props, ArchetypeMatch, Constraint, fires(), phrases, pickChecked(), PickerData (+6 more)
+Cohesion: 0.20
+Nodes (15): Props, ArchetypeMatch, Constraint, fires(), phrases, pickChecked(), PickerData, PickerResult (+7 more)
 
-### Community 54 - "review/scripts/vibe-scan.js"
-Cohesion: 0.28
-Nodes (7): hasGitAbove(), readRepo(), skipDirs, data, findings, root, snapshot
+### Community 54 - "team-log.test.ts"
+Cohesion: 0.21
+Nodes (19): Vietnamese (decision 0007), v0.3 progress, packages/engine, checkedLog(), isLogEntry(), LogEntry, maxEntries, maxMinutes (+11 more)
 
 ### Community 55 - "Call notes to a CRM update"
 Cohesion: 0.17
 Nodes (11): Call notes to a CRM update, Data rules, How to run this playbook, Last step: human check, Output format, Review checklist, Safety, Steps (+3 more)
 
 ### Community 61 - "web/package.json"
-Cohesion: 0.14
-Nodes (14): devDependencies, @astrojs/check@0.9.12, pagefind@1.6.0, @playwright/test@1.65.1, @types/react@19.3.3, @types/react-dom@19.3.0, typescript@5.9.3, vitest@5.1.2 (+6 more)
+Cohesion: 0.13
+Nodes (15): devDependencies, @astrojs/check@0.9.12, pagefind@1.6.0, @types/react@19.3.3, @types/react-dom@19.3.0, typescript@5.9.3, vitest@5.1.2, wrangler@4.169.1 (+7 more)
 
 ### Community 62 - "maintain/scripts/vibe-scan.js"
 Cohesion: 0.28
@@ -814,11 +822,11 @@ Cohesion: 0.50
 Nodes (3): name, private, type
 
 ### Community 72 - "scan.test.ts"
-Cohesion: 0.14
-Nodes (14): cases, data, root, gitignoreRules(), scanRepo(), data, fake, only() (+6 more)
+Cohesion: 0.16
+Nodes (19): Budget, Finding, gitignoreRules(), IgnoreRule, isIgnored(), scanRepo(), ScriptedCheck, scriptedChecks (+11 more)
 
 ### Community 73 - "schema/src/index.ts"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (41): Decision, packages/schema, base, Check, ChecklistItem, Concept, ContentError, ContentItem (+33 more)
 
 ### Community 74 - "when"
@@ -826,12 +834,12 @@ Cohesion: 0.10
 Nodes (19): constraints, because, id, label, when, last_reviewed, review, ai (+11 more)
 
 ### Community 76 - "start.ts"
-Cohesion: 0.09
-Nodes (51): clientDict(), Locale, Arch, BuilderStart(), Stage, Props, Props, Card() (+43 more)
+Cohesion: 0.12
+Nodes (38): clientDict(), Arch, BuilderStart(), Stage, Card(), Choice(), CopyLine(), Draft() (+30 more)
 
 ### Community 77 - "Content style guide"
-Cohesion: 0.12
-Nodes (17): AI level (`content/levels/`), Archetype (`content/archetypes/`), Automatic checks, Before you open a pull request, Check (`content/checks/`), Checklist (`content/checklists/`), Concept card (`content/concepts/`), Content style guide (+9 more)
+Cohesion: 0.09
+Nodes (23): AI level (`content/levels/`), Archetype (`content/archetypes/`), Automatic checks, Before you open a pull request, Check (`content/checks/`), Checklist (`content/checklists/`), Concept card (`content/concepts/`), Content style guide (+15 more)
 
 ### Community 78 - "find-tasks/scripts/script-input.js"
 Cohesion: 0.16
@@ -850,8 +858,8 @@ Cohesion: 0.33
 Nodes (6): dependencies, pino@^9.0.0, name, private, type, pino
 
 ### Community 82 - "i18n/index.ts"
-Cohesion: 0.08
-Nodes (31): Props, t, Props, locale, Props, t, en, paths() (+23 more)
+Cohesion: 0.09
+Nodes (27): Props, t, Props, locale, Props, t, en, paths() (+19 more)
 
 ### Community 83 - "untested-auth-app/package.json"
 Cohesion: 0.33
@@ -1318,8 +1326,8 @@ Cohesion: 0.50
 Nodes (3): production, adapter, url
 
 ### Community 238 - "task-fit-core.ts"
-Cohesion: 0.18
-Nodes (16): capWhy, highTimeMinutes, LadderLevel, levelSlugs, Quadrant, quadrantOrder, rankTasks(), reason (+8 more)
+Cohesion: 0.16
+Nodes (16): apps/mcp, capWhy, highTimeMinutes, LadderLevel, levelSlugs, Quadrant, quadrantOrder, rankTasks() (+8 more)
 
 ### Community 239 - "The 8 stages"
 Cohesion: 0.18
@@ -1362,8 +1370,8 @@ Cohesion: 0.33
 Nodes (5): AI levels, Find tasks, Quadrants, Safety, Steps
 
 ### Community 249 - "dependencies"
-Cohesion: 0.10
-Nodes (27): dependencies, astro@6.4.8, @astrojs/react@5.0.7, marked@18.3.0, react@19.3.1, react-dom@19.3.1, tailwindcss@4.3.5, @tailwindcss/vite@4.3.5 (+19 more)
+Cohesion: 0.13
+Nodes (21): dependencies, marked@18.3.0, react@19.3.1, react-dom@19.3.1, tailwindcss@4.3.5, @vibe-to-prod/build@workspace:*, @vibe-to-prod/engine@workspace:*, @vibe-to-prod/schema@workspace:* (+13 more)
 
 ### Community 250 - "Domains, starter tasks and playbooks"
 Cohesion: 0.20
@@ -1374,32 +1382,32 @@ Cohesion: 0.40
 Nodes (4): Output format, Plan, Safety, Steps
 
 ### Community 259 - "site.spec.ts"
-Cohesion: 0.14
-Nodes (10): data, Item, paths, allPaths, data, Item, pages, @axe-core/playwright@4.14.1 (+2 more)
+Cohesion: 0.12
+Nodes (11): data, Item, paths, allPaths, data, Item, pages, @axe-core/playwright@4.14.1 (+3 more)
 
 ### Community 260 - "script-input.ts"
-Cohesion: 0.22
-Nodes (14): Allowed, checkAnswers(), checkShipAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf() (+6 more)
+Cohesion: 0.20
+Nodes (15): Allowed, checkAnswers(), checkShipAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf() (+7 more)
 
 ### Community 261 - "Results"
 Cohesion: 0.20
 Nodes (9): AI pilot, 2026-12-01 (not the release gate), Other, Ranked suggested fixes (not made), Results, Task 1: find where to start, Task 2: pick a design for your own idea, Task 3: ask "Where did I go wrong?" then paste into /health, Task 4: Work track (+1 more)
 
 ### Community 262 - "scripts"
-Cohesion: 0.29
-Nodes (7): scripts, build, check, dev, test, test:e2e, typecheck
+Cohesion: 0.25
+Nodes (8): scripts, build, check, deploy:site, dev, test, test:e2e, typecheck
 
 ### Community 263 - "stages/[slug].astro"
-Cohesion: 0.12
-Nodes (14): boxes, count(), done, read(), t, checks, data, decisions (+6 more)
+Cohesion: 0.08
+Nodes (25): Props, t, bySlug(), data, dataFor(), a, getStaticPaths(), locale (+17 more)
 
 ### Community 264 - "i18n.spec.ts"
 Cohesion: 0.18
 Nodes (7): Content, dataDir, dynamicPaths, en, Item, staticPaths, viUrl
 
 ### Community 265 - "slug"
-Cohesion: 0.10
-Nodes (30): l(), langAttr(), shortName(), slug(), data, locale, terms, checks (+22 more)
+Cohesion: 0.14
+Nodes (16): slug(), archetypes, data, locale, pickerData, stages, data, domains (+8 more)
 
 ### Community 266 - "g-clean-data/package.json"
 Cohesion: 0.18
@@ -1437,9 +1445,9 @@ Nodes (12): bigDom, btn(), data, hydrated(), junk, levelTitles, paths, quadHeads
 Cohesion: 0.33
 Nodes (5): 0003: Picker and task-fit are rules over content data, Approved by the tech lead (2026-11-30), Question, Revisit when, Trade-offs
 
-### Community 275 - "team-log.test.ts"
-Cohesion: 0.06
-Nodes (58): apps/web, Vietnamese (decision 0007), Check, Concept, HealthCheck(), Story, Domain, id() (+50 more)
+### Community 275 - "health.ts"
+Cohesion: 0.10
+Nodes (27): Check, Concept, HealthCheck(), Story, btn, 0008: Health score and failure stories, Decision, Question (+19 more)
 
 ### Community 276 - "Sort expenses into categories"
 Cohesion: 0.17
@@ -1466,8 +1474,8 @@ Cohesion: 0.28
 Nodes (8): dependencies, pg@^8.12.0, @sentry/node@^8.0.0, pg, @sentry/node, name, private, version
 
 ### Community 282 - "ship-check.ts"
-Cohesion: 0.17
-Nodes (17): short(), blocks(), phrases, reason(), severities, ShipItem, ShipResult, ShipResultItem (+9 more)
+Cohesion: 0.14
+Nodes (20): short(), blocks(), phrases, reason(), severities, ShipItem, ShipResult, ShipResultItem (+12 more)
 
 ### Community 283 - "updates"
 Cohesion: 0.29
@@ -1610,28 +1618,28 @@ Cohesion: 0.24
 Nodes (14): checkAnswers(), checkShipAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf(), run() (+6 more)
 
 ### Community 333 - "scan.test.ts"
-Cohesion: 0.13
-Nodes (19): hasGitAbove(), readRepo(), skipDirs, Budget, Finding, IgnoreRule, isIgnored(), RepoFile (+11 more)
+Cohesion: 0.12
+Nodes (13): cases, data, root, hasGitAbove(), readRepo(), skipDirs, RepoFile, RepoSnapshot (+5 more)
 
 ### Community 334 - "ship-check/scripts/scan.js"
 Cohesion: 0.31
 Nodes (9): gitignoreRules(), isIgnored(), scanRepo(), scriptedChecks, secretPatterns, segmentMatch(), usesPackage(), wildcard() (+1 more)
 
 ### Community 335 - "scan.js"
-Cohesion: 0.31
-Nodes (9): gitignoreRules(), isIgnored(), scanRepo(), scriptedChecks, secretPatterns, segmentMatch(), usesPackage(), wildcard() (+1 more)
+Cohesion: 0.15
+Nodes (16): hasGitAbove(), readRepo(), skipDirs, gitignoreRules(), isIgnored(), scanRepo(), scriptedChecks, secretPatterns (+8 more)
 
 ### Community 336 - "Evals"
 Cohesion: 0.50
 Nodes (3): Evals, Guidance checks (live, manual), v0.1 gate (2026-11-30)
 
-### Community 337 - "0006: Checklists and the ship check"
+### Community 337 - "Status"
 Cohesion: 0.15
 Nodes (12): 0006: Checklists and the ship check, Decision, Question, Revisit when, Trade-offs, Done, Known limits, Next (+4 more)
 
-### Community 338 - "ship-check/scripts/vibe-scan.js"
-Cohesion: 0.27
-Nodes (7): hasGitAbove(), readRepo(), skipDirs, data, findings, root, snapshot
+### Community 338 - "l"
+Cohesion: 0.18
+Nodes (14): l(), langAttr(), shortName(), data, groups, locale, data, locale (+6 more)
 
 ### Community 339 - "Contributing"
 Cohesion: 0.40
@@ -2006,16 +2014,16 @@ Cohesion: 0.40
 Nodes (4): How to fix, Tell your agent, What's wrong, Why it matters
 
 ### Community 444 - "content.ts"
-Cohesion: 0.04
-Nodes (66): paras, Props, t, Props, t, bySlug(), conceptByCheck(), data (+58 more)
+Cohesion: 0.08
+Nodes (32): conceptByCheck(), esc(), headingOf(), isTell(), Langed, md, promptOf(), render() (+24 more)
 
 ### Community 445 - "maintain/scripts/script-input.js"
-Cohesion: 0.10
-Nodes (25): verdict(), checkAnswers(), checkShipAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf() (+17 more)
+Cohesion: 0.24
+Nodes (14): checkAnswers(), checkShipAnswers(), checkTask(), isObject(), jsonArg(), listOf(), oneOf(), run() (+6 more)
 
 ### Community 475 - "Base.astro"
 Cohesion: 0.14
-Nodes (13): otherLocale(), switchPath(), alt(), btn, cur(), full, links, locale (+5 more)
+Nodes (12): switchPath(), alt(), btn, cur(), full, links, locale, on() (+4 more)
 
 ### Community 476 - "0007: Vietnamese"
 Cohesion: 0.40
@@ -2194,12 +2202,12 @@ Cohesion: 0.15
 Nodes (8): Content, data, dataDir, Item, leakStory, nextHeading, paths, report
 
 ### Community 524 - "worker.test.ts"
-Cohesion: 0.38
+Cohesion: 0.36
 Nodes (3): app, post(), rpc()
 
-### Community 525 - "Translations (Vietnamese)"
-Cohesion: 0.33
-Nodes (6): How to write, Steps, Text fields you translate, Translations (Vietnamese), What you keep exactly as in English, Words to use
+### Community 525 - "concepts/[slug].astro"
+Cohesion: 0.15
+Nodes (11): paras, Props, t, c, checks, data, getStaticPaths(), locale (+3 more)
 
 ### Community 526 - "Consent note"
 Cohesion: 0.50
@@ -2289,25 +2297,57 @@ Nodes (3): docs/ARCHITECTURE.md, README.md, Templates: README.md and docs/ARCHIT
 Cohesion: 0.50
 Nodes (3): In plain words, Items, Monthly upkeep
 
+### Community 549 - "Monthly check-up"
+Cohesion: 0.40
+Nodes (4): Monthly check-up, Safety, Steps, What the result means
+
+### Community 550 - "WorkMap.tsx"
+Cohesion: 0.14
+Nodes (13): apps/web, Hosting and security headers, Locale, Props, Props, Domain, Level, order (+5 more)
+
+### Community 551 - "stories/[slug].astro"
+Cohesion: 0.18
+Nodes (10): checks, concepts, d, getStaticPaths(), locale, next, others, prompt (+2 more)
+
+### Community 552 - "journey.astro"
+Cohesion: 0.22
+Nodes (7): boxes, count(), done, read(), t, data, locale
+
+### Community 553 - "Teams.tsx"
+Cohesion: 0.24
+Nodes (12): Domain, id(), load(), Playbook, Prompt(), save(), Teams(), today() (+4 more)
+
+### Community 554 - "astro.config.mjs"
+Cohesion: 0.22
+Nodes (6): astro@6.4.8, @astrojs/react@5.0.7, @tailwindcss/vite@4.3.5, astro, @astrojs/react, @tailwindcss/vite
+
+### Community 555 - "ship-check/scripts/vibe-scan.js"
+Cohesion: 0.28
+Nodes (7): hasGitAbove(), readRepo(), skipDirs, data, findings, root, snapshot
+
+### Community 556 - "Ship check"
+Cohesion: 0.40
+Nodes (4): How the verdict works, Safety, Ship check, Steps
+
 ## Knowledge Gaps
 - **8 isolated node(s):** `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict`, `clean-tested-app`, `./tsconfig.json` (+3 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3122 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3130 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **121 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Status` connect `0006: Checklists and the ship check` to `team-log.test.ts`, `Contributing`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `Status` connect `Status` to `Contributing`, `team-log.test.ts`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **What connects `./tsconfig.json`, `../../tsconfig.base.json`, `astro/tsconfigs/strict` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Development plan: idea-to-production guide for vibe coders` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `v0.1 progress` connect `0006: Checklists and the ship check` to `picker.ts`, `task-fit-core.ts`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `v0.1 progress` connect `Status` to `picker.ts`, `task-fit-core.ts`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `when` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `v0.3 progress` connect `team-log.test.ts` to `0006: Checklists and the ship check`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+- **Why does `taskFit()` connect `task-fit-core.ts` to `WorkMap.tsx`, `schema/src/index.ts`, `start.ts`, `Status`, `tools.ts`, `team-log.test.ts`, `ship-check.ts`, `0007: Vietnamese`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `clean-vite-spa/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08994708994708994 - nodes in this community are weakly interconnected._

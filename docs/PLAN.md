@@ -302,7 +302,7 @@ A TypeScript monorepo with a static-first website and no backend in v0.x: cheap 
 | Monorepo | pnpm workspaces + Turborepo, Changesets for versions | One install, shared types, automated releases |
 | Website | Astro with React islands, Tailwind; Starlight for the card library | Content-first and fast; interactive only where needed (Start Here, map, picker) |
 | Search | Pagefind | Static index, no server |
-| Hosting | Cloudflare Pages (free tier); Workers with Hono for a hosted MCP endpoint in v0.2 | Near-zero cost for an open-source project; a stack you are already moving to |
+| Hosting | Cloudflare Workers static assets for the website (free tier); Workers with Hono for a hosted MCP endpoint in v0.2 | Near-zero cost for an open-source project; a stack you are already moving to. Workers static assets instead of Pages: the one deploy token (Workers Scripts, Edit) covers both, and Pages would need another permission |
 | User state | Browser storage for progress; requirement profile encoded in a shareable URL | No accounts and no personal data to protect in v0.x |
 | Engine | Pure TypeScript functions for picker rules and the check runner | The web, the MCP server and plugin scripts give the same answer |
 | MCP server | Official TypeScript MCP SDK, stdio via `npx`, Streamable HTTP when hosted | Works locally in any MCP client |

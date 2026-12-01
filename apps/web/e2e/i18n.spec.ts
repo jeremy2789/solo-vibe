@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
+import { siteUrl } from "@vibe-to-prod/build";
 
 const dataDir = new URL("../../../packages/build/dist/data/", import.meta.url);
 type Item = { id: string; title: string; review?: string; lang?: string };
@@ -19,7 +20,7 @@ const dynamicPaths = [
 	`/archetypes/${slugOf(en.archetypes[0].id)}`,
 	`/checklists/${slugOf(en.checklists[0].id)}`,
 ];
-const viPath = (p: string) => (p === "/" ? "/vi/" : `/vi${p}`);
+const viPath = (p: string) => (p === "/" ? "/vi" : `/vi${p}`);
 
 /** The language link lives in the nav; on phones it sits behind the Menu button. */
 async function switcher(page: Page, name: "English" | "Tiếng Việt") {
@@ -36,8 +37,12 @@ for (const p of [...staticPaths, ...dynamicPaths]) {
 		await expect(page.locator("html")).toHaveAttribute("lang", "vi");
 		await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 		await expect(page.locator("main h2").last()).toHaveText("Bước tiếp theo");
-		await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", p === "/" ? "/" : new RegExp(`^${p}/?$`));
-		await expect(page.locator('link[rel="alternate"][hreflang="vi"]')).toHaveAttribute("href", new RegExp(`^${viPath(p)}$|^${viPath(p)}/$`));
+		// Alternates and canonical are absolute (astro.config.mjs `site`), without a trailing slash.
+		const abs = (path: string) => `${siteUrl}${path.replace(/(.)\/$/, "$1")}`;
+		await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", abs(p));
+		await expect(page.locator('link[rel="alternate"][hreflang="vi"]')).toHaveAttribute("href", abs(viPath(p)));
+		await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", abs(p));
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", abs(viPath(p)));
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 		const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
 		expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);

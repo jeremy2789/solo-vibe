@@ -7,12 +7,15 @@ const t = dict(locale);
 const full = Astro.url.pathname.replace(/(.)\/$/, "$1");
 const path = full.replace(/^\/vi(?=\/|$)/, "") || "/"; // nav matching ignores the language prefix
 const other = otherLocale(locale);
-const alt = (to: "en" | "vi") => switchPath(Astro.url.pathname, to);
+const alt = (to: "en" | "vi") => switchPath(full, to);
+// Absolute. Paths have no trailing slash: the host serves /x/index.html at /x (wrangler.jsonc html_handling).
+const abs = (p: string) => new URL(p, Astro.site).href;
 const on = (...p: string[]) => p.some((x) => path === x || path.startsWith(x + "/"));
 const cur = (base: string, ...more: string[]) => (path === base ? "page" : on(base, ...more) ? "true" : undefined);
 const cls = "inline-flex min-h-11 items-center border-b-4 border-transparent aria-[current]:border-accent aria-[current]:font-semibold";
-interface Props { title: string; description?: string }
-const { title, description = t.site.defaultDescription } = Astro.props;
+// noindex: kept out of search engines and the site search (the 404 page).
+interface Props { title: string; description?: string; noindex?: boolean }
+const { title, description = t.site.defaultDescription, noindex = false } = Astro.props;
 ---
 <!doctype html>
 <html lang={locale}>
@@ -21,9 +24,16 @@ const { title, description = t.site.defaultDescription } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		{noindex && <meta name="robots" content="noindex" />}
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		<link rel="alternate" hreflang="en" href={alt("en")} />
-		<link rel="alternate" hreflang="vi" href={alt("vi")} />
+		{!noindex && (
+			<>
+				<link rel="canonical" href={abs(full)} />
+				<link rel="alternate" hreflang="en" href={abs(alt("en"))} />
+				<link rel="alternate" hreflang="vi" href={abs(alt("vi"))} />
+				<link rel="alternate" hreflang="x-default" href={abs(alt("en"))} />
+			</>
+		)}
 	</head>
 	<body class="flex min-h-screen flex-col">
 		<a href="#main" class="sr-only focus:not-sr-only focus:m-2 focus:inline-block focus:rounded focus:bg-card focus:p-3">{t.site.skip}</a>
@@ -62,7 +72,7 @@ const { title, description = t.site.defaultDescription } = Astro.props;
 			if (sw && location.search) sw.href += location.search;
 			for (const el of [btn, links]) el.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); btn.focus(); } });
 		</script>
-		<main id="main" data-pagefind-body class="mx-auto w-full max-w-3xl flex-1 px-4 pb-16"><slot /></main>
+		<main id="main" data-pagefind-body={noindex ? undefined : ""} class="mx-auto w-full max-w-3xl flex-1 px-4 pb-16"><slot /></main>
 		<footer class="border-t border-line">
 			<p class="mx-auto max-w-3xl px-4 py-6 text-base text-muted">
 				{t.site.footer}

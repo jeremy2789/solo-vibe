@@ -25,19 +25,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      - name: Website deploy config is valid (dry run, no token)
+        run: pnpm --filter web exec wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: false
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: pnpm --filter web test:e2e
       - name: Generated skills are up to date
         run: test -z "$(git status --porcelain -- plugin/skills)" || (git status -- plugin/skills; exit 1)
 
-  # Does this push change what the hosted MCP server serves? Plain git, no third-party action.
-  mcp-changed:
+  # Does this push change what the hosted MCP server or the website serves? Plain git, no third-party action.
+  changes:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
-      deploy: ${{ steps.diff.outputs.deploy }}
+      mcp: ${{ steps.diff.outputs.mcp }}
+      web: ${{ steps.diff.outputs.web }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -53,19 +58,20 @@ jobs:
           else
             files=ALL
           fi
-          if [ "$files" = ALL ] || echo "$files" | grep -qE '^(content/|packages/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|tsconfig\.base\.json$|apps/mcp/(src/|wrangler\.jsonc$|package\.json$|build\.mjs$|tsconfig\.json$))'; then
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-          fi
+          shared='content/|packages/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|tsconfig\.base\.json$'
+          changed() { [ "$files" = ALL ] || echo "$files" | grep -qE "^($shared|$1)"; }
+          if changed 'apps/mcp/(src/|wrangler\.jsonc$|package\.json$|build\.mjs$|tsconfig\.json$)'; then mcp=true; else mcp=false; fi
+          if changed 'apps/web/(src/|public/|astro\.config\.mjs$|wrangler\.jsonc$|package\.json$|tsconfig\.json$)'; then web=true; else web=false; fi
+          echo "mcp=$mcp" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
 
   # Hosted read-only MCP endpoint (apps/mcp/src/worker.ts). Only after check passes on a push to
   # main that changes server code or content; never on pull requests. The cloudflare environment
   # makes each deploy wait for approval; a skipped job asks for none.
   # Actions here are pinned to full commit SHAs because this job holds the Cloudflare token.
   deploy-mcp:
-    needs: [check, mcp-changed]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.mcp-changed.outputs.deploy == 'true'
+    needs: [check, changes]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.mcp == 'true'
     runs-on: ubuntu-latest
     environment: cloudflare
     permissions:
@@ -86,6 +92,37 @@ jobs:
       - run: pnpm --filter "@vibe-to-prod/mcp..." build # only the worker and its packages, not the site
       - name: Deploy worker
         run: pnpm --filter @vibe-to-prod/mcp deploy:worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: false
+
+  # The static website (apps/web) on Cloudflare Workers static assets: same rules as deploy-mcp
+  # (push to main after check, approval via the cloudflare environment, pinned SHAs, token only on
+  # the deploy step). Skipped when the push changes nothing the site serves.
+  deploy-web:
+    needs: [check, changes]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "web..." build # only the site and its packages, not the MCP worker
+      - name: Deploy site
+        run: pnpm --filter web deploy:site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

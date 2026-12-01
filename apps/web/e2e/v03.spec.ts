@@ -8,7 +8,7 @@ type Item = { id: string; title: string; checks?: string[] };
 type Content = { checks: Item[]; stories: Item[]; playbooks: Item[]; concepts: Item[] };
 const data = JSON.parse(readFileSync(new URL("content.json", dataDir), "utf8")) as Content;
 const slugOf = (id: string) => id.split("/")[1];
-const viPath = (p: string) => (p === "/" ? "/vi/" : `/vi${p}`);
+const viPath = (p: string) => (p === "/" ? "/vi" : `/vi${p}`);
 const story = data.stories[0];
 const paths = ["/health", "/stories", `/stories/${slugOf(story.id)}`, "/teams"];
 const nextHeading = { en: "What to do next", vi: "Bước tiếp theo" };

@@ -49,7 +49,7 @@ Print an id only for an item that is still open (not done or not sure); name pas
 If the app handles money, health data or children's data, add before the last line: "Get a
 professional: have a security professional review this before real people use the app."
 
-Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website."
+Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website: https://vibe-to-prod.jeremy2789.workers.dev/health"
 
 Always end with: "This is education, not a security audit."
 

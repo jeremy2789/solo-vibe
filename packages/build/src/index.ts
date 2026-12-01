@@ -29,6 +29,7 @@ import { type ChecklistEntry, resolveChecklist, skillFiles, type WebChecklist } 
 
 export type { ChecklistEntry, WebChecklist } from "./skills.js";
 export type { WebContentVi } from "./translate.js";
+export { siteUrl } from "./skills.js";
 
 export type Entry<T> = T & { sections: Section[] };
 

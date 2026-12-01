@@ -18,3 +18,5 @@ await build({
 });
 cpSync(createRequire(import.meta.url).resolve("@vibe-to-prod/build/mcp-index.json"), "dist/mcp-index.json");
 cpSync(new URL("../../LICENSE", import.meta.url), new URL("dist/LICENSE", import.meta.url));
+// mcp-index.json is built from content/, which is CC BY 4.0.
+cpSync(new URL("../../LICENSE-CONTENT", import.meta.url), new URL("dist/LICENSE-CONTENT", import.meta.url));

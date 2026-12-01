@@ -32,6 +32,13 @@ Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.3.md](V0.3
   straight to their quizzes, level labels say which fact they show, favicon, and the review,
   ship-check and maintain reports point to the Health check page. 0.3.0 is released without the
   5-tester round, by user decision (2026-12-01); the round is owed before v0.4 starts.
+- Website hosting: `apps/web` on Cloudflare Workers static assets (worker `vibe-to-prod`,
+  `apps/web/wrangler.jsonc`), address https://vibe-to-prod.jeremy2789.workers.dev. CSP as a
+  per-page `<meta>` with Astro's script and style hashes (`security.csp`), other headers in
+  `public/_headers`, 404 page in both languages. CI job `deploy-web` deploys like `deploy-mcp`:
+  push to `main` after `check`, only when the site changes, waiting for approval in the
+  `cloudflare` environment. Not deployed yet: the first deploy needs the user's approval. The
+  review, ship-check and maintain reports now give the Health check address.
 
 ## v0.2 progress
 - Step 1 archetypes: 4 more (`marketplace`, `mobile-app`, `realtime-app`, `content-site`), 10 in

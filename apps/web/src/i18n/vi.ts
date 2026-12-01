@@ -111,6 +111,14 @@ export const vi: Dict = {
 			playbooks: { label: "Xem các quy trình mẫu" },
 		},
 	},
+	notFound: {
+		title: "Không tìm thấy trang",
+		lead: "Chúng tôi không tìm thấy trang này. Đường dẫn có thể đã cũ hoặc bị gõ sai.",
+		next: {
+			home: { label: "Về trang chủ" },
+			search: { label: "Tìm trong trang" },
+		},
+	},
 	search: {
 		title: "Tìm kiếm",
 		label: "Tìm bài học, mục kiểm tra và quy trình mẫu",

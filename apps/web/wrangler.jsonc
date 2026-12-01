@@ -1,0 +1,19 @@
+// The static website on Cloudflare Workers static assets: no Worker script, only the files in dist/.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "vibe-to-prod",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./dist",
+    // Serve /x/index.html at /x, matching the site's links (no trailing slash).
+    "html_handling": "drop-trailing-slash",
+    // Unknown paths get the nearest 404.html: /vi/404.html under /vi/, else /404.html.
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  // Project rule: no telemetry.
+  "send_metrics": false,
+  // Workers Logs would store request metadata such as client IPs: keep it off.
+  "observability": { "enabled": false }
+}

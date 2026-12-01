@@ -53,6 +53,10 @@ One-time setup:
 If the first deploy fails with an authorization error, create a Worker named `vibe-to-prod-mcp`
 once in the Cloudflare dashboard, then re-run the deploy.
 
+The website deploys the same way (CI job `deploy-web`, worker `vibe-to-prod`), with the same
+environment and token. If its first deploy fails the same way, create a Worker named
+`vibe-to-prod` once.
+
 All content is still a draft that no person has checked yet.
 
 Source, docs and the agent plugin: https://github.com/jeremy2789/solo-vibe

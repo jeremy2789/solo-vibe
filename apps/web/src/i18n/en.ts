@@ -109,6 +109,14 @@ export const en = {
 			playbooks: { label: "Browse the playbooks" },
 		},
 	},
+	notFound: {
+		title: "Page not found",
+		lead: "We could not find this page. The link may be old or have a typo.",
+		next: {
+			home: { label: "Go to the home page" },
+			search: { label: "Search the site" },
+		},
+	},
 	search: {
 		title: "Search",
 		label: "Search lessons, checks and playbooks",

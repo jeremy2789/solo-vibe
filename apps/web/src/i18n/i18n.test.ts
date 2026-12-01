@@ -41,7 +41,7 @@ describe("locale paths", () => {
 	it("prefixes /vi once and leaves English alone", () => {
 		expect(l("en", "/journey")).toBe("/journey");
 		expect(l("vi", "/journey")).toBe("/vi/journey");
-		expect(l("vi", "/")).toBe("/vi/");
+		expect(l("vi", "/")).toBe("/vi");
 		expect(l("vi", "/vi/journey")).toBe("/vi/journey");
 		expect(l("vi", "https://x.dev")).toBe("https://x.dev");
 		expect(l("vi", "#top")).toBe("#top");
@@ -49,7 +49,7 @@ describe("locale paths", () => {
 	it("switches to the same page in the other language", () => {
 		expect(switchPath("/journey/", "vi")).toBe("/vi/journey/");
 		expect(switchPath("/vi/journey/", "en")).toBe("/journey/");
-		expect(switchPath("/", "vi")).toBe("/vi/");
+		expect(switchPath("/", "vi")).toBe("/vi");
 		expect(switchPath("/vi/", "en")).toBe("/");
 		expect(switchPath("/vi", "en")).toBe("/");
 	});

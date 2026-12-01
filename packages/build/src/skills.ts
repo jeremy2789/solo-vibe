@@ -9,6 +9,9 @@ const yamlString = (s: string) => JSON.stringify(s);
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 /** Every cost the plugin shows carries this note (decision 0003). */
 export const costNote = "rough range, check current prices";
+/** The hosted website (apps/web). Change it here only. */
+export const siteUrl = "https://vibe-to-prod.jeremy2789.workers.dev";
+const healthPointer = `Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website: ${siteUrl}/health"`;
 
 function skill(name: string, description: string, body: string, metadata?: Record<string, string>): string {
   const meta = metadata ? `metadata:\n${Object.entries(metadata).map(([k, v]) => `  ${k}: ${yamlString(v)}\n`).join("")}` : "";
@@ -287,7 +290,7 @@ people use the app." Ask the user what data the app handles if you can't tell.
 
 No findings: say which checks you ran, by title only (no ids), and that it found nothing they cover.
 
-Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website."
+${healthPointer}
 
 End every report with: "This review is education, not a security audit or legal advice."
 
@@ -659,7 +662,7 @@ Print an id only for an item that is still open (not done or not sure); name pas
 If the app handles money, health data or children's data, add before the last line: "Get a
 professional: have a security professional review this before real people use the app."
 
-Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website."
+${healthPointer}
 
 Always end with: "This is education, not a security audit."
 
@@ -748,7 +751,7 @@ Print an id only for an item that is still open (not done or not sure); name pas
 If the app handles money, health data or children's data, add before the last line: "Get a
 professional: have a security professional review this app once a year."
 
-Just before the last line, add: "For a rough score and next steps, paste this report into the Health check page on the Vibe to Prod website."
+${healthPointer}
 
 Always end with: "This is education, not a security audit."
 

@@ -23,6 +23,7 @@ describe("packed MCP package", () => {
     const pkgDir = join(dir, "package");
     expect(readdirSync(pkgDir)).toContain("README.md");
     expect(readdirSync(join(pkgDir, "dist"))).toContain("LICENSE");
+    expect(readdirSync(join(pkgDir, "dist"))).toContain("LICENSE-CONTENT"); // the bundled content is CC BY 4.0
 
     const manifest = readFileSync(join(pkgDir, "package.json"), "utf8");
     expect(manifest).not.toMatch(/workspace:|"private"/);

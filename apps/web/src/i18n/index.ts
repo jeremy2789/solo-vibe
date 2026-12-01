@@ -20,7 +20,7 @@ export const localeOf = (url: URL | string): Locale => {
 /** Site path for a locale. English paths stay as they are; absolute paths get the /vi prefix once. */
 export const l = (locale: Locale, path: string): string => {
 	if (locale === "en" || !path.startsWith("/") || /^\/vi(\/|$|\?|#)/.test(path)) return path;
-	return path === "/" ? "/vi/" : `/vi${path}`;
+	return path === "/" ? "/vi" : `/vi${path}`; // no trailing slash: the host redirects /vi/ to /vi
 };
 
 /** The same page in another language. */
