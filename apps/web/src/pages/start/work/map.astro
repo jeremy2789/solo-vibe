@@ -10,7 +10,7 @@ const data = dataFor(locale);
 
 const domains = data.domains.map((d) => ({ slug: slug(d.id), title: d.title, tasks: d.tasks }));
 const levels = data.levels.map((x) => ({ id: x.id, order: x.order, title: x.title }));
-const playbooks = data.playbooks.map((p) => ({ slug: slug(p.id), title: p.title, summary: p.summary, review: p.review }));
+const playbooks = data.playbooks.map((p) => ({ slug: slug(p.id), title: p.title, ladder_level: p.ladder_level, summary: p.summary, review: p.review }));
 ---
 <Base title={`${t.title} | Vibe to Prod`}>
 	<h1 class="mt-6 text-4xl">{t.title}</h1>

@@ -4,7 +4,7 @@
 - Date: 2026-12-01
 
 ## Question
-V0.3 Step 2 adds a health report (paste a `review` or `ship-check` report, get a score and next
+V0.3 Step 2 adds a health report (paste a `review`, `ship-check` or `maintain` report, get a score and next
 steps) and failure stories. How is the score worked out, where does it run, and how do we tell
 stories without passing them off as real events?
 

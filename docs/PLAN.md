@@ -359,7 +359,7 @@ Split licences so code is easy to reuse and content stays credited: MIT (or Apac
 The plugin is only useful if it catches real mistakes without crying wolf, so it is measured like a product, not reviewed by feel.
 
 - **Plugin evals.** Start with 10 small sample projects (growing to 30), each seeded with known mistakes, plus clean control projects. Run each supported agent with the plugin and score three things: detection rate, false-alarm rate, and explanation quality (plain, correct, actionable, scored by a rubric). Runs in CI before every release.
-- **Usability tests.** Every release, 5 non-technical testers in think-aloud sessions with three tasks: find where to start, pick a design for your own idea, ask your agent what you did wrong. A task fails if they need help.
+- **Usability tests.** Every release, 5 non-technical testers in think-aloud sessions with four tasks: find where to start, pick a design for your own idea, ask your agent what you did wrong (then paste its report into the health check), and find which work tasks to hand to AI. A task fails if they need help. The release passes when every task passes for at least 4 of 5 people. Kit: docs/usability/.
 - **Content review.** Engineer review for accuracy, non-technical review for clarity, an automated reading-level check in CI, and the `last_reviewed` date on every file.
 - **Dogfooding.** Build this project with the plugin installed, and fix every false alarm it raises on its own repo.
 

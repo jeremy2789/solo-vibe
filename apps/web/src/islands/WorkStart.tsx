@@ -72,7 +72,7 @@ export default function WorkStart({ locale, domains, levels, playbooks }: Props)
 						{top.map(({ name, book }) => (
 							<li key={name}>
 								{book ? (
-									<Card href={l(locale, `/playbooks/${book.slug}`)} title={book.title}><span className="block text-muted">{w.forTask} {name}</span><span className="block text-muted">{book.summary}</span>{book.review === "draft" && <Draft />}</Card>
+									<Card href={l(locale, `/playbooks/${book.slug}`)} title={book.title}><span className="block text-muted">{w.forTask} {name}</span><span className="block text-muted">{book.summary}</span><span className="block text-muted">{w.worksAs} {levels.find((x) => x.order === book.ladder_level)?.title}{w.step(book.ladder_level)}</span>{book.review === "draft" && <Draft />}</Card>
 								) : <p className="rounded-xl border-2 border-line p-4"><strong>{name}</strong><span className="block text-muted">{T.common.noPlaybook}</span></p>}
 							</li>
 						))}

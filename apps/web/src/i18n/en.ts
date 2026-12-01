@@ -6,7 +6,7 @@ export const en = {
 		mainNav: "Main",
 		defaultDescription: "Plain-language help to take your idea from prototype to a safe, working product.",
 		footer: "This site is education. It is not a security audit or legal advice. For anything high-stakes, ask a qualified person.",
-		nav: { build: "Get my path", buildSomething: "Build something", dailyWork: "Daily work", journey: "Journey", checklists: "Checklists", glossary: "Glossary", aiLadder: "AI ladder", search: "Search" },
+		nav: { build: "Get my path", buildSomething: "Build something", dailyWork: "Daily work", journey: "Journey", checklists: "Checklists", glossary: "Glossary", aiLadder: "AI ladder", health: "Health check", search: "Search" },
 	},
 	common: {
 		draft: "Draft: not yet checked by a person",
@@ -39,12 +39,11 @@ export const en = {
 	home: {
 		title: "Vibe to Prod: what brings you here?",
 		h1: "What brings you here?",
-		lead: "Pick one. You can come back and pick the other any time.",
-		build: { title: "Build something", text: "You have an idea or a prototype. Learn what to do before real people use it." },
-		work: { title: "Make my daily work easier with AI", text: "Hand a small, boring task to AI. Keep the decisions for yourself." },
-		quizHint: "Want a path made for you? Take the short quiz after you pick a door.",
+		lead: "Pick one. Each opens a few quick questions (no sign-up) and ends with your next steps. You can come back and pick the other any time.",
+		build: { browse: "Or browse the lessons first", title: "Build something", text: "You have an idea or a prototype. Learn what to do before real people use it." },
+		work: { browse: "Or browse the playbooks first", title: "Make my daily work easier with AI", text: "Hand a small, boring task to AI. Keep the decisions for yourself." },
 		next: {
-			path: { label: "Get my personal path", note: "A few quick questions, no sign-up." },
+			health: { label: "Check my project's health", note: "Already built something? Paste a report and get a rough score." },
 			journey: { label: "See the journey from idea to product" },
 			vc: { label: "Not sure? Start with saving your work", note: "A short lesson on version control. It helps whether you build or automate." },
 		},
@@ -69,7 +68,7 @@ export const en = {
 		lead: "Step-by-step playbooks for one task each. AI drafts. You decide.",
 		pathTitle: "Not sure where to start? Find my tasks",
 		pathNote: "Tick what you repeat each week. We show the best 3 to hand over.",
-		level: (title: string, n: number, time: string) => `AI level: ${title} (step ${n} of 6). Time saved: ${time}`,
+		level: (title: string, n: number, time: string) => `Works as: ${title} (step ${n} of 6). Time saved: ${time}`,
 		soon: "More playbooks are coming soon.",
 		next: {
 			tasks: { label: "Find the best tasks to hand over", note: "A short quiz about your own work." },
@@ -245,7 +244,7 @@ export const en = {
 	},
 	health: {
 		title: "Project health check",
-		lead: "Paste a report from the review or ship-check skill. You get a rough score and a list of what to fix first.",
+		lead: "Paste a report from the review, ship-check or maintain (monthly check-up) skill. You get a rough score and a list of what to fix first.",
 		label: "Your report",
 		help: "Paste the whole report. We look for check names we know and ignore the rest.",
 		button: "Check my report",
@@ -367,7 +366,8 @@ export const en = {
 	work: {
 		result: "Tasks to hand over",
 		resultLead: (domain: string, n: number) => `${domain}. ${n > 3 ? `You ticked ${n} tasks. Here are the best 3 to start with.` : "Best first."} AI drafts. You decide. Your answers are in the web address, so you can share it. They stay in your browser.`,
-		aiLevel: "AI level:",
+		aiLevel: "Highest AI level that fits this task:",
+		worksAs: "This playbook works as:",
 		step: (n: number) => ` (step ${n} of 6).`,
 		playbooksFor: "Playbooks for these tasks",
 		forTask: "For:",

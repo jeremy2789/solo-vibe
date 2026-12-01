@@ -8,7 +8,7 @@ export const vi: Dict = {
 		mainNav: "Chính",
 		defaultDescription: "Hướng dẫn bằng ngôn ngữ dễ hiểu, giúp bạn đưa ý tưởng từ bản thử nghiệm thành sản phẩm chạy ổn định và an toàn.",
 		footer: "Trang này chỉ để học hỏi. Đây không phải là kiểm toán bảo mật hay tư vấn pháp lý. Với việc quan trọng, hãy hỏi người có chuyên môn.",
-		nav: { build: "Lộ trình của tôi", buildSomething: "Xây dựng sản phẩm", dailyWork: "Việc hằng ngày", journey: "Hành trình", checklists: "Danh sách kiểm tra", glossary: "Thuật ngữ", aiLadder: "Thang AI", search: "Tìm kiếm" },
+		nav: { build: "Lộ trình của tôi", buildSomething: "Xây dựng sản phẩm", dailyWork: "Việc hằng ngày", journey: "Hành trình", checklists: "Danh sách kiểm tra", glossary: "Thuật ngữ", aiLadder: "Thang AI", health: "Kiểm tra sức khỏe", search: "Tìm kiếm" },
 	},
 	common: {
 		draft: "Bản nháp: chưa có người kiểm tra",
@@ -41,12 +41,11 @@ export const vi: Dict = {
 	home: {
 		title: "Vibe to Prod: bạn đến đây vì điều gì?",
 		h1: "Bạn đến đây vì điều gì?",
-		lead: "Hãy chọn một. Bạn có thể quay lại và chọn cái còn lại bất cứ lúc nào.",
-		build: { title: "Xây dựng sản phẩm", text: "Bạn có ý tưởng hoặc bản thử nghiệm. Hãy biết cần làm gì trước khi người dùng thật sử dụng." },
-		work: { title: "Làm việc hằng ngày nhẹ nhàng hơn với AI", text: "Giao cho AI một việc nhỏ, nhàm chán. Quyết định vẫn là của bạn." },
-		quizHint: "Muốn có lộ trình riêng cho bạn? Hãy làm bài trắc nghiệm ngắn sau khi chọn một cửa.",
+		lead: "Hãy chọn một. Mỗi cửa mở ra vài câu hỏi nhanh (không cần đăng ký) và kết thúc bằng các bước tiếp theo. Bạn có thể quay lại và chọn cái còn lại bất cứ lúc nào.",
+		build: { browse: "Hoặc xem các bài học trước", title: "Xây dựng sản phẩm", text: "Bạn có ý tưởng hoặc bản thử nghiệm. Hãy biết cần làm gì trước khi người dùng thật sử dụng." },
+		work: { browse: "Hoặc xem các quy trình mẫu trước", title: "Làm việc hằng ngày nhẹ nhàng hơn với AI", text: "Giao cho AI một việc nhỏ, nhàm chán. Quyết định vẫn là của bạn." },
 		next: {
-			path: { label: "Nhận lộ trình riêng cho tôi", note: "Vài câu hỏi nhanh, không cần đăng ký." },
+			health: { label: "Kiểm tra sức khỏe dự án", note: "Đã làm ra sản phẩm? Dán báo cáo và nhận điểm tham khảo." },
 			journey: { label: "Xem hành trình từ ý tưởng đến sản phẩm" },
 			vc: { label: "Chưa chắc? Hãy bắt đầu với việc lưu công việc của bạn", note: "Một bài học ngắn về kiểm soát phiên bản (version control). Bài này có ích dù bạn xây dựng hay tự động hóa." },
 		},
@@ -71,7 +70,7 @@ export const vi: Dict = {
 		lead: "Các quy trình mẫu từng bước, mỗi quy trình cho một việc. AI viết nháp. Bạn quyết định.",
 		pathTitle: "Chưa biết bắt đầu từ đâu? Tìm việc phù hợp cho tôi",
 		pathNote: "Đánh dấu những việc bạn lặp lại mỗi tuần. Chúng tôi chỉ ra 3 việc đáng giao cho AI nhất.",
-		level: (title, n, time) => `Bậc AI: ${title} (bậc ${n} trên 6). Thời gian tiết kiệm: ${time}`,
+		level: (title, n, time) => `Dùng ở bậc: ${title} (bậc ${n} trên 6). Thời gian tiết kiệm: ${time}`,
 		soon: "Sẽ có thêm quy trình mẫu trong thời gian tới.",
 		next: {
 			tasks: { label: "Tìm những việc nên giao cho AI nhất", note: "Một bài trắc nghiệm ngắn về công việc của bạn." },
@@ -247,7 +246,7 @@ export const vi: Dict = {
 	},
 	health: {
 		title: "Kiểm tra sức khỏe dự án",
-		lead: "Dán báo cáo từ kỹ năng review hoặc ship-check. Bạn nhận một điểm số tham khảo và danh sách việc cần sửa trước.",
+		lead: "Dán báo cáo từ kỹ năng review, ship-check hoặc maintain (kiểm tra hằng tháng). Bạn nhận một điểm số tham khảo và danh sách việc cần sửa trước.",
 		label: "Báo cáo của bạn",
 		help: "Dán cả báo cáo. Chúng tôi chỉ tìm các mục kiểm tra đã biết và bỏ qua phần còn lại.",
 		button: "Kiểm tra báo cáo của tôi",
@@ -369,7 +368,8 @@ export const vi: Dict = {
 	work: {
 		result: "Những việc nên giao cho AI",
 		resultLead: (domain, n) => `${domain}. ${n > 3 ? `Bạn đã chọn ${n} việc. Đây là 3 việc tốt nhất để bắt đầu.` : "Việc tốt nhất xếp trước."} AI viết nháp. Bạn quyết định. Các câu trả lời của bạn nằm trong địa chỉ web nên bạn có thể chia sẻ. Chúng chỉ nằm trong trình duyệt của bạn.`,
-		aiLevel: "Bậc AI:",
+		aiLevel: "Bậc AI cao nhất phù hợp với việc này:",
+		worksAs: "Quy trình mẫu này dùng ở bậc:",
 		step: (n) => ` (bậc ${n} trên 6).`,
 		playbooksFor: "Quy trình mẫu cho những việc này",
 		forTask: "Cho việc:",

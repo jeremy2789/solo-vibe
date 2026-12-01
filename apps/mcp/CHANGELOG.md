@@ -1,5 +1,11 @@
 # @vibe-to-prod/mcp
 
+## 0.3.0
+
+### Minor Changes
+
+- `search_lessons` now also finds failure stories: short examples of common mistakes, such as a leaked key or a deleted database, each with its lesson. It also finds the 10 new teaching and small business playbooks.
+
 ## 0.2.0
 
 ### Minor Changes

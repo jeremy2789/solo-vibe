@@ -5,8 +5,8 @@ import { dict, l, localeOf } from "../i18n";
 const locale = localeOf(Astro.url);
 const t = dict(locale).home;
 const choices = [
-	{ href: "/build-something", ...t.build },
-	{ href: "/daily-work", ...t.work },
+	{ href: "/start/build", hub: "/build-something", ...t.build },
+	{ href: "/start/work", hub: "/daily-work", ...t.work },
 ];
 ---
 <Base title={t.title}>
@@ -19,12 +19,12 @@ const choices = [
 					<span class="block text-2xl font-bold text-ink">{c.title}</span>
 					<span class="mt-2 block text-muted">{c.text}</span>
 				</a>
+				<a href={l(locale, c.hub)} class="mt-1 inline-flex min-h-11 items-center">{c.browse}</a>
 			</li>
 		))}
 	</ul>
-	<p class="mt-8 text-muted">{t.quizHint}</p>
 	<Next links={[
-		{ href: "/start/build", ...t.next.path },
+		{ href: "/health", ...t.next.health },
 		{ href: "/journey", ...t.next.journey },
 		{ href: "/concepts/version-control", ...t.next.vc },
 	]} />

@@ -21,6 +21,7 @@ const { title, description = t.site.defaultDescription } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="alternate" hreflang="en" href={alt("en")} />
 		<link rel="alternate" hreflang="vi" href={alt("vi")} />
 	</head>
@@ -38,6 +39,7 @@ const { title, description = t.site.defaultDescription } = Astro.props;
 					<a href={l(locale, "/checklists")} class={cls} aria-current={cur("/checklists")}>{t.site.nav.checklists}</a>
 					<a href={l(locale, "/glossary")} class={cls} aria-current={cur("/glossary")}>{t.site.nav.glossary}</a>
 					<a href={l(locale, "/ai-ladder")} class={cls} aria-current={cur("/ai-ladder")}>{t.site.nav.aiLadder}</a>
+					<a href={l(locale, "/health")} class={cls} aria-current={cur("/health")}>{t.site.nav.health}</a>
 					<a href={l(locale, "/search")} class={cls} aria-current={cur("/search")}>{t.site.nav.search}</a>
 					<a href={alt(other)} hreflang={other} lang={other} data-lang-switch class={cls}>{other === "vi" ? "Tiếng Việt" : "English"}</a>
 				</span>

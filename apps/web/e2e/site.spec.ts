@@ -18,8 +18,8 @@ const allPaths = ["/", "/build-something", "/daily-work", ...pages.map((p) => p.
 
 test("home shows the fork and each choice navigates", async ({ page }) => {
 	for (const [name, url] of [
-		["Build something", "/build-something"],
-		["Make my daily work easier with AI", "/daily-work"],
+		["Build something", "/start/build"],
+		["Make my daily work easier with AI", "/start/work"],
 	]) {
 		await page.goto("/");
 		await expect(page.getByRole("heading", { level: 1, name: "What brings you here?" })).toBeVisible();
@@ -125,3 +125,37 @@ for (const p of pages) {
 		}
 	});
 }
+
+for (const [pre, health, door1, door2] of [["", "Health check", "Build something", "Make my daily work easier with AI"], ["/vi", "Kiểm tra sức khỏe", "Xây dựng sản phẩm", "Làm việc hằng ngày nhẹ nhàng hơn với AI"]] as const) {
+	test(`pilot fixes ${pre || "en"}: nav has Health check, home has one start per door`, async ({ page }) => {
+		await page.goto(`${pre}/`);
+		const nav = page.locator("#nav-links").getByRole("link", { name: health, exact: true });
+		if (await page.locator("#menu-btn").isVisible()) await page.locator("#menu-btn").click();
+		await nav.click();
+		await expect(page).toHaveURL(`${pre}/health`);
+		await page.goto(`${pre}/`);
+		const main = page.locator("main");
+		await expect(main.getByRole("link", { name: door1 })).toHaveAttribute("href", `${pre}/start/build`);
+		await expect(main.getByRole("link", { name: door2 })).toHaveAttribute("href", `${pre}/start/work`);
+		await expect(main.getByText(/after you pick a door|sau khi chọn một cửa/)).toHaveCount(0);
+		await expect(main.locator('a[href$="/health"]')).toHaveCount(1);
+	});
+}
+
+test("pilot fixes: level labels say which fact they show", async ({ page }) => {
+	await page.goto("/daily-work");
+	await expect(page.getByText(/Works as: .+ \(step \d of 6\)/).first()).toBeVisible();
+	await expect(page.getByText("AI level:")).toHaveCount(0);
+	await page.goto("/vi/daily-work");
+	await expect(page.getByText(/Dùng ở bậc: .+ \(bậc \d trên 6\)/).first()).toBeVisible();
+});
+
+test("pilot fixes: favicon links resolve, no 404", async ({ page, request }) => {
+	const bad: string[] = [];
+	page.on("response", (r) => { if (r.status() >= 400) bad.push(r.url()); });
+	await page.goto("/");
+	const href = await page.locator('link[rel="icon"]').getAttribute("href");
+	expect((await request.get(href ?? "/none")).status()).toBe(200);
+	expect((await request.get("/favicon.ico")).status()).toBe(200);
+	expect(bad).toEqual([]);
+});

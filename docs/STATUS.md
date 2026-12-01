@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.2.md](V0.2.md) (earlier: [V0.1.md](V0.1.md)).
+Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.3.md](V0.3.md) (earlier: [V0.2.md](V0.2.md), [V0.1.md](V0.1.md)).
 
 ## v0.3 progress
 - Step 1 `maintain` ("Monthly check-up") and `handoff` ("I'm hiring a developer") skills.
@@ -14,7 +14,7 @@ Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.2.md](V0.2
   checked, MCP `search_lessons` returns them (type `story`). Engine: `health(text, data, lang?)`
   (pure core `health-core.ts`): checks found in a pasted report score from 100 (critical 40,
   high 20, medium 10, low 5, floor 0), band, next steps worst first, concepts as read next.
-  Web `/health` page and story pages still to do.
+  Web: `/health` and the story pages are live.
 - Step 3 content: `domain/teaching-and-training` and `domain/small-business-and-retail`, 5
   playbooks each (8 domains, 40 playbooks in all), English and Vietnamese, all `review: draft`,
   `expert_reviewer: null`. Learner data stays out (placeholders, teacher decides every grade);
@@ -24,7 +24,14 @@ Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.2.md](V0.2
   `TeamLogEntry`): `teamTotals` (total, per playbook most minutes first, per month newest
   first), `toCsv` (`playbook,date,minutes`) and `parseLog` for the browser-stored log. Unknown
   playbook ids, impossible dates and minutes outside 1..1440 are dropped; 10,000 entries at most.
-  Web `/teams` page still to do.
+  Web: `/teams` page is live.
+
+- Release prep 0.3.0: MCP changeset and CHANGELOG, plugin manifests and marketplace at 0.3.0,
+  docs/releases/0.3.0.md. Usability: tester kit in docs/usability/; an AI pilot walk-through ran
+  and is labelled as a pilot, not the gate. Pilot fixes: Health check in the nav, home doors go
+  straight to their quizzes, level labels say which fact they show, favicon, and the review,
+  ship-check and maintain reports point to the Health check page. 0.3.0 is released without the
+  5-tester round, by user decision (2026-12-01); the round is owed before v0.4 starts.
 
 ## v0.2 progress
 - Step 1 archetypes: 4 more (`marketplace`, `mobile-app`, `realtime-app`, `content-site`), 10 in

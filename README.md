@@ -26,8 +26,8 @@ give the same answer. All content is still a draft that no person has checked ye
 
 ## Status
 
-Version 0.2.0. Release notes: [docs/releases/0.2.0.md](docs/releases/0.2.0.md) (earlier:
-[0.1.0](docs/releases/0.1.0.md)). The website is in English and Vietnamese (`/vi/`).
+Version 0.3.0. Release notes: [docs/releases/0.3.0.md](docs/releases/0.3.0.md) (earlier:
+[0.2.0](docs/releases/0.2.0.md), [0.1.0](docs/releases/0.1.0.md)). The website is in English and Vietnamese (`/vi/`).
 Progress and known limits: [docs/STATUS.md](docs/STATUS.md). Plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## Install the plugin (Claude Code)

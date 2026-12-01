@@ -6,7 +6,7 @@ import { Card, Draft } from "./ui";
 
 interface Domain { slug: string; title: string; tasks: { task: string; frequency: string; minutes: number; playbook?: string }[] }
 interface Level { id: string; order: number; title: string }
-interface Playbook { slug: string; title: string; summary: string; review: string }
+interface Playbook { slug: string; title: string; ladder_level: number; summary: string; review: string }
 interface Props { locale: Locale; domains: Domain[]; levels: Level[]; playbooks: Playbook[] }
 
 const slugOf = (id?: string) => id?.slice(id.indexOf("/") + 1);
@@ -33,6 +33,7 @@ export default function WorkMap({ locale, domains, levels, playbooks }: Props) {
 	}
 	const { dom, tasks } = init;
 	const ranked = rankTasks(tasks.map((t) => ({ name: dom.tasks[t.i].task, book: playbooks.find((p) => p.slug === slugOf(dom.tasks[t.i].playbook)), ...taskFit({ task: dom.tasks[t.i].task, frequency: t.frequency, minutes: t.minutes, harm: t.harm, data_tools: t.tools }, locale) })));
+	const worksAs = (n: number) => <span className="block text-muted">{T.work.worksAs} {levels.find((x) => x.order === n)?.title}{T.work.step(n)}</span>;
 	const back = typeof window === "undefined" ? "" : window.location.search;
 	return (
 		<div>
@@ -53,7 +54,7 @@ export default function WorkMap({ locale, domains, levels, playbooks }: Props) {
 										<p className="mt-2" data-reason>{r.reason}</p>
 										{lv && <p className="mt-2" data-level-title><strong>{T.work.aiLevel} <a href={l(locale, `/ai-ladder#${slugOf(lv.id)}`)}>{lv.title}</a>{T.work.step(lv.order)}</strong></p>}
 										<div className="mt-3">
-											{r.book ? <Card href={l(locale, `/playbooks/${r.book.slug}`)} title={r.book.title}><span className="block text-muted">{r.book.summary}</span>{r.book.review === "draft" && <Draft />}</Card> : <p className="text-muted">{T.common.noPlaybook}</p>}
+											{r.book ? <Card href={l(locale, `/playbooks/${r.book.slug}`)} title={r.book.title}><span className="block text-muted">{r.book.summary}</span>{worksAs(r.book.ladder_level)}{r.book.review === "draft" && <Draft />}</Card> : <p className="text-muted">{T.common.noPlaybook}</p>}
 										</div>
 									</li>
 								);

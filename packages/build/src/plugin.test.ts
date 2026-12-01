@@ -240,4 +240,8 @@ describe("clean reports name no passing check id (the /health score counts every
     expect(skill("handoff")).toMatch(/Never open any `\.env\*` file except `\.env\.example`, nor\s+`\.dev\.vars`/);
     expect(skill("maintain")).toContain("Don't paste the statement or card numbers here.");
   });
+
+  it("review, ship-check and maintain point the user to the Health check page", () => {
+    for (const dir of ["review", "ship-check", "maintain"]) expect(skill(dir), dir).toContain("paste this report into the Health check page on the Vibe to Prod website");
+  });
 });

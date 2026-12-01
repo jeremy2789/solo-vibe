@@ -134,7 +134,7 @@ test("worker: pick a domain, tick 2 tasks, get reasons with titled AI levels and
 	expect(await items.count()).toBeGreaterThanOrEqual(1);
 	for (const el of await items.all()) {
 		const txt = await el.innerText();
-		const m = txt.match(/AI level: (.+?) \(step (\d) of 6\)/);
+		const m = txt.match(/Highest AI level that fits this task: (.+?) \(step (\d) of 6\)/);
 		expect(m, `titled level in: ${txt}`).toBeTruthy();
 		expect(levelTitles).toContain(m?.[1]);
 		expect(await el.locator("[data-level-title]").innerText()).not.toMatch(/\blevel \d\b/i);
@@ -444,7 +444,7 @@ test("job map: every ticked task shown, grouped, level title next to reason, pla
 	expect(quads.length).toBeGreaterThanOrEqual(2);
 	for (const q of quads) await expect(page.getByRole("heading", { level: 2, name: quadHeads[q] })).toBeVisible();
 	for (const el of await page.locator("[data-task-fit]").all()) {
-		const m = (await el.locator("[data-level-title]").innerText()).match(/AI level: (.+?) \(step (\d) of 6\)/);
+		const m = (await el.locator("[data-level-title]").innerText()).match(/Highest AI level that fits this task: (.+?) \(step (\d) of 6\)/);
 		expect(levelTitles).toContain(m?.[1]);
 		expect((await el.locator("[data-reason]").innerText()).length).toBeGreaterThan(10);
 	}
