@@ -4,7 +4,7 @@ Astro static site (Tailwind v4). Reads `@vibe-to-prod/build/content.json` and `c
 
 - Content access and Markdown rendering live in `src/lib/content.ts`. Pages never import the JSON directly.
 - Pages are generated from content; slug = id part after `/`. Never hand-write content in pages.
-- Zero client JS by default. React islands exist only for the two quizzes (`BuilderStart`, `WorkStart`, `client:only="react"`, in `src/islands/`); the copy button and progress ticks are inline scripts. Add an island only for real interactivity.
+- Zero client JS by default. React islands (`BuilderStart`, `WorkStart`, `WorkMap`, `HealthCheck`, `Teams`; `client:only="react"`, in `src/islands/`) exist only for real interactivity: the quizzes, the health report and the team page; the copy button and progress ticks are inline scripts. Add an island only for real interactivity.
 - Every page ends with "What to do next". Copy is grade 8 (docs/CONTENT_STYLE.md). Say "coming soon" for unbuilt features.
 - Accessible: semantic HTML, visible focus, AA contrast, 48px touch targets. No login, analytics, external fonts or CDNs.
 - TypeScript is pinned to 5.9 here because `astro check` does not support TS 7 yet. Revisit when it does.
@@ -15,7 +15,7 @@ Astro static site (Tailwind v4). Reads `@vibe-to-prod/build/content.json` and `c
 - Every page file is served twice: at its path and at `/vi/<path>`, by the `vi-routes` integration in
   `astro.config.mjs` (`injectRoute`). Never copy a page into a `vi/` folder.
 - A page gets its language from `localeOf(Astro.url)` and its data from `dataFor(locale)`. Islands get a
-  `locale` prop and pass it to the engine (`pick`, `taskFit`, `shipVerdict`), never translate engine text.
+  `locale` prop and pass it to the engine (`pick`, `taskFit`, `shipVerdict`, `health`, `teamTotals`/`toCsv`/`parseLog`), never translate engine text.
 - UI text lives in `src/i18n/en.ts` and `src/i18n/vi.ts` (typed: a missing Vietnamese key fails `astro check`).
   No UI string in a page or component.
 - Internal links go through `l(locale, path)`; content links in `content.vi.json` already start with `/vi/`.

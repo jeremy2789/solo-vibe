@@ -22,6 +22,7 @@ export const textFields: Record<Loaded["type"], readonly string[]> = {
   domain: ["title", "summary", "roles[]", "tasks[].task", "data_cautions[]"],
   level: ["title", "what_it_is", "good_for", "example", "risks[]"],
   checklist: ["title", "summary", "when", "items[].ask"],
+  story: ["title", "summary"],
   vendors: ["vendors[].what"],
   picker: ["constraints[].label", "constraints[].because"],
 };
@@ -161,6 +162,7 @@ export function viContent(en: Loaded[], vi: Loaded[]): WebContentVi {
     levels: w.levels.map(card),
     domains: w.domains.map(card),
     checklists: w.checklists.map((c) => ({ ...card(c), items: c.items.map((it) => ({ ...it, href: `/vi${it.href}` })) })),
+    stories: w.stories.map(card),
     vendors: w.vendors.map((v) => ({ ...v, lang: lang("vendors") })),
     constraints: w.constraints.map((c) => ({ ...c, lang: lang("picker") })),
     headings: viHeadings,

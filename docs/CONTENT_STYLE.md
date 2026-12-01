@@ -165,6 +165,28 @@ sentence: when to run it), `items`, `review`, `last_reviewed`.
 
 Body: `## In plain words`: what the list is for and how the verdict works, in a few short lines.
 
+## Story (`content/stories/`)
+
+A short failure story: what went wrong, what it cost, and how to avoid it. Frontmatter: `id`
+(`story/<name>`), `title`, `summary` (one plain sentence, under 200 characters), `checks` (at
+least one check id: the fix), `concepts` (concept ids to read next), `review`, `last_reviewed`.
+
+- **Illustrative, never a named real case.** A story is a composite of common incidents. No
+  company, person or product names, and no dates or places that point at one real event.
+  Start `summary` with "An example built from common cases, not one real event." The site
+  labels every story as an example too.
+- **No invented facts.** No statistics or exact amounts. A cost is a range a concept card already
+  backs ("a bill of thousands of dollars"), or a plain effect ("days of work by hand").
+- About 150 to 300 words. Tell it about "a builder" or "a shop owner", in the past or present
+  tense, then turn to "you" in the lesson.
+
+Sections:
+
+1. `## What happened`: the steps that led to the mistake, in plain words.
+2. `## What it cost`: money, time, data or trust, without made-up numbers.
+3. `## The lesson`: what would have stopped it, and the habit to keep.
+4. `## Tell your agent`: a prompt in quotes that checks the reader's own app for this mistake.
+
 ## Data files
 
 - `content/vendors.yaml` is the only place product names live. Each vendor has `id`
@@ -225,13 +247,14 @@ Only these frontmatter fields (`[]` means every entry of the list). Keep the num
 | domain | `title`, `summary`, `roles[]`, `tasks[].task`, `data_cautions[]` |
 | level | `title`, `what_it_is`, `good_for`, `example`, `risks[]` |
 | checklist | `title`, `summary`, `when`, `items[].ask` |
+| story | `title`, `summary` |
 | picker-rules.yaml | `constraints[].label`, `constraints[].because` |
 
 ### What you keep exactly as in English
 
 - Every other frontmatter value: `id`, `stage`, `level`, `severity`, `order`, `points`,
   `ladder_level`, `frequency`, `minutes`, `monthly_cost`, `when`, `detect`, `concept`,
-  `related`, `concepts`, `decisions`, `checklist`, `entry_for`, `domain`, `playbook`, `items[].id`,
+  `related`, `concepts`, `checks`, `decisions`, `checklist`, `entry_for`, `domain`, `playbook`, `items[].id`,
   `expert_reviewer`, every `vendor/…` id, every URL and every key name.
 - The `## ` headings, in English and in the same order. The site shows a Vietnamese label for
   each one. A new heading needs a label in `viHeadings` (`packages/schema`) first.
@@ -307,6 +330,21 @@ Use the same Vietnamese word for the same idea on every page.
 | runbook | sổ tay xử lý sự cố (runbook) |
 | server, log | máy chủ (server), nhật ký (log) |
 | Build track (level 6) | phần Xây dựng sản phẩm, the site's "Build something" label |
+| skill (saved playbook) | kỹ năng (skill) |
+| learner, student | người học (also for "student work": bài làm của người học) |
+| parent | phụ huynh |
+| grade, mark, score (for learners) | điểm, điểm số; "give a grade" is "cho điểm" |
+| lesson plan | giáo án |
+| learning goal | mục tiêu học tập |
+| quiz | bài kiểm tra ngắn (never "bài kiểm thử", which is a software test) |
+| rubric | bảng tiêu chí chấm (rubric), then bảng tiêu chí |
+| feedback (on work) | lời nhận xét |
+| placeholder (for a name) | tên thay thế (placeholder), such as Học sinh A |
+| product listing | tin đăng sản phẩm |
+| customer review | đánh giá của khách |
+| stock, reorder | hàng trong kho, đặt thêm hàng |
+| supplier | nhà cung cấp |
+| product claim | lời quảng cáo (about health, safety, origin) |
 
 ## Before you open a pull request
 

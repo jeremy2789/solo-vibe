@@ -44,7 +44,7 @@ describe("generated plugin script: node vibe-scan.js", () => {
 
 describe("plugin scripts stay dependency-free", () => {
   it("import only node: built-ins and files beside them", () => {
-    for (const dir of ["review", "start", "find-tasks", "ship-check"]) {
+    for (const dir of ["review", "start", "find-tasks", "ship-check", "maintain"]) {
       const folder = join(skills, dir, "scripts");
       for (const f of readdirSync(folder).filter((n) => n.endsWith(".js"))) {
         const text = readFileSync(join(folder, f), "utf8");
@@ -171,10 +171,73 @@ describe("generated plugin script: node vibe-ship.js", () => {
   });
 });
 
+describe("generated plugin script: node vibe-maintain.js", () => {
+  const items = mcp.checklists.find((c) => c.id === "checklist/monthly-maintenance")?.items.map(({ id, title, severity }) => ({ id, title, severity })) ?? [];
+  const all = (status: string) => Object.fromEntries(items.map((i) => [i.id, status]));
+  const one = (severity: string, status: string) => {
+    const it = items.find((i) => i.severity === severity);
+    if (!it) throw new Error(`no ${severity} item on the monthly list`);
+    return { ...all("pass"), [it.id]: status };
+  };
+
+  it("ships the same scanner as the review skill and the same go/no-go script as ship-check", () => {
+    for (const f of ["vibe-scan.js", "scan.js", "read-repo.js", "scan-data.json"]) {
+      expect(readFileSync(join(skills, "maintain/scripts", f), "utf8"), f).toBe(readFileSync(join(skills, "review/scripts", f), "utf8"));
+    }
+    for (const [mine, theirs] of [["vibe-maintain.js", "vibe-ship.js"], ["ship-check-core.js", "ship-check-core.js"], ["script-input.js", "script-input.js"]] as const) {
+      expect(readFileSync(join(skills, "maintain/scripts", mine), "utf8"), mine).toBe(readFileSync(join(skills, "ship-check/scripts", theirs), "utf8"));
+    }
+  });
+
+  it.each([
+    ["all done", all("pass"), "go"],
+    ["all unsure", all("unsure"), "go-after-fixes"],
+    ["a high fail", one("high", "fail"), "not-yet"],
+    ["a high unsure", one("high", "unsure"), "go-after-fixes"],
+    ["a medium fail", one("medium", "fail"), "go-after-fixes"],
+    ["a low unsure", one("low", "unsure"), "go-after-fixes"],
+  ])("%s: the engine's verdict and items", (_, answers, verdict) => {
+    const r = node("maintain/scripts/vibe-maintain.js", JSON.stringify(answers));
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual({ checklist: "checklist/monthly-maintenance", ...shipVerdict(answers as never, items) });
+    expect(JSON.parse(r.stdout).verdict).toBe(verdict);
+  });
+
+  it.each([
+    ["no argument", undefined, /pass the answers as one JSON argument/],
+    ["a missing item", '{"check/no-backups":"pass"}', /answer every item; missing: check\/vulnerable-dependencies/],
+    ["an item from the pre-launch list", JSON.stringify({ ...all("pass"), "check/secrets-in-repo": "pass" }), /not on this checklist: check\/secrets-in-repo/],
+  ])("refuses %s with a plain error and exit 1", (_, arg, message) => {
+    const r = node("maintain/scripts/vibe-maintain.js", arg);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toMatch(message);
+  });
+});
+
 describe("plugin manifests", () => {
   it("carry the same version as apps/mcp/package.json", () => {
     const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
     const { version } = json("apps/mcp/package.json");
     expect([json("plugin/.claude-plugin/plugin.json").version, json("plugin/plugin.json").version, json(".claude-plugin/marketplace.json").metadata.version]).toEqual([version, version, version]);
+  });
+});
+
+describe("clean reports name no passing check id (the /health score counts every known id)", () => {
+  const skill = (dir: string) => readFileSync(join(skills, dir, "SKILL.md"), "utf8");
+  const rule = "rint an id only for an item that is still open (not done or not sure); name passing items by title only, if at all.";
+
+  it("review names the checks it ran by title only", () => {
+    expect(skill("review")).toContain("No findings: say which checks you ran, by title only (no ids), and that it found nothing they cover.");
+  });
+
+  it("ship-check, maintain and handoff print ids only for open items", () => {
+    for (const dir of ["ship-check", "maintain"]) expect(skill(dir), dir).toContain(`P${rule}`);
+    expect(skill("handoff")).toContain(`In the checklist summary: p${rule}`);
+  });
+
+  it("handoff opens no secret files and maintain asks for no statement", () => {
+    expect(skill("handoff")).toMatch(/Never open any `\.env\*` file except `\.env\.example`, nor\s+`\.dev\.vars`/);
+    expect(skill("maintain")).toContain("Don't paste the statement or card numbers here.");
   });
 });

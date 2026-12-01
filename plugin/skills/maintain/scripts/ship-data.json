@@ -1,0 +1,51 @@
+{
+  "generated": "by packages/build from content/checklists/monthly-maintenance.md and content/checks; do not edit",
+  "checklist": "checklist/monthly-maintenance",
+  "statuses": [
+    "pass",
+    "fail",
+    "unsure"
+  ],
+  "items": [
+    {
+      "id": "check/vulnerable-dependencies",
+      "title": "Dependencies with known security holes",
+      "severity": "high"
+    },
+    {
+      "id": "check/no-backups",
+      "title": "No backups, or a restore never tested",
+      "severity": "high"
+    },
+    {
+      "id": "check/no-error-tracking",
+      "title": "No error tracking or logs",
+      "severity": "medium"
+    },
+    {
+      "id": "concept/domain-and-https",
+      "title": "Your web address and the padlock (domain and HTTPS)",
+      "severity": "high"
+    },
+    {
+      "id": "concept/uptime-monitoring",
+      "title": "Knowing when it is down (uptime monitoring)",
+      "severity": "medium"
+    },
+    {
+      "id": "concept/costs",
+      "title": "What it costs to run (running costs)",
+      "severity": "medium"
+    },
+    {
+      "id": "concept/dependency-updates",
+      "title": "Keeping add-ons up to date (dependency updates)",
+      "severity": "low"
+    },
+    {
+      "id": "concept/incidents",
+      "title": "When things break (incidents)",
+      "severity": "low"
+    }
+  ]
+}

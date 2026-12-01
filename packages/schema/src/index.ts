@@ -291,6 +291,34 @@ export const ShipAnswers = z.record(
   z.enum(shipStatuses),
 );
 
+// ---- Team time-saved log: one logged run of a playbook, as kept in browser storage (V0.3 Step 4).
+// Ids, real calendar dates and whole minutes only, so a CSV export never holds free text.
+export const TeamLogEntry = z.object({
+  playbook: ref("playbook"),
+  date: z.iso.date(),
+  minutes: z.number().int().min(1).max(1440),
+});
+/** The playbook ids a team log may count (from the build). */
+export const TeamPlaybooks = z.array(ref("playbook"));
+
+// A failure story: an illustrative composite of a common incident, never a named real case.
+// `checks` must name at least one check, so every story points at a fix.
+export const Story = z.strictObject({
+  id: ref("story"),
+  ...base,
+  summary: z.string().min(1).max(200),
+  checks: z.array(ref("check")).min(1),
+  concepts: z.array(ref("concept")).default([]),
+});
+
+// ---- Health score: the known checks and concepts a pasted report is matched against (our data, not the user's).
+
+/** Extra fields (title, href…) are allowed and pass through to the result. */
+export const HealthData = z.strictObject({
+  checks: z.array(z.looseObject({ id: ref("check"), severity: Severity })),
+  concepts: z.array(z.looseObject({ id: ref("concept") })),
+});
+
 export const Level = z
   .strictObject({
     id: ref("level"),
@@ -314,7 +342,9 @@ export type Domain = z.infer<typeof Domain>;
 export type Level = z.infer<typeof Level>;
 export type ChecklistItem = z.infer<typeof ChecklistItem>;
 export type Checklist = z.infer<typeof Checklist>;
+export type Story = z.infer<typeof Story>;
 export type ShipAnswers = z.infer<typeof ShipAnswers>;
+export type TeamLogEntry = z.infer<typeof TeamLogEntry>;
 export type PickerAnswers = z.infer<typeof PickerAnswers>;
 export type When = z.infer<typeof When>;
 export type MatchRule = z.infer<typeof MatchRule>;
@@ -338,7 +368,8 @@ export type ContentItem =
   | { type: "playbook"; data: Playbook; sections: Section[] }
   | { type: "domain"; data: Domain; sections: Section[] }
   | { type: "level"; data: Level; sections: Section[] }
-  | { type: "checklist"; data: Checklist; sections: Section[] };
+  | { type: "checklist"; data: Checklist; sections: Section[] }
+  | { type: "story"; data: Story; sections: Section[] };
 
 export type ContentType = ContentItem["type"];
 
@@ -356,6 +387,8 @@ export function requiredSections(item: ContentItem): string[] | null {
       return ["When to use", "Steps", "Output format", "Review checklist", "Data rules", "Tell your agent", "Last step: human check"];
     case "checklist":
       return ["In plain words"];
+    case "story":
+      return ["What happened", "What it cost", "The lesson", "Tell your agent"];
     default:
       return null;
   }
@@ -385,6 +418,9 @@ export const viHeadings: Record<string, string> = {
   "Data rules": "Quy tắc về dữ liệu",
   "Last step: human check": "Bước cuối: người kiểm tra",
   "Trade-offs": "Được và mất",
+  "What happened": "Chuyện gì đã xảy ra",
+  "What it cost": "Cái giá phải trả",
+  "The lesson": "Bài học",
 };
 
 export class ContentError extends Error {}
@@ -460,6 +496,9 @@ export function parseContent(raw: string): ContentItem {
       break;
     case "checklist":
       item = { type, data: validate(Checklist, data), sections };
+      break;
+    case "story":
+      item = { type, data: validate(Story, data), sections };
       break;
     default:
       throw new ContentError(`unknown or missing id "${id}"`);

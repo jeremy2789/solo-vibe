@@ -34,7 +34,7 @@ describe("content/vi/ (the translation step of pnpm build)", () => {
   });
 
   it("has the pilot: one file of each type, plus the picker rules", () => {
-    expect(new Set(vi.items.map((i) => i.type))).toEqual(new Set(["concept", "check", "stage", "playbook", "archetype", "level", "domain", "checklist", "decision", "picker"]));
+    expect(new Set(vi.items.map((i) => i.type))).toEqual(new Set(["concept", "check", "stage", "playbook", "archetype", "level", "domain", "checklist", "decision", "story", "picker"]));
     for (const i of vi.items) expect(i.data.review).toBe("draft");
   });
 });
@@ -179,7 +179,7 @@ describe("viContent (content.vi.json)", () => {
   it("has every English entry, tagged vi when translated and en otherwise", () => {
     for (const k of Object.keys(web) as (keyof typeof web)[]) expect(out[k].map((x) => x.id)).toEqual(web[k].map((x) => x.id));
     expect(out.concepts.find((c) => c.id === "concept/secrets")).toMatchObject({ lang: "vi", title: "Thông tin bí mật (khóa API và mật khẩu)" });
-    // Every file is translated today, so drop one to check the English fallback.
+    // Concepts are all translated today, so drop one to check the English fallback.
     const partial = viContent(items, vi.items.filter((i) => i.type === "vendors" || i.type === "picker" || i.data.id !== "concept/backups"));
     expect(partial.concepts.find((c) => c.id === "concept/backups")).toMatchObject({ lang: "en", title: web.concepts.find((c) => c.id === "concept/backups")?.title });
     expect(new Set(out.constraints.map((c) => c.lang))).toEqual(new Set(["vi"]));

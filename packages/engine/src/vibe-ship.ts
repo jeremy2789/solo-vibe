@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Usage: node vibe-ship.js '{"check/secrets-in-repo":"pass","concept/domain-and-https":"unsure"}'
-// One answer per pre-launch checklist item: pass, fail or unsure. Prints the go/no-go verdict and
+// The maintain skill ships this same file as vibe-maintain.js, with the monthly list in its ship-data.json.
+// One answer per item of the checklist in ship-data.json: pass, fail or unsure. Prints the go/no-go verdict and
 // every item (critical first) with its title, severity, status and reason, as JSON.
 // Reads only ship-data.json beside this file (our data, written by the build from content/).
 import { readFileSync } from "node:fs";

@@ -2,6 +2,30 @@
 
 Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.2.md](V0.2.md) (earlier: [V0.1.md](V0.1.md)).
 
+## v0.3 progress
+- Step 1 `maintain` ("Monthly check-up") and `handoff` ("I'm hiring a developer") skills.
+  `maintain` runs `monthly-maintenance` through its own scanner copy and `vibe-maintain.js` (the
+  ship-check script and rule, unchanged): Fix now / Fix soon / Healthy, plus a restore test and a
+  cost review. `handoff` has no script: drafts README.md, docs/ARCHITECTURE.md and setup steps
+  with the file tool, key names only, and ends with the accounts to keep in the user's name.
+- Step 2 backend (decision 0008, accepted): `Story` content type (`content/stories/`, sections
+  What happened, What it cost, The lesson, Tell your agent; at least one check each). Six draft
+  stories, each labelled an example built from common cases. Build: `web.stories`, links
+  checked, MCP `search_lessons` returns them (type `story`). Engine: `health(text, data, lang?)`
+  (pure core `health-core.ts`): checks found in a pasted report score from 100 (critical 40,
+  high 20, medium 10, low 5, floor 0), band, next steps worst first, concepts as read next.
+  Web `/health` page and story pages still to do.
+- Step 3 content: `domain/teaching-and-training` and `domain/small-business-and-retail`, 5
+  playbooks each (8 domains, 40 playbooks in all), English and Vietnamese, all `review: draft`,
+  `expert_reviewer: null`. Learner data stays out (placeholders, teacher decides every grade);
+  prices, orders, refunds and review replies stay with a person. New terms in the word list.
+- Step 2 Vietnamese: the six stories in `content/vi/stories/`, `review: draft`.
+- Step 4 backend: engine `@vibe-to-prod/engine/team-log` (pure core `team-log-core.ts`, schema
+  `TeamLogEntry`): `teamTotals` (total, per playbook most minutes first, per month newest
+  first), `toCsv` (`playbook,date,minutes`) and `parseLog` for the browser-stored log. Unknown
+  playbook ids, impossible dates and minutes outside 1..1440 are dropped; 10,000 entries at most.
+  Web `/teams` page still to do.
+
 ## v0.2 progress
 - Step 1 archetypes: 4 more (`marketplace`, `mobile-app`, `realtime-app`, `content-site`), 10 in
   all, `review: draft`. `order` renumbered so simpler shapes win ties (content site 2, after the

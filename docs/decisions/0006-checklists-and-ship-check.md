@@ -52,6 +52,7 @@ go or no-go?
 - The scanner ships twice (review and ship-check). Each copy is generated, and a test checks
   they match, so a skill installed alone still runs.
 - `ship-check` only runs the pre-launch list. The other lists are for the web and MCP for now.
+- Amended by 0008: `maintain` runs the monthly list.
 
 ## Revisit when
 Testers find the verdict too strict or too loose, or ask to run the other checklists from the

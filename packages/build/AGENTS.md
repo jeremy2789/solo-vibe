@@ -9,7 +9,7 @@ runs `tsc`, then `node dist/cli.js`, which exits 1 on any content error.
 | --- | --- | --- |
 | Web content | `packages/build/dist/data/content.json` | `apps/web` |
 | Vietnamese web content | `packages/build/dist/data/content.vi.json` | `apps/web` (`/vi/`) |
-| MCP index (lessons, checks, checklists, picker data, level titles) | `packages/build/dist/data/mcp-index.json` | `apps/mcp` |
+| MCP index (lessons incl. stories, checks, checklists, picker data, level titles) | `packages/build/dist/data/mcp-index.json` | `apps/mcp` |
 | Skills | `plugin/skills/` (wiped and rewritten each build) | agents |
 
 Do not hand-edit any of them. `dist/` is gitignored; `plugin/skills/` is committed and CI fails
@@ -90,6 +90,11 @@ label when it is `"draft"`:
   }>;  // resolved once in the build: items in file order; a check item's severity comes from its check;
        // `ask` only on concept items (concept-only until decision pages exist); href: /checks/… or /concepts/…
   vendors: Array<{ id: "vendor/stripe"; name: string; url: string; what: string }>;  // content/vendors.yaml
+  stories: Array<{   // failure stories: illustrative composites, never a named real case; label them so
+    id: "story/leaked-api-key"; title: string; review: Review; last_reviewed: string;
+    summary: string; checks: string[]; concepts: string[];  // checks: 1+ check ids; concepts: read next
+    sections: Section[];                                 // What happened, What it cost, The lesson, Tell your agent
+  }>;
   constraints: Array<{ id: string; label: string; when: When; because: string }>; // content/picker-rules.yaml
 }
 ```
@@ -119,6 +124,9 @@ Picker and task-fit: `pick(answers, data)` from `@vibe-to-prod/engine/picker` ta
 0 (show "answer more questions", not a shape); `taskFit(task)` from `@vibe-to-prod/engine/task-fit`
 returns a `levelId` that matches a `levels[].id` and a `reason` line to show as is. Show every
 cost as a "rough range, check current prices". Look up vendor ids in `vendors`.
+Health score: `health(report, { checks: data.checks, concepts: data.concepts }, lang)` from
+`@vibe-to-prod/engine/health` (entries pass through whole, so each step keeps its `title`). Run it
+in the browser only; never send, store or render the pasted report.
 
 `StageSlug` is one of `idea, requirements, system-design, setup, build, ship, operate, evolve`.
 Section `markdown` is raw Markdown (lists, tables, inline code); the web app renders it.
@@ -132,11 +140,11 @@ playbook it is the copy-paste version for assistants without skills, and it sits
 - Keep `compile()` pure; file I/O stays in `loadContent` and `cli.ts`.
 - Per-file rules (schema, folder matches type, id matches file name, so ids are unique) live in
   `loadContent`; it also reads the two YAML data files `content/vendors.yaml` and
-  `content/picker-rules.yaml`. Cross-file rules (links resolve, including playbook domains, stage
+  `content/picker-rules.yaml`. Cross-file rules (links resolve, including playbook domains, story checks and concepts, stage
   decisions and every `vendor/…` id; a starter task's `playbook` is in the same domain; scripted checks exist; playbook slugs do not take a core
   skill name; one picker constraint id has one label; each stage entry point `idea`, `prototype`,
   `live` is on exactly one stage; every checklist item exists, every check is on a checklist and
-  `checklist/pre-launch` exists) live in `crossCheck`. Each rule has a test.
+  `checklist/pre-launch`, `monthly-maintenance` and `before-handoff` exist) live in `crossCheck`. Each rule has a test.
 - Content lint lives in `src/lint.ts` (pure; `cli.ts` passes the web page files from
   `apps/web/src/pages`, so turbo lists that folder as a build input): `readingErrors` (Flesch-Kincaid
   grade per Markdown file over `maxGrade` = 9, any sentence over `maxWords` = 25) and `linkErrors`
@@ -151,13 +159,18 @@ playbook it is the copy-paste version for assistants without skills, and it sits
   against the English pages; no Flesch-Kincaid. `translate.test.ts` covers each rule.
 - The CLI prints "N files still draft". Only a person changes `review: draft` to `reviewed`.
 - Skill text templates live in `src/skills.ts`; every generated `.md` and `.js` carries the GENERATED marker.
-- Core skills: `explain`, `review`, `start`, `plan`, `find-tasks`, `ship-check`, `make-playbook` (`coreSkills`; a playbook can't
+- Core skills: `explain`, `review`, `start`, `plan`, `find-tasks`, `ship-check`, `maintain`, `handoff`, `make-playbook` (`coreSkills`; a playbook can't
   take these names). Playbooks stay flat, one skill per slug, with `metadata.domain` (decision 0005).
 - `compile(items, scripts, agentsTemplate)`: `scripts` are engine `dist/` files keyed by their path
   under `plugin/skills/` (`cli.ts` lists them per skill; each skill folder gets its own copy and a
   `package.json`); `agentsTemplate` is `templates/AGENTS.md`, wrapped into `start/references/`.
 - `make-playbook` has no script: it writes the user's skill with the agent's file tool. Its
   references (AI ladder, template, an example built from `playbook/write-an-sop`) come from content.
+- Checklist skills share `checklistFiles` in `skills.ts` (the list and its check cards per folder).
+  `maintain` runs `checklist/monthly-maintenance` with its own scanner copy and `vibe-maintain.js`,
+  which `cli.ts` copies from the engine's `vibe-ship.js` (same rule, no new script), reading its
+  own `maintain/scripts/ship-data.json`. `handoff` uses `checklist/before-handoff` as a reference
+  only: no script, file tool only. Both copy the concept cards they point at from `explain`.
 - Data files beside the scripts: `review/scripts/scan-data.json`, `start/scripts/picker-data.json`
   (questions, archetype rules, constraints), `find-tasks/scripts/task-fit-data.json` (allowed
   inputs, level titles), `ship-check/scripts/ship-data.json` (pre-launch items with title and

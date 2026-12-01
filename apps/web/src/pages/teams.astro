@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import Next from "../components/Next.astro";
+import Teams from "../islands/Teams";
+import { dict, localeOf } from "../i18n";
+import { dataFor, langAttr, promptOf, slug } from "../lib/content";
+const locale = localeOf(Astro.url);
+const t = dict(locale).teams;
+const d = dataFor(locale);
+const domains = d.domains.map((x) => ({ slug: slug(x.id), title: x.title, summary: x.summary, lang: langAttr(locale, x) }));
+const playbooks = d.playbooks.map((p) => ({ slug: slug(p.id), title: p.title, domain: slug(p.domain), summary: p.summary, review: p.review, prompt: promptOf(p.sections), lang: langAttr(locale, p) }));
+---
+<Base title={`${t.title} | Vibe to Prod`} description={t.lead}>
+	<h1 class="mt-6 text-4xl">{t.title}</h1>
+	<p class="mt-4 text-muted">{t.lead}</p>
+	<Teams client:only="react" locale={locale} domains={domains} playbooks={playbooks} />
+	<noscript><p class="mt-6 rounded-lg border border-line bg-tint p-4">{t.noscript}</p></noscript>
+	<Next links={[
+		{ href: "/daily-work", ...t.next.daily },
+		{ href: "/start/work", ...t.next.tasks },
+	]} />
+</Base>

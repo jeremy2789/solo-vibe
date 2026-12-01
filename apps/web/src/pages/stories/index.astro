@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import DraftLabel from "../../components/DraftLabel.astro";
+import Next from "../../components/Next.astro";
+import { dict, l, localeOf } from "../../i18n";
+import { dataFor, langAttr, slug } from "../../lib/content";
+const locale = localeOf(Astro.url);
+const t = dict(locale).stories;
+const stories = dataFor(locale).stories;
+---
+<Base title={`${t.title} | Vibe to Prod`}>
+	<h1 class="mt-6 text-4xl">{t.title}</h1>
+	<p class="mt-4 text-muted">{t.lead}</p>
+	<p class="mt-2 text-muted">{t.example}.</p>
+	<ul class="mt-6 grid gap-4">
+		{stories.map((s) => (
+			<li>
+				<a href={l(locale, `/stories/${slug(s.id)}`)} lang={langAttr(locale, s)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+					<span class="font-semibold text-ink">{s.title}</span>
+					<DraftLabel review={s.review} tag />
+					<span class="block text-muted">{s.summary}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+	<Next links={[
+		{ href: "/health", ...t.next.health },
+		{ href: "/build-something", ...t.next.build },
+	]} />
+</Base>

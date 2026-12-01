@@ -15,6 +15,10 @@ describe("MCP tools", () => {
     expect(r[0]?.id).toMatch(/secrets/);
   });
 
+  it("search_lessons finds failure stories, typed as story", () => {
+    expect(searchLessons(idx, { query: "bill overnight bot" }).find((r) => r.id === "story/surprise-cloud-bill")).toMatchObject({ type: "story" });
+  });
+
   it("search_lessons rejects bad input", () => {
     expect(() => searchLessons(idx, { query: "" })).toThrow();
     expect(() => searchLessons(idx, { query: "x", limit: 99 })).toThrow();

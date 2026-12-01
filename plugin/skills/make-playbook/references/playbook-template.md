@@ -62,7 +62,7 @@ You own the result. Read it, fix it, and only then use or send it. <If it decide
 
 ## Block 2: Vibe to Prod format (`content/playbooks/<kebab-name>.md`), only to share it back
 
-Domains: `domain/customer-support`, `domain/finance-and-accounting`, `domain/hr-and-recruiting`, `domain/marketing-and-content`, `domain/operations-and-admin`, `domain/sales`.
+Domains: `domain/customer-support`, `domain/finance-and-accounting`, `domain/hr-and-recruiting`, `domain/marketing-and-content`, `domain/operations-and-admin`, `domain/sales`, `domain/small-business-and-retail`, `domain/teaching-and-training`.
 
 ````markdown
 ---

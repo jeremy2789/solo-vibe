@@ -44,6 +44,7 @@ This is education, not a security audit.
 The script's `verdict` is `not-yet` (Not yet), `go-after-fixes` (Go, after these fixes) or `go` (Go).
 List every item whose `status` is not `pass`, in the order the script prints them, and show
 `reason` as it is. With nothing to fix, write "Nothing to fix on this list." instead.
+Print an id only for an item that is still open (not done or not sure); name passing items by title only, if at all.
 
 If the app handles money, health data or children's data, add before the last line: "Get a
 professional: have a security professional review this before real people use the app."

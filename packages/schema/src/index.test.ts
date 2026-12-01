@@ -147,6 +147,16 @@ items:
 `,
     sections("In plain words"),
   ),
+  story: md(
+    `
+id: story/leaked-api-key
+title: The key that leaked
+summary: An example of a common mistake, not a real case.
+checks: [check/secrets-in-repo]
+concepts: [concept/secrets]
+`,
+    sections("What happened", "What it cost", "The lesson", "Tell your agent"),
+  ),
 };
 
 const invalid: Record<keyof typeof valid, string> = {
@@ -168,6 +178,8 @@ const invalid: Record<keyof typeof valid, string> = {
   level: valid.level.replace("vendor/claude", "Claude"),
   // a check item takes its severity from the check card
   checklist: valid.checklist.replace("- id: check/secrets-in-repo", "- { id: check/secrets-in-repo, severity: low }"),
+  // every story links at least one check
+  story: valid.story.replace("checks: [check/secrets-in-repo]", "checks: []"),
 };
 
 describe("parseContent", () => {
@@ -235,6 +247,15 @@ describe("review state", () => {
     // The build derives the top-level range from the tiers, so content may not set it.
     expect(() => parseContent(valid.archetype.replace("outgrow_signals:", "monthly_cost: { min_usd: 0, max_usd: 9 }\noutgrow_signals:"))).toThrow(/monthly_cost/);
     expect(() => parseContent(valid.archetype.replace("points: 6", "points: 0"))).toThrow(/points/);
+  });
+});
+
+describe("story", () => {
+  it("needs its four sections in order and check ids, and fills concepts", () => {
+    expect(() => parseContent(valid.story.replace("## The lesson", "## Moral"))).toThrow(/sections must be exactly/);
+    expect(() => parseContent(valid.story.replace("checks: [check/secrets-in-repo]", "checks: [concept/secrets]"))).toThrow(ContentError);
+    const item = parseContent(valid.story.replace("concepts: [concept/secrets]\n", ""));
+    expect(item.type === "story" && item.data.concepts).toEqual([]);
   });
 });
 

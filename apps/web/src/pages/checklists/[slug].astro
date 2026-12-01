@@ -65,6 +65,7 @@ const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
 	<ProgressScript />
 	<Next links={[
 		...others.map((o) => ({ href: `/checklists/${slug(o.id)}`, label: t.next.list(o.title), note: o.summary })).slice(0, 1),
+		...(launch ? [{ href: "/health", ...t.next.health }] : []),
 		{ href: "/checklists", ...t.next.all },
 		{ href: "/journey", ...t.next.journey },
 	]} />

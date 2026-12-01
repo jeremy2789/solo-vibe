@@ -45,6 +45,7 @@ const first = data.playbooks[0];
 		{ href: "/start/work", ...t.next.tasks },
 		{ href: "/start/work/map", ...t.next.map },
 		{ href: "/ai-ladder", ...t.next.ladder },
+		{ href: "/teams", ...t.next.teams },
 		...(first ? [{ href: `/playbooks/${slug(first.id)}`, label: t.next.first(first.title), note: first.summary }] : []),
 	]} />
 </Base>

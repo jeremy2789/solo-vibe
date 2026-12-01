@@ -15,6 +15,7 @@ const T = dict(locale);
 const t = T.check;
 const concept = conceptByCheck(dataFor(locale), c.concept);
 const prompt = promptOf(c.sections);
+const stories = dataFor(locale).stories.filter((s) => s.checks.includes(c.id));
 const next = [
 	...(concept ? [{ href: `/concepts/${slug(concept.id)}`, label: t.learnWhy(shortName(concept.title)), note: concept.summary }] : []),
 	{ href: "/build-something", label: t.back },
@@ -33,6 +34,22 @@ const next = [
 			</section>
 		))}
 		{prompt && <div class="mt-10"><CopyPrompt text={prompt} /></div>}
+		{stories.length > 0 && (
+			<section class="mt-10" aria-labelledby="stories-h" data-check-stories>
+				<h2 id="stories-h" class="text-2xl" lang={locale}>{t.storiesTitle}</h2>
+				<ul class="mt-4 grid gap-4">
+					{stories.map((s) => (
+						<li>
+							<a href={l(locale, `/stories/${slug(s.id)}`)} lang={langAttr(locale, s)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+								<span class="font-semibold text-ink">{s.title}</span>
+								<DraftLabel review={s.review} tag />
+								<span class="block text-muted">{s.summary}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
 	</article>
 	<Next links={next} />
 </Base>

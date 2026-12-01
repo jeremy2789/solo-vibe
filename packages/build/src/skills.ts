@@ -218,10 +218,9 @@ export function skillFiles(
   const titled = (n: number) => `level ${titledLevel(n)}`;
 
   // ---- explain
-  for (const c of web.concepts) {
-    files[`explain/references/${slugOf(c.id)}.md`] =
-      `${generated}\n# ${c.title}\n\nid: ${c.id} · stage: ${c.stage} · last reviewed: ${c.last_reviewed}\n\n${c.summary}\n\n${toMarkdown(c.sections)}\n`;
-  }
+  const conceptReference = (c: WebContent["concepts"][number]) =>
+    `${generated}\n# ${c.title}\n\nid: ${c.id} · stage: ${c.stage} · last reviewed: ${c.last_reviewed}\n\n${c.summary}\n\n${toMarkdown(c.sections)}\n`;
+  for (const c of web.concepts) files[`explain/references/${slugOf(c.id)}.md`] = conceptReference(c);
   files["explain/SKILL.md"] = skill(
     "explain",
     `Explains a file, an error message or a tech term in plain words for someone new to building software. Use when the user asks what something is or means, or meets a topic like ${web.concepts.map((c) => slugOf(c.id).replaceAll("-", " ")).join(", ")}.`,
@@ -273,7 +272,7 @@ Start with one line: "<n> findings: <x> critical, <y> high, <z> medium, <w> low.
 per finding:
 
 \`\`\`
-### <SEVERITY>: <check title>
+### <SEVERITY>: <check title> (<check id>)
 - What: <what is wrong, with file and line; never the secret itself>
 - Why it matters: <from the reference file, in plain words>
 - How bad: <the severity, and what ignoring it could cost>
@@ -286,7 +285,7 @@ If a finding is critical and the app handles money, health data or children's da
 to that block: "Get a professional: <why>. Have a security professional review this before real
 people use the app." Ask the user what data the app handles if you can't tell.
 
-No findings: say which checks you ran, and that it found nothing they cover.
+No findings: say which checks you ran, by title only (no ids), and that it found nothing they cover.
 
 End every report with: "This review is education, not a security audit or legal advice."
 
@@ -563,16 +562,15 @@ ${web.levels.map((l) => `| ${l.order} | ${l.title} | ${l.what_it_is} |`).join("\
 ${safety}`,
   );
 
-  // ---- ship-check: the pre-launch checklist, the bundled scanner and the go/no-go script.
-  // crossCheck makes sure checklist/pre-launch exists.
-  const list = web.checklists.find((c) => c.id === "checklist/pre-launch");
-  if (list) {
-    const checkById = new Map(web.checks.map((c) => [c.id, c]));
+  // ---- checklist skills (ship-check, maintain, handoff). Each folder gets its own copy of the list and
+  // its check cards; with `scripted`, also the go/no-go data and the scanner data (decision 0006).
+  const checkById = new Map(web.checks.map((c) => [c.id, c]));
+  const checklistFiles = (dir: string, list: WebChecklist, scripted: boolean) => {
     const howToAnswer = (it: ChecklistEntry["items"][number]) => {
       const c = checkById.get(it.id);
       if (it.ask !== undefined) return `Ask: "${it.ask}"`;
       if (!c) return "read the code";
-      return "script" in c.detect ? "bundled scanner" : `read the code: \`references/${slugOf(c.id)}.md\``;
+      return scripted && "script" in c.detect ? "bundled scanner" : `read the code: \`references/${slugOf(c.id)}.md\``;
     };
     const learnMore = (id: string) => {
       const concept = checkById.get(id)?.concept ?? id;
@@ -580,9 +578,9 @@ ${safety}`,
     };
     for (const it of list.items) {
       const c = checkById.get(it.id);
-      if (c) files[`ship-check/references/${slugOf(c.id)}.md`] = checkReference(c);
+      if (c) files[`${dir}/references/${slugOf(c.id)}.md`] = checkReference(c);
     }
-    files["ship-check/references/pre-launch.md"] = reference(`# ${list.title}
+    files[`${dir}/references/${slugOf(list.id)}.md`] = reference(`# ${list.title}
 
 id: ${list.id} · review: ${list.review} · last reviewed: ${list.last_reviewed}
 
@@ -591,17 +589,26 @@ ${list.summary} ${list.when}
 ${toMarkdown(list.sections)}
 
 ## Items
-In checklist order. Answer each one \`pass\`, \`fail\` or \`unsure\`, keyed by its id.
+In checklist order.${scripted ? " Answer each one `pass`, `fail` or `unsure`, keyed by its id." : ""}
 
 | Id | Item | Severity | How to answer | Learn more |
 | --- | --- | --- | --- | --- |
 ${list.items.map((it) => `| \`${it.id}\` | ${it.title} | ${it.severity} | ${howToAnswer(it)} | ${learnMore(it.id)} |`).join("\n")}`);
-    files["ship-check/scripts/ship-data.json"] = json("content/checklists/pre-launch.md and content/checks", {
+    if (!scripted) return;
+    files[`${dir}/scripts/ship-data.json`] = json(`content/checklists/${slugOf(list.id)}.md and content/checks`, {
       checklist: list.id,
       statuses: shipStatuses,
       items: list.items.map(({ id, title, severity }) => ({ id, title, severity })),
     });
-    files["ship-check/scripts/scan-data.json"] = json("content/vendors.yaml", scanData(web.vendors));
+    files[`${dir}/scripts/scan-data.json`] = json("content/vendors.yaml", scanData(web.vendors));
+  };
+  // crossCheck makes sure every list a skill runs exists.
+  const checklist = (id: string) => web.checklists.find((c) => c.id === id);
+
+  // ---- ship-check: the pre-launch checklist, the bundled scanner and the go/no-go script.
+  const list = checklist("checklist/pre-launch");
+  if (list) {
+    checklistFiles("ship-check", list, true);
     files["ship-check/SKILL.md"] = skill(
       "ship-check",
       `Answers "Can I launch?" for someone new to building software. Goes through the ${list.items.length}-item pre-launch checklist: runs the bundled scanner, reads the code for the other checks, asks the user the yes/no questions, then applies fixed go/no-go rules and lists the fixes in order. Use when the user asks if their app is ready to launch, safe for real users, or ready to go live.`,
@@ -645,6 +652,7 @@ This is education, not a security audit.
 The script's \`verdict\` is \`not-yet\` (Not yet), \`go-after-fixes\` (Go, after these fixes) or \`go\` (Go).
 List every item whose \`status\` is not \`pass\`, in the order the script prints them, and show
 \`reason\` as it is. With nothing to fix, write "Nothing to fix on this list." instead.
+Print an id only for an item that is still open (not done or not sure); name passing items by title only, if at all.
 
 If the app handles money, health data or children's data, add before the last line: "Get a
 professional: have a security professional review this before real people use the app."
@@ -656,6 +664,228 @@ Always end with: "This is education, not a security audit."
 - Go, after these fixes: nothing blocks, but some items are not done or not sure.
   Medium and low items never block a launch.
 - Go: every item is done.
+
+${safety}`,
+    );
+  }
+
+  // Concept cards a skill needs on its own, copied from explain so the skill runs when installed alone.
+  const conceptCopies = (dir: string, ids: string[]) => {
+    for (const c of web.concepts.filter((x) => ids.includes(x.id))) files[`${dir}/references/${slugOf(c.id)}.md`] = conceptReference(c);
+  };
+
+  // ---- maintain: the monthly list through the same scanner and go/no-go script as ship-check.
+  const monthly = checklist("checklist/monthly-maintenance");
+  if (monthly) {
+    checklistFiles("maintain", monthly, true);
+    conceptCopies("maintain", ["concept/backups", "concept/costs"]);
+    files["maintain/SKILL.md"] = skill(
+      "maintain",
+      `Runs a monthly check-up on a live app for someone new to building software. Goes through the ${monthly.items.length}-item monthly upkeep list: runs the bundled scanner, reads the code for the other checks, walks the user through a backup restore test and a cost review, asks the yes/no questions, then applies fixed rules and sorts the result into Fix now, Fix soon or Healthy. Use when the user asks for a monthly check-up, how to keep their app healthy, or app maintenance.`,
+      `# Monthly check-up
+
+Give the user's live app its monthly check-up, as a patient senior engineer would.
+The result comes from fixed rules in a bundled script, never from your own judgement.
+
+## Steps
+1. Read \`references/${slugOf(monthly.id)}.md\`. It lists every item, its severity and how to answer it.
+2. **Scanner items.** From the project root, run the bundled scanner from this skill's folder (needs Node.js 22 or later):
+   \`node <this skill's folder>/scripts/vibe-scan.js\`
+   It scans the folder you run it in. Never add the folder name to the command.
+   It only reads files and prints JSON findings. It never runs anything from the project.
+   A scanner item with a finding is \`fail\`; with none, \`pass\`.
+   If the scanner can't run or errors, answer \`unsure\` for every scanner item. Never \`pass\`.
+3. **Read-the-code items.** Read each one's reference file and follow its "How to tell" notes.
+   Answer \`pass\`, \`fail\` or \`unsure\`. Some notes need a command that goes online, such as
+   a package audit. Ask the user before you run it. If they say no, or it can't run, answer \`unsure\`.
+4. **Backup restore test** (\`check/no-backups\`). After its "How to tell" notes, walk the user
+   through a restore test, one plain question at a time. \`references/backups.md\` explains why.
+   - "Where are your backups kept, and how many days back do they go?"
+   - "When did you last put a backup back into a test copy and check the data was there?"
+   - If never, or not sure: offer to write the steps to restore the latest backup into a separate
+     test copy, so they can try it today. Never touch the live data, and never run a restore yourself.
+   \`pass\` only if backups run and a test restore worked. "Never" or "not sure" is \`fail\`.
+5. **Cost review** (\`concept/costs\`). Walk the user through their bills with plain questions.
+   \`references/costs.md\` explains why.
+   - "Which services do you pay for each month? Your card statement lists them."
+   - "What did each one cost this month? Is any bill higher than last month, or than you expected?"
+   - "Is anything billed per use, such as AI calls or email, without a spending cap or budget alert?"
+   - "Is there anything you still pay for but no longer use?"
+   Never log in to their accounts or ask for a password. Don't guess prices; any cost you give
+   is a "${costNote}". Don't paste the statement or card numbers here. Then ask the item's question.
+6. **Questions.** Ask the user each other "Ask" item in plain words, a few at a time. Yes is \`pass\`,
+   no is \`fail\`, "I don't know" is \`unsure\`. Never answer for them.
+7. **Result.** Pass every answer as one JSON object (${node}):
+   \`node <this skill's folder>/scripts/vibe-maintain.js '<answers as JSON>'\`
+   Keys are the item ids, values \`pass\`, \`fail\` or \`unsure\`, such as
+   \`{"check/no-backups":"pass","concept/costs":"unsure"}\`. Answer every item.
+   On an error, fix the JSON and run it again. Never work out or change the result yourself.
+8. Report in the format below. Offer to start on the first fix, and change nothing until the user
+   says yes. Suggest a calendar reminder for next month's check-up.
+
+## Report format
+\`\`\`
+Monthly check-up: <Fix now | Fix soon | Healthy>
+
+To do, in order:
+1. <SEVERITY>: <title> (<id>). <Not done | Not sure>
+   How to fix: <one line from the reference file or the concept card>
+2. …
+
+This is education, not a security audit.
+\`\`\`
+
+The script's \`verdict\` is \`not-yet\` (Fix now), \`go-after-fixes\` (Fix soon) or \`go\` (Healthy).
+List every item whose \`status\` is not \`pass\`, in the order the script prints them. Write
+\`fail\` as "Not done" and \`unsure\` as "Not sure". Its \`reason\` lines are written for a
+launch, so leave them out. With nothing to do, write "Nothing to fix this month." instead.
+Print an id only for an item that is still open (not done or not sure); name passing items by title only, if at all.
+
+If the app handles money, health data or children's data, add before the last line: "Get a
+professional: have a security professional review this app once a year."
+
+Always end with: "This is education, not a security audit."
+
+## What the result means
+- Fix now: a critical or high item is not done, or you are not sure about a critical item.
+  Fix it this week.
+- Fix soon: nothing serious, but some items are not done or not sure. Fix them before next month.
+- Healthy: every item is done.
+
+${safety}`,
+    );
+  }
+
+  // ---- handoff: reads the project, drafts the docs a developer needs, file tool only, no script.
+  const handoffList = checklist("checklist/before-handoff");
+  if (handoffList) {
+    checklistFiles("handoff", handoffList, false);
+    conceptCopies("handoff", ["concept/developer-handoff"]);
+    files["handoff/references/doc-templates.md"] = reference(`# Templates: README.md and docs/ARCHITECTURE.md
+
+Fill in every <…> from the project files and the user's answers. Plain words, short sentences.
+Take every command from the project files; never guess one. Key names only, never values.
+
+## README.md
+
+\`\`\`\`markdown
+# <Project name>
+
+<What it is: one or two sentences. Who uses it, and what for.>
+
+## How to run it
+1. Install <the runtime and version, such as Node.js 22>.
+2. Install the packages: <the install command from the project files>.
+3. Copy \`.env.example\` to \`.env.local\` and fill in the keys below. Ask <the owner> for the values.
+4. Start it: <the run command>. Then open <the local address>.
+5. Run the tests: <the test command, or "no tests yet">.
+
+## Setup
+Keys the app needs (names only; the owner gives you the values):
+- \`<KEY_NAME>\`: <what it is for, and which service>
+
+Accounts (the owner adds you as a member):
+- <service>: <what it does for the app>
+
+How it goes live: <the deploy steps, or "ask the owner">.
+
+More: docs/ARCHITECTURE.md (the parts and how they connect)<, and docs/decisions/ (why things are the way they are)>.
+\`\`\`\`
+
+## docs/ARCHITECTURE.md
+
+\`\`\`\`markdown
+# Architecture
+
+<One short paragraph: what the app does, and the path a user's request takes through it.>
+
+## The parts
+| Part | What it does | Where it lives |
+| --- | --- | --- |
+| <Pages people see> | <what they show> | \`<folder>\` |
+| <Server or functions> | <what they do> | \`<folder>\` |
+| <Database> | <what it keeps> | <host> |
+| <Outside service> | <what it does> | <provider> |
+
+## How they connect
+1. <The user opens a page in the browser.>
+2. <The page asks the server for …>
+3. <The server reads and writes the database, and calls …>
+
+## Decisions
+- [<record title>](decisions/<file name>): <the choice, in one line>
+<or "None written down yet.">
+
+## Known shortcuts
+- <a shortcut or known problem, and where it is>
+<or "None listed yet.">
+\`\`\`\``);
+    files["handoff/SKILL.md"] = skill(
+      "handoff",
+      "Gets a project ready for a hired developer. Reads the project and its decision records, drafts a README (what it is, how to run it), docs/ARCHITECTURE.md (the parts and how they connect) and setup steps, goes through the before-handoff checklist, and lists the accounts the user must keep in their own name. Use when the user wants to hand over to a developer, hire a developer, onboard a developer or bring in an agency.",
+      `# I'm hiring a developer
+
+Get the user's project ready for a developer, as a patient senior engineer would. A developer
+should be able to run the app on day one without guessing, and get access without anyone's
+password. Ask a few questions at a time. You draft; the user decides.
+
+## Before you write anything
+- Create and edit files with your file-writing tool, never with shell commands such as \`>\` or
+  \`cat <<EOF\`. Never put the user's words in a shell command. This skill runs no commands:
+  read the project with your file-reading tools.
+- Never write a secret value: no password, key, token, or a connection string that holds a
+  password, even if you see one in the code. Write each key by its name only, such as
+  \`STRIPE_SECRET_KEY\`. Take the names from \`.env.example\`, config files and the code (such
+  as \`process.env.NAME\`). Never open any \`.env*\` file except \`.env.example\`, nor
+  \`.dev.vars\` or any other file that holds secret values.
+- If a file already exists, show what it says and ask before you overwrite it. Offer to add only
+  the missing parts instead. Without a clear yes, leave it alone.
+
+## Steps
+1. **Read the project.** Read the README, AGENTS.md or CLAUDE.md, the package files (such as
+   \`package.json\`), config files, the folder layout and \`.env.example\`. If \`docs/decisions/\`
+   exists, read every record in it: each says what was chosen and why.
+2. **Ask** the user, a few at a time:
+   - What the app does and who uses it, in one or two sentences.
+   - What the developer is hired to do first.
+   - Where the app runs live, and how a change gets there.
+   - Which outside services it uses (hosting, domain, database, payments, email, AI), and
+     whose name each account is in.
+   - Any shortcuts or known problems the developer should hear about first.
+3. **Draft README.md** from \`references/doc-templates.md\`: what it is, how to run it, and the
+   setup steps (what to install, the key names to fill in, how to run the tests, how it goes live).
+   Take every command from the project files. If you can't find one, ask; never guess.
+4. **Draft docs/ARCHITECTURE.md** from the same file: the parts (pages, server, database, outside
+   services), where each one lives, and how they connect, in plain words. Link each decision record.
+5. **Show, then save.** Show each draft whole and ask if it is right. Fix what they say. Then write
+   it with your file-writing tool, as above.
+6. **Before-handoff checklist.** Go through \`references/${slugOf(handoffList.id)}.md\`. For a check item,
+   read its reference file and look in the project. For an "Ask" item, ask the user; never answer
+   for them. If you find a secret in the code, never copy it: give the file and line, and say the
+   key must be replaced (rotated) before the developer gets access. For a deeper look, the
+   \`review\` and \`ship-check\` skills run a scanner.
+7. **Accounts.** End with the report below. Build the account list from the project and the
+   user's answers. \`references/developer-handoff.md\` explains why the accounts stay theirs.
+
+## Report format
+\`\`\`
+Saved: <the files you wrote, or "nothing yet">
+
+Still open before the handoff:
+1. <title> (<id>). <Not done | Not sure>
+   How to fix: <one line from the reference file or the concept card>
+2. …
+
+Accounts to keep in your own name:
+- <service>: <what it does for the app>
+- …
+Add the developer as a member of each account, with only the access they need. Never share
+your password. Remove their access when the work ends.
+\`\`\`
+
+With nothing open, write "Nothing open on this list." instead of the numbered items.
+In the checklist summary: print an id only for an item that is still open (not done or not sure); name passing items by title only, if at all.
+Always end with the accounts list.
 
 ${safety}`,
     );

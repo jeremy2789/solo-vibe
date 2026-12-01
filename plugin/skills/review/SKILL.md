@@ -23,7 +23,7 @@ Start with one line: "<n> findings: <x> critical, <y> high, <z> medium, <w> low.
 per finding:
 
 ```
-### <SEVERITY>: <check title>
+### <SEVERITY>: <check title> (<check id>)
 - What: <what is wrong, with file and line; never the secret itself>
 - Why it matters: <from the reference file, in plain words>
 - How bad: <the severity, and what ignoring it could cost>
@@ -36,7 +36,7 @@ If a finding is critical and the app handles money, health data or children's da
 to that block: "Get a professional: <why>. Have a security professional review this before real
 people use the app." Ask the user what data the app handles if you can't tell.
 
-No findings: say which checks you ran, and that it found nothing they cover.
+No findings: say which checks you ran, by title only (no ids), and that it found nothing they cover.
 
 End every report with: "This review is education, not a security audit or legal advice."
 

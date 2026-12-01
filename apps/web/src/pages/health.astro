@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import Next from "../components/Next.astro";
+import HealthCheck from "../islands/HealthCheck";
+import { dict, l, localeOf } from "../i18n";
+import { dataFor, langAttr, shortName, slug } from "../lib/content";
+import { INSTALL } from "../lib/start";
+const locale = localeOf(Astro.url);
+const t = dict(locale).health;
+const d = dataFor(locale);
+const checks = d.checks.map((c) => ({ id: c.id, severity: c.severity, title: c.title, href: l(locale, `/checks/${slug(c.id)}`), lang: langAttr(locale, c) }));
+const concepts = d.concepts.map((c) => ({ id: c.id, title: shortName(c.title), href: l(locale, `/concepts/${slug(c.id)}`), lang: langAttr(locale, c) }));
+const stories = d.stories.map((s) => ({ href: l(locale, `/stories/${slug(s.id)}`), title: s.title, checks: s.checks, lang: langAttr(locale, s) }));
+---
+<Base title={`${t.title} | Vibe to Prod`} description={t.lead}>
+	<h1 class="mt-6 text-4xl">{t.title}</h1>
+	<p class="mt-4 text-muted">{t.lead}</p>
+	<section class="mt-6 rounded-xl border-2 border-line bg-card p-4" aria-labelledby="how-h">
+		<h2 id="how-h" class="text-xl">{t.howTitle}</h2>
+		<p class="mt-1">{t.howBody}</p>
+		<p class="mt-2"><code class="break-words">{INSTALL}</code></p>
+	</section>
+	<HealthCheck client:only="react" locale={locale} checks={checks} concepts={concepts} stories={stories} />
+	<noscript><p class="mt-6 rounded-lg border border-line bg-tint p-4">{t.noscript}</p></noscript>
+	<Next links={[
+		{ href: "/checklists/pre-launch", ...t.next.launch },
+		{ href: "/stories", ...t.next.stories },
+		{ href: "/build-something", ...t.next.build },
+	]} />
+</Base>

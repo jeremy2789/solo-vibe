@@ -2,6 +2,7 @@
 // and English stays the default.
 import { dataTools, harmLevels, taskFrequencies, type TaskFitInput } from "@vibe-to-prod/schema";
 import { describe, expect, it } from "vitest";
+import { health } from "./health.js";
 import { type PickerData, pick } from "./picker.js";
 import { type ShipItem, type ShipStatus, shipVerdict } from "./ship-check.js";
 import { taskFit } from "./task-fit.js";
@@ -81,5 +82,27 @@ describe("ship check in Vietnamese", () => {
         "Chưa chắc: hãy kiểm tra khi có thể. Mục này không chặn việc ra mắt.",
       ].sort(),
     );
+  });
+});
+
+describe("health score in Vietnamese", () => {
+  const data = {
+    checks: [
+      { id: "check/crit-a", severity: "critical" },
+      { id: "check/crit-b", severity: "critical" },
+      { id: "check/low-one", severity: "low" },
+    ],
+    concepts: [{ id: "concept/backups" }],
+  } as const;
+
+  it("gives the same score, found ids and order; only the band label and step lines change", () => {
+    const text = "check/crit-a check/low-one concept/backups";
+    const en = health(text, data);
+    const vi = health(text, data, "vi");
+    expect(vi.label).toBe("Sắp ổn rồi");
+    expect([health("check/crit-a check/crit-b", data, "vi").label, health("", data, "vi").label]).toEqual(["Cần sửa ngay", "Đang ổn"]);
+    expect(vi.steps.map((s) => s.line)).toEqual(["Nghiêm trọng: hãy sửa mục này trước tiên.", "Thấp: hãy sửa mục này khi có thể."]);
+    const strip = (r: typeof en) => ({ ...r, label: "", steps: r.steps.map((s) => ({ ...s, line: "" })) });
+    expect(strip(vi)).toEqual(strip(en));
   });
 });

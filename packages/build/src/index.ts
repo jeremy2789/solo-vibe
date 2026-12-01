@@ -21,6 +21,7 @@ import {
   parseYamlFile,
   type Section,
   type Stage,
+  type Story,
   type Vendor,
   VendorFile,
 } from "@vibe-to-prod/schema";
@@ -44,6 +45,8 @@ export interface WebContent {
   domains: Entry<Domain>[];
   /** Resolved once, here: items keep their file order, with title, severity (a check item's from its check), ask and card link. */
   checklists: WebChecklist[];
+  /** Failure stories: illustrative composites of common incidents, never a named real case. */
+  stories: Entry<Story>[];
   /** From content/vendors.yaml; every `vendor/…` id in other content resolves here. */
   vendors: Vendor[];
   /** From content/picker-rules.yaml, in file order. `{ archetypes, constraints }` is the picker's data. */
@@ -54,7 +57,7 @@ type Cost = Archetype["stack_tiers"]["simplest"]["monthly_cost"];
 
 export interface Lesson {
   id: string;
-  type: "concept" | "check" | "playbook";
+  type: "concept" | "check" | "playbook" | "story";
   title: string;
   summary: string;
   markdown: string;
@@ -82,6 +85,7 @@ export const folders: Record<ContentType, string> = {
   domain: "domains",
   level: "levels",
   checklist: "checklists",
+  story: "stories",
 };
 
 /** Plain YAML data files at the top of content/. */
@@ -148,7 +152,7 @@ export function readFiles(dir: string, sub: "" | "vi/"): { items: Loaded[]; erro
 }
 
 /** Skill folder names the build writes itself; a playbook with one of these slugs would overwrite it. */
-export const coreSkills = ["explain", "review", "start", "plan", "find-tasks", "ship-check", "make-playbook"] as const;
+export const coreSkills = ["explain", "review", "start", "plan", "find-tasks", "ship-check", "maintain", "handoff", "make-playbook"] as const;
 
 /** Rules that span files: links that point at real files, scripts that exist, free skill names. */
 export function crossCheck(items: Loaded[]): string[] {
@@ -182,6 +186,7 @@ export function crossCheck(items: Loaded[]): string[] {
     if (i.type === "stage") for (const r of [...i.data.concepts, ...i.data.decisions, ...i.data.checklist]) need(i, r);
     if (i.type === "level") for (const r of i.data.tools) need(i, r);
     if (i.type === "checklist") for (const it of i.data.items) need(i, it.id);
+    if (i.type === "story") for (const r of [...i.data.checks, ...i.data.concepts]) need(i, r);
     if (i.type === "vendors") {
       for (const v of i.data.vendors) {
         for (const c of Object.keys(v.packages ?? {})) {
@@ -217,7 +222,9 @@ export function crossCheck(items: Loaded[]): string[] {
   // Every check sits on some checklist, so the web and ship-check never leave one out.
   const listed = new Set(items.flatMap((i) => (i.type === "checklist" ? i.data.items.map((it) => it.id) : [])));
   for (const i of items) if (i.type === "check" && !listed.has(i.data.id)) errors.push(`content/${i.file}: ${i.data.id} is on no checklist; add it to one in content/checklists/`);
-  if (!ids.has("checklist/pre-launch")) errors.push("content/checklists/: checklist/pre-launch is missing; the ship-check skill runs it");
+  for (const [list, skill] of [["pre-launch", "ship-check"], ["monthly-maintenance", "maintain"], ["before-handoff", "handoff"]]) {
+    if (!ids.has(`checklist/${list}`)) errors.push(`content/checklists/: checklist/${list} is missing; the ${skill} skill runs it`);
+  }
   // Web and plugin read the start stage from here, so each situation needs exactly one stage.
   for (const e of entryPoints) {
     const marked = items.flatMap((i) => (i.type === "stage" && i.data.entry_for?.includes(e) ? [`content/${i.file}`] : []));
@@ -255,6 +262,7 @@ export function webContent(items: Loaded[]): WebContent {
     levels: [],
     domains: [],
     checklists: [],
+    stories: [],
     vendors: [],
     constraints: [],
   };
@@ -276,10 +284,11 @@ export function webContent(items: Loaded[]): WebContent {
     if (i.type === "level") web.levels.push(entry(i.data, i.sections));
     if (i.type === "domain") web.domains.push(entry(i.data, i.sections));
     if (i.type === "checklist") lists.push(entry(i.data, i.sections));
+    if (i.type === "story") web.stories.push(entry(i.data, i.sections));
     if (i.type === "vendors") web.vendors.push(...i.data.vendors);
     if (i.type === "picker") web.constraints.push(...i.data.constraints);
   }
-  for (const list of [web.concepts, web.checks, web.playbooks, web.archetypes, web.decisions, web.domains, web.vendors]) list.sort(byId);
+  for (const list of [web.concepts, web.checks, web.playbooks, web.archetypes, web.decisions, web.domains, web.stories, web.vendors]) list.sort(byId);
   web.stages.sort(byOrder);
   web.levels.sort(byOrder);
   // After the loop, so every check and concept a list names is already in `web`.
@@ -297,6 +306,7 @@ export function compile(items: Loaded[], scripts: Record<string, string>, agents
     ...web.concepts.map((c) => ({ id: c.id, type: "concept" as const, title: c.title, summary: c.summary, markdown: toMarkdown(c.sections) })),
     ...web.checks.map((c) => ({ id: c.id, type: "check" as const, title: c.title, summary: firstParagraph(c.sections), markdown: toMarkdown(c.sections) })),
     ...web.playbooks.map((p) => ({ id: p.id, type: "playbook" as const, title: p.title, summary: p.summary, markdown: toMarkdown(p.sections) })),
+    ...web.stories.map((s) => ({ id: s.id, type: "story" as const, title: s.title, summary: s.summary, markdown: toMarkdown(s.sections) })),
   ];
   const mcp: McpIndex = {
     lessons,

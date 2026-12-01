@@ -38,10 +38,13 @@ const scriptsBySkill = {
   "find-tasks": ["vibe-task-fit.js", "task-fit-core.js", "script-input.js"],
   // ship-check reuses the review scanner (its own copy, built from the same engine files).
   "ship-check": ["vibe-ship.js", "ship-check-core.js", "script-input.js", "vibe-scan.js", "scan.js", "read-repo.js"],
+  // maintain runs the same ship-check rule on the monthly list: vibe-maintain.js is vibe-ship.js renamed.
+  maintain: ["vibe-maintain.js", "ship-check-core.js", "script-input.js", "vibe-scan.js", "scan.js", "read-repo.js"],
 };
+const sourceOf: Record<string, string> = { "vibe-maintain.js": "vibe-ship.js" };
 const scripts = Object.fromEntries(
   Object.entries(scriptsBySkill).flatMap(([skill, names]) =>
-    names.map((n) => [`${skill}/scripts/${n}`, readFileSync(join(engineDist, n), "utf8").replace(/\n\/\/# sourceMappingURL=.*\n?$/, "\n")]),
+    names.map((n) => [`${skill}/scripts/${n}`, readFileSync(join(engineDist, sourceOf[n] ?? n), "utf8").replace(/\n\/\/# sourceMappingURL=.*\n?$/, "\n")]),
   ),
 );
 

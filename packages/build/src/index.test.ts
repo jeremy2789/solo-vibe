@@ -25,9 +25,9 @@ describe("content/", () => {
     expect(count("playbook")).toBeGreaterThanOrEqual(2);
   });
 
-  it("has the M1 slice plus v0.2: 8 stages, 6 levels, 6 domains, 10 archetypes, 4 checklists, vendors and picker rules", () => {
+  it("has the M1 slice plus v0.2: 8 stages, 6 levels, 8 domains, 10 archetypes, 4 checklists, vendors and picker rules", () => {
     const count = (t: string) => items.filter((i) => i.type === t).length;
-    expect([count("stage"), count("level"), count("domain"), count("archetype"), count("checklist")]).toEqual([8, 6, 6, 10, 4]);
+    expect([count("stage"), count("level"), count("domain"), count("archetype"), count("checklist")]).toEqual([8, 6, 8, 10, 4]);
     expect([count("vendors"), count("picker")]).toEqual([1, 1]);
   });
 
@@ -103,6 +103,39 @@ describe("crossCheck checklists", () => {
     expect(crossCheck(items.filter((i) => i !== pre))).toEqual([
       "content/checks/no-privacy-policy.md: check/no-privacy-policy is on no checklist; add it to one in content/checklists/",
       "content/checklists/: checklist/pre-launch is missing; the ship-check skill runs it",
+    ]);
+  });
+
+  it("rejects a missing monthly or before-handoff list, which maintain and handoff run", () => {
+    const gone = ["checklist/monthly-maintenance", "checklist/before-handoff"];
+    const errors = crossCheck(items.filter((i) => !(i.type === "checklist" && gone.includes(i.data.id))));
+    expect(errors).toContain("content/checklists/: checklist/monthly-maintenance is missing; the maintain skill runs it");
+    expect(errors).toContain("content/checklists/: checklist/before-handoff is missing; the handoff skill runs it");
+  });
+});
+
+describe("stories", () => {
+  const { items } = loadContent(contentDir);
+  const stories = items.filter((i) => i.type === "story");
+
+  it("has the six V0.3 stories, each labelled as an example, linking a check, sorted by id on the web", () => {
+    const ids = ["story/deleted-database", "story/leaked-api-key", "story/no-backup-no-restore", "story/open-database", "story/surprise-cloud-bill", "story/tested-on-live"];
+    expect(compile(items, {}, "").web.stories.map((s) => s.id)).toEqual(ids);
+    for (const s of stories) {
+      if (s.type !== "story") continue;
+      expect(s.data.summary, s.file).toMatch(/^An example built from common cases, not one real event\./);
+      expect(s.data.checks.length, s.file).toBeGreaterThan(0);
+      expect(s.sections.at(-1)?.heading).toBe("Tell your agent");
+    }
+  });
+
+  it("rejects a story that links a missing check or concept", () => {
+    const s = stories[0];
+    if (s?.type !== "story") throw new Error("no story in content/");
+    const bad = { ...s, data: { ...s.data, checks: ["check/nope"], concepts: ["concept/nope"] } } as Loaded;
+    expect(crossCheck([...items.filter((i) => i !== s), bad])).toEqual([
+      `content/${s.file}: links to "check/nope", which does not exist`,
+      `content/${s.file}: links to "concept/nope", which does not exist`,
     ]);
   });
 });
@@ -203,8 +236,9 @@ describe("compile", () => {
     }
   });
 
-  it("indexes every concept, check and playbook for MCP", () => {
-    expect(out.mcp.lessons).toHaveLength(items.filter((i) => ["concept", "check", "playbook"].includes(i.type)).length);
+  it("indexes every concept, check, playbook and story for MCP", () => {
+    expect(out.mcp.lessons).toHaveLength(items.filter((i) => ["concept", "check", "playbook", "story"].includes(i.type)).length);
+    expect(out.mcp.lessons.find((l) => l.id === "story/leaked-api-key")).toMatchObject({ type: "story", summary: expect.stringContaining("not one real event") });
     expect(out.mcp.checks.map((c) => c.id)).toContain("check/open-database");
   });
 
@@ -262,14 +296,18 @@ describe("compile", () => {
         for (const [ph] of cmd.matchAll(/<[^>]*>/g)) expect(allowed, `${p}: ${cmd}`).toContain(ph);
       }
     }
-    expect(commands).toBe(5);
+    // review 1, start 1, find-tasks 1, ship-check 2, maintain 2 (scanner and verdict; the answers JSON is checked like ship-check's).
+    expect(commands).toBe(7);
     // The task name is free text: the example task JSON must not carry it.
     expect(out.skills["find-tasks/SKILL.md"]).not.toContain('"task":');
-    // make-playbook handles the most free text of all, so it runs no command and writes with the file tool.
-    const make = out.skills["make-playbook/SKILL.md"] ?? "";
-    expect(make).not.toMatch(/`(?:node|npx|bash|sh|python3?)\s/);
-    expect(make).toContain("file-writing tool, never with shell commands");
-    expect(make).toContain("Never put the user's words in a shell command.");
+    // make-playbook and handoff handle the most free text of all, so they run no command and write with the file tool.
+    for (const name of ["make-playbook", "handoff"]) {
+      const text = out.skills[`${name}/SKILL.md`] ?? "";
+      expect(text, name).toMatch(/^---\nname: /);
+      expect(text, name).not.toMatch(/`(?:node|npx|bash|sh|python3?)\s/);
+      expect(text, name).toContain("file-writing tool, never with shell commands");
+      expect(text, name).toContain("Never put the user's words in a shell command.");
+    }
   });
 
   describe("make-playbook", () => {
@@ -399,6 +437,59 @@ describe("compile", () => {
       else expect(ref).toContain(`Ask: "${it.ask}"`);
     }
     expect(out.skills["ship-check/scripts/scan-data.json"]).toBe(out.skills["review/scripts/scan-data.json"]);
+  });
+
+  it("maintain: the monthly list, the scanner, a restore test, a cost review, Fix now / Fix soon / Healthy and the disclaimer", () => {
+    const skill = out.skills["maintain/SKILL.md"] ?? "";
+    expect(skill).toMatch(/^---\nname: maintain\ndescription: "Runs a monthly check-up[^"\n]+"\n---\n/);
+    for (const words of ["monthly check-up", "keep their app healthy", "maintenance"]) expect(skill).toContain(words);
+    expect(skill).toContain("`node <this skill's folder>/scripts/vibe-scan.js`");
+    expect(skill).toContain("`node <this skill's folder>/scripts/vibe-maintain.js '<answers as JSON>'`");
+    expect(skill).toMatch(/goes online[\s\S]*Ask the user before you run it/);
+    expect(skill).toContain("If the scanner can't run or errors, answer `unsure` for every scanner item. Never `pass`.");
+    expect(skill).toContain("Never work out or change the result yourself.");
+    expect(skill).toContain("`not-yet` (Fix now), `go-after-fixes` (Fix soon) or `go` (Healthy)");
+    expect(skill).toMatch(/Backup restore test[\s\S]*`references\/backups\.md`/);
+    expect(skill).toMatch(/Cost review[\s\S]*`references\/costs\.md`[\s\S]*rough range, check current prices/);
+    expect(skill).toContain('Always end with: "This is education, not a security audit."');
+    const data = JSON.parse(out.skills["maintain/scripts/ship-data.json"] ?? "{}");
+    const monthly = out.mcp.checklists.find((c) => c.id === "checklist/monthly-maintenance");
+    expect(data).toMatchObject({ checklist: "checklist/monthly-maintenance", statuses: ["pass", "fail", "unsure"] });
+    expect(data.items).toEqual(monthly?.items.map(({ id, title, severity }) => ({ id, title, severity })));
+    const ref = out.skills["maintain/references/monthly-maintenance.md"] ?? "";
+    for (const it of monthly?.items ?? []) {
+      expect(ref).toContain(`| \`${it.id}\` |`);
+      if (it.id.startsWith("check/")) expect(out.skills[`maintain/references/${it.id.slice(6)}.md`]).toBe(out.skills[`review/references/${it.id.slice(6)}.md`]);
+      else expect(ref).toContain(`Ask: "${it.ask}"`);
+    }
+    for (const c of ["backups", "costs"]) expect(out.skills[`maintain/references/${c}.md`], c).toBe(out.skills[`explain/references/${c}.md`]);
+    expect(out.skills["maintain/scripts/scan-data.json"]).toBe(out.skills["review/scripts/scan-data.json"]);
+  });
+
+  it("handoff: before-handoff list, drafts with the file tool, asks before overwriting, key names only, ends with the accounts", () => {
+    const skill = out.skills["handoff/SKILL.md"] ?? "";
+    expect(skill).toMatch(/^---\nname: handoff\ndescription: "[^"\n]+"\n---\n/);
+    for (const words of ["hand over to a developer", "hire a developer", "onboard a developer"]) expect(skill).toContain(words);
+    expect(skill).toContain("If `docs/decisions/`\n   exists, read every record");
+    expect(skill).toContain("ask before you overwrite it");
+    expect(skill).toContain("Never write a secret value");
+    expect(skill).toContain("Write each key by its name only");
+    expect(skill).toMatch(/Accounts to keep in your own name:[\s\S]*Add the developer as a member[\s\S]*Always end with the accounts list\./);
+    expect(skill).toContain("`references/developer-handoff.md`");
+    // No script: nothing to run, no data files.
+    expect(Object.keys(out.skills).filter((p) => p.startsWith("handoff/scripts/"))).toEqual([]);
+    const list = out.mcp.checklists.find((c) => c.id === "checklist/before-handoff");
+    const ref = out.skills["handoff/references/before-handoff.md"] ?? "";
+    expect(ref).toContain("GENERATED by packages/build");
+    expect(ref).not.toContain("bundled scanner");
+    for (const it of list?.items ?? []) {
+      expect(ref).toContain(`| \`${it.id}\` |`);
+      if (it.id.startsWith("check/")) expect(out.skills[`handoff/references/${it.id.slice(6)}.md`]).toBe(out.skills[`review/references/${it.id.slice(6)}.md`]);
+    }
+    expect(out.skills["handoff/references/developer-handoff.md"]).toBe(out.skills["explain/references/developer-handoff.md"]);
+    const templates = out.skills["handoff/references/doc-templates.md"] ?? "";
+    for (const h of ["# Architecture", "## How to run it", "## Setup", "## The parts", "## How they connect"]) expect(templates).toContain(h);
+    expect(templates).toContain("Key names only, never values.");
   });
 
   it("review: severity first, the full finding block, a professional for critical money, health or children's data, and the disclaimer", () => {

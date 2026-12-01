@@ -10,12 +10,13 @@ over parts of their daily work safely.
   a suggested app shape. Then: a journey map of 8 stages, 40 one-screen lessons, 10 app shapes
   with rough costs, and 10 checks for common mistakes.
 - **Work track.** Find the tasks in your job an AI can take (task-fit check), pick the right
-  level of AI help (AI ladder), and run one of 30 ready playbooks in 6 areas.
+  level of AI help (AI ladder), and run one of 40 ready playbooks in 8 areas.
 - **Agent plugin.** Your coding agent becomes a patient senior engineer: `start` (idea to plan),
   `plan` (next small steps), `review` (finds common mistakes), `explain` (plain words),
-  `find-tasks`, `ship-check` ("Can I launch?"), `make-playbook` (turns a task you do well into
+  `find-tasks`, `ship-check` ("Can I launch?"), `maintain` ("Monthly check-up"), `handoff` ("I'm
+  hiring a developer"), `make-playbook` (turns a task you do well into
   your own skill), and one skill per playbook. It adds no tracking and sends nothing of its own;
-  your AI helper still sends what it reads to its AI company, and `review` and `ship-check` ask
+  your AI helper still sends what it reads to its AI company, and `review`, `ship-check` and `maintain` ask
   before going online.
 - **MCP server.** Read-only lookups for any MCP client: lessons, checks, checklists, the picker,
   task fit.

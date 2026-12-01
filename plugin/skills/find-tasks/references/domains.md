@@ -153,3 +153,52 @@ Data cautions:
 - Never invent facts about a lead, a product or a deal
 - Prices, discounts and contract terms stay a human decision
 - You send every message to a lead yourself
+
+## Small business and retail
+Writing product listings, chasing suppliers, recapping sales, answering reviews and planning what to reorder.
+
+Roles: Shop owner or manager; Online seller; Shop assistant who helps with admin.
+
+Starter tasks:
+- Write a product listing (weekly, about 30 minutes). Playbook: `product-listing`.
+- Follow up with a supplier (weekly, about 20 minutes). Playbook: `supplier-follow-up`.
+- Write a weekly sales recap (weekly, about 45 minutes). Playbook: `weekly-sales-recap`.
+- Reply to a customer review (daily, about 15 minutes). Playbook: `reply-to-a-review`.
+- Build a reorder list from stock levels (weekly, about 40 minutes). Playbook: `reorder-list-from-stock`.
+
+Playbooks (skill name: task, highest AI level it needs):
+- `product-listing`: Write a product listing from our product facts. level 3 (Playbook).
+- `reorder-list-from-stock`: Draft a reorder list from our stock levels. level 2 (Assist with your files).
+- `reply-to-a-review`: Draft a public reply to a customer review. level 1 (Ask).
+- `supplier-follow-up`: Draft a follow-up message to a supplier. level 1 (Ask).
+- `weekly-sales-recap`: Write a recap of this week's sales. level 3 (Playbook).
+
+Data cautions:
+- Never paste card numbers or customer names, emails, phone numbers or addresses
+- A person confirms every price, order and refund before it goes out
+- Never let the assistant invent product claims about health, safety or origin
+- Review replies never offer refunds or admit legal fault unless a person decides
+
+## Teaching and training
+Planning lessons, writing quizzes and rubrics, drafting feedback and keeping learners and parents up to date.
+
+Roles: School teacher; Tutor or course creator; Workplace trainer.
+
+Starter tasks:
+- Plan a lesson from a topic (weekly, about 60 minutes). Playbook: `lesson-plan-from-topic`.
+- Write a quiz from course material (weekly, about 45 minutes). Playbook: `quiz-from-course-material`.
+- Draft feedback on student work (weekly, about 120 minutes). Playbook: `feedback-on-student-work`.
+- Build a rubric from learning goals (monthly, about 60 minutes). Playbook: `rubric-from-learning-goals`.
+- Write an update for learners or parents (weekly, about 30 minutes). Playbook: `update-for-learners-or-parents`.
+
+Playbooks (skill name: task, highest AI level it needs):
+- `feedback-on-student-work`: Draft feedback on a piece of student work. level 1 (Ask).
+- `lesson-plan-from-topic`: Draft a lesson plan from a topic and learning goals. level 1 (Ask).
+- `quiz-from-course-material`: Write a quiz from our course material. level 2 (Assist with your files).
+- `rubric-from-learning-goals`: Build a rubric from our learning goals. level 1 (Ask).
+- `update-for-learners-or-parents`: Write an update for learners or parents. level 3 (Playbook).
+
+Data cautions:
+- Use only an assistant your school or employer approves, and never paste learner names, grades, health or family details
+- Use a placeholder such as Student A instead of anything that points to one learner
+- A teacher decides every grade and approves every message to a learner or parent

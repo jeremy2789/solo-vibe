@@ -12,7 +12,7 @@ export function createServer(index: McpIndex, version = "0.0.0"): McpServer {
   server.registerTool(
     "search_lessons",
     {
-      description: "Search Vibe to Prod lessons (concept cards, checks, playbooks) by keywords.",
+      description: "Search Vibe to Prod lessons (concept cards, checks, playbooks, failure stories) by keywords.",
       inputSchema: searchInput,
       annotations: readOnly,
     },
