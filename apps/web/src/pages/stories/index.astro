@@ -15,7 +15,7 @@ const stories = dataFor(locale).stories;
 	<ul class="mt-6 grid gap-4">
 		{stories.map((s) => (
 			<li>
-				<a href={l(locale, `/stories/${slug(s.id)}`)} lang={langAttr(locale, s)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+				<a href={l(locale, `/stories/${slug(s.id)}`)} lang={langAttr(locale, s)} class="link-card">
 					<span class="font-semibold text-ink">{s.title}</span>
 					<DraftLabel review={s.review} tag />
 					<span class="block text-muted">{s.summary}</span>

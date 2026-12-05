@@ -1,24 +1,66 @@
 @import "tailwindcss";
 
+/* Workbook (chosen 2026-12-05, see DESIGN.md). System fonts only: no font files, no CDN. */
 @theme {
-	--font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-	--color-paper: #faf7f2;
-	--color-card: #ffffff;
-	--color-ink: #1f2430;
-	--color-muted: #4d5566;
-	--color-line: #ddd6c8;
-	--color-accent: #0b5d56;
+	--font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+	/* Every face here has Vietnamese letters with stacked marks: Iowan/New York (Apple), Palatino Linotype/Georgia (Windows), Noto Serif (Android). */
+	--font-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, "Times New Roman", serif;
+	--color-paper: #f6f1e7;
+	--color-card: #fffdf8;
+	--color-ink: #231f1a;
+	--color-muted: #51493f;
+	--color-line: #d9cfbd;
+	--color-accent: #7a2e12;
 	--color-accent-ink: #ffffff;
-	--color-tint: #e6f1ee;
+	--color-tint: #f0e3d2;
+	--color-press: #e6d3b8;
 }
 
-html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); scroll-behavior: smooth; }
 body { line-height: 1.6; font-size: 1.125rem; }
 ::selection { background: var(--color-tint); color: var(--color-ink); }
-:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; border-radius: 3px; }
 @layer base { a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.2em; } }
 @layer base { p, li { text-wrap: pretty; } }
-@layer base { h1, h2, h3 { text-wrap: balance; line-height: 1.2; font-weight: 700; } }
+@layer base { h1, h2, h3 { text-wrap: balance; line-height: 1.2; font-weight: 700; font-family: var(--font-serif); letter-spacing: -0.005em; } }
+/* Headings that sit inside a heading-less font stack still need room for stacked Vietnamese marks. */
+@layer base { h1 { line-height: 1.25; } }
+
+/* Ruled rows: a list of links with a rule between them, not a pile of boxes. */
+.rows { border-bottom: 1px solid var(--color-line); }
+.rows > li { border-top: 1px solid var(--color-line); }
+.link-card { display: block; min-height: 3rem; padding: 1rem 0.75rem; color: var(--color-ink); text-decoration: none; transition: background-color 0.15s; }
+.link-card > :first-child, .link-card > span > :first-child { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; color: var(--color-ink); }
+.link-card:hover { background: var(--color-tint); }
+.link-card:hover > :first-child, .link-card:hover > span > :first-child { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; text-decoration-color: var(--color-accent); }
+.link-card:active { background: var(--color-press); transform: translateY(1px); }
+/* The one thing to do first on a page: a boxed card with a rust border. */
+.feature { display: block; padding: 1.25rem; background: var(--color-card); border: 2px solid var(--color-accent); border-radius: 4px; color: var(--color-ink); text-decoration: none; transition: background-color 0.15s; }
+a.feature:hover { background: var(--color-tint); }
+a.feature:active { background: var(--color-press); transform: translateY(1px); }
+.feature .t { display: block; font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; }
+.box { background: var(--color-card); border: 1px solid var(--color-line); border-radius: 4px; padding: 1.25rem; }
+.note { border: 1px solid var(--color-line); background: var(--color-tint); padding: 0.5rem 0.9rem; border-radius: 4px; font-size: 1rem; }
+/* Draft marker: quiet and inline, always words. */
+.draft { display: inline-block; vertical-align: middle; margin-left: 0.5rem; border: 1px solid var(--color-line); border-radius: 3px; background: var(--color-card); padding: 0 0.4rem; font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; line-height: 1.5; letter-spacing: 0.02em; color: var(--color-muted); }
+
+/* Severity: word + colour, never colour alone. */
+.sev { display: inline-block; border-radius: 3px; padding: 0.05rem 0.55rem; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.sev-critical { background: #fbe3e3; color: #8f1d1d; }
+.sev-high { background: #fde8c8; color: #7a3d00; }
+.sev-medium { background: #f3edbd; color: #5a4d00; }
+.sev-low { background: #e6ebef; color: #33414f; }
+
+/* Buttons. Hover fills, press moves, focus rings (see :focus-visible) are three different cues. */
+.btn { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; border-radius: 4px; padding: 0 1.25rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 0.15s, transform 0.05s; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn-primary:hover { background: #5e220d; }
+.btn-ghost { background: var(--color-card); color: var(--color-ink); border: 2px solid var(--color-line); }
+.btn-ghost:hover { background: var(--color-tint); border-color: var(--color-accent); }
+.btn-ghost:active { background: var(--color-press); }
+.btn-quiet { background: transparent; color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.2em; padding: 0 0.5rem; }
+.btn-quiet:hover { background: var(--color-tint); }
 
 /* Rendered section Markdown. Content is our own, reviewed text. */
 .prose { max-width: 65ch; }
@@ -27,10 +69,22 @@ body { line-height: 1.6; font-size: 1.125rem; }
 .prose ul { list-style: disc; }
 .prose ol { list-style: decimal; }
 .prose li + li { margin-top: 0.4rem; }
-.prose code { background: var(--color-tint); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+.prose code { background: var(--color-tint); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.9em; }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; }
 .prose th, .prose td { border: 1px solid var(--color-line); padding: 0.4rem 0.7rem; text-align: left; }
 .prose th { background: var(--color-tint); }
 
+/* Quiz step change: a short slide, off under reduced motion. */
+@keyframes step-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.step-in { animation: step-in 0.25s ease-out; }
+@keyframes ring-in { from { stroke-dashoffset: 276; } }
+.ring-arc { animation: ring-in 0.8s ease-out; }
+
 /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must override every utility transition */
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Health bands: colour + words, never colour alone. */
+.band-needs-work { --c: #8f1d1d; --bg: #fbe3e3; }
+.band-getting-there { --c: #7a3d00; --bg: #fde8c8; }
+.band-good { --c: #1d5c2e; --bg: #e2f0e4; }
+.band { background: var(--bg); color: var(--c); border: 1px solid var(--c); border-radius: 4px; }

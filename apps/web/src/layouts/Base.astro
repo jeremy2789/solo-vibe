@@ -12,7 +12,7 @@ const alt = (to: "en" | "vi") => switchPath(full, to);
 const abs = (p: string) => new URL(p, Astro.site).href;
 const on = (...p: string[]) => p.some((x) => path === x || path.startsWith(x + "/"));
 const cur = (base: string, ...more: string[]) => (path === base ? "page" : on(base, ...more) ? "true" : undefined);
-const cls = "inline-flex min-h-11 items-center border-b-4 border-transparent aria-[current]:border-accent aria-[current]:font-semibold";
+const cls = "relative flex min-h-12 items-center border-l-4 border-transparent px-3 text-ink no-underline hover:bg-tint active:bg-press aria-[current]:border-accent aria-[current]:bg-tint aria-[current]:font-bold";
 // noindex: kept out of search engines and the site search (the 404 page).
 interface Props { title: string; description?: string; noindex?: boolean }
 const { title, description = t.site.defaultDescription, noindex = false } = Astro.props;
@@ -35,23 +35,24 @@ const { title, description = t.site.defaultDescription, noindex = false } = Astr
 			</>
 		)}
 	</head>
-	<body class="flex min-h-screen flex-col">
+	<body class="min-h-screen lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
 		<a href="#main" class="sr-only focus:not-sr-only focus:m-2 focus:inline-block focus:rounded focus:bg-card focus:p-3">{t.site.skip}</a>
-		<header class="mx-auto w-full max-w-3xl px-4 py-5">
-			<nav aria-label={t.site.mainNav} class="flex flex-wrap items-center justify-between gap-x-6">
-				<a href={l(locale, "/")} class="inline-flex min-h-11 items-center font-bold text-ink no-underline">Vibe to Prod</a>
-				<button id="menu-btn" type="button" hidden aria-expanded="false" aria-controls="nav-links" class="min-h-11 rounded-lg border-2 border-line bg-card px-4 font-semibold sm:!hidden">{t.site.menu}</button>
-				<span id="nav-links" class="flex flex-wrap gap-x-5 text-base max-sm:w-full max-sm:flex-col max-sm:data-[collapsed]:hidden">
-					<a href={l(locale, "/start/build")} class={cls} aria-current={cur("/start/build", "/start")}>{t.site.nav.build}</a>
+		<header class="w-full border-b border-line bg-card px-4 py-3 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-5 lg:py-8">
+			<nav aria-label={t.site.mainNav} class="flex flex-wrap items-center justify-between gap-x-6 lg:flex-col lg:items-stretch lg:justify-start">
+				<a href={l(locale, "/")} class="inline-flex min-h-12 items-center font-serif text-xl font-bold text-ink no-underline lg:mb-4">Vibe to Prod</a>
+				<button id="menu-btn" type="button" hidden aria-expanded="false" aria-controls="nav-links" class="btn btn-ghost lg:!hidden">{t.site.menu}</button>
+				<span id="nav-links" class="flex w-full flex-col pb-2 text-base data-[collapsed]:max-lg:hidden">
+					<a href={l(locale, "/start/build")} class={cls} aria-current={cur("/start/build")}>{t.site.nav.build}</a>
 					<a href={l(locale, "/build-something")} class={cls} aria-current={cur("/build-something", "/concepts", "/checks")}>{t.site.nav.buildSomething}</a>
-					<a href={l(locale, "/daily-work")} class={cls} aria-current={cur("/daily-work", "/playbooks")}>{t.site.nav.dailyWork}</a>
+					<a href={l(locale, "/daily-work")} class={cls} aria-current={cur("/daily-work", "/playbooks", "/start/work")}>{t.site.nav.dailyWork}</a>
 					<a href={l(locale, "/journey")} class={cls} aria-current={cur("/journey", "/stages")}>{t.site.nav.journey}</a>
+					<a href={l(locale, "/health")} class={cls} aria-current={cur("/health")}>{t.site.nav.health}</a>
+					<span class="mt-4 border-t border-line pt-3 text-sm font-semibold uppercase tracking-wide text-muted" aria-hidden="true">{t.site.more}</span>
 					<a href={l(locale, "/checklists")} class={cls} aria-current={cur("/checklists")}>{t.site.nav.checklists}</a>
 					<a href={l(locale, "/glossary")} class={cls} aria-current={cur("/glossary")}>{t.site.nav.glossary}</a>
 					<a href={l(locale, "/ai-ladder")} class={cls} aria-current={cur("/ai-ladder")}>{t.site.nav.aiLadder}</a>
-					<a href={l(locale, "/health")} class={cls} aria-current={cur("/health")}>{t.site.nav.health}</a>
 					<a href={l(locale, "/search")} class={cls} aria-current={cur("/search")}>{t.site.nav.search}</a>
-					<a href={alt(other)} hreflang={other} lang={other} data-lang-switch class={cls}>{other === "vi" ? "Tiếng Việt" : "English"}</a>
+					<a href={alt(other)} hreflang={other} lang={other} data-lang-switch class={cls + " mt-3 border-t border-line pt-1"}>{other === "vi" ? "Tiếng Việt" : "English"}</a>
 				</span>
 			</nav>
 		</header>
@@ -72,11 +73,13 @@ const { title, description = t.site.defaultDescription, noindex = false } = Astr
 			if (sw && location.search) sw.href += location.search;
 			for (const el of [btn, links]) el.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); btn.focus(); } });
 		</script>
-		<main id="main" data-pagefind-body={noindex ? undefined : ""} class="mx-auto w-full max-w-3xl flex-1 px-4 pb-16"><slot /></main>
-		<footer class="border-t border-line">
-			<p class="mx-auto max-w-3xl px-4 py-6 text-base text-muted">
-				{t.site.footer}
-			</p>
-		</footer>
+		<div class="flex min-h-screen min-w-0 flex-col">
+			<main id="main" data-pagefind-body={noindex ? undefined : ""} class="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 lg:px-10 lg:pt-8"><slot /></main>
+			<footer class="border-t border-line">
+				<p class="mx-auto max-w-3xl px-4 py-6 text-base text-muted lg:px-10">
+					{t.site.footer}
+				</p>
+			</footer>
+		</div>
 	</body>
 </html>

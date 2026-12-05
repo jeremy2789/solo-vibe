@@ -15,8 +15,8 @@ const choices = [
 	<ul class="mt-8 grid gap-4">
 		{choices.map((c) => (
 			<li>
-				<a href={l(locale, c.href)} class="block min-h-32 rounded-2xl border-2 border-line bg-card p-6 no-underline hover:border-accent">
-					<span class="block text-2xl font-bold text-ink">{c.title}</span>
+				<a href={l(locale, c.href)} class="feature min-h-32">
+					<span class="t text-ink">{c.title}</span>
 					<span class="mt-2 block text-muted">{c.text}</span>
 				</a>
 				<a href={l(locale, c.hub)} class="mt-1 inline-flex min-h-11 items-center">{c.browse}</a>

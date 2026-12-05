@@ -52,9 +52,9 @@ export default function WorkStart({ locale, domains, levels, playbooks }: Props)
 						const { name } = r;
 						const lv = levels.find((l) => l.id === r.levelId);
 						return (
-							<li key={name} className="rounded-xl border-2 border-line bg-card p-4" data-task-fit={r.quadrant}>
+							<li key={name} className="box" data-task-fit={r.quadrant}>
 								<h3 className="text-xl">{name}</h3>
-								<p className="mt-1 inline-block rounded-full bg-tint px-3 py-0.5 text-base font-semibold">{w.quadrants[r.quadrant].title}</p>
+								<p className="mt-1 inline-block rounded bg-tint px-3 py-0.5 text-base font-semibold">{w.quadrants[r.quadrant].title}</p>
 								<p className="mt-3">{r.reason}</p>
 								{lv && (
 									<p className="mt-2" data-level-title>
@@ -73,7 +73,7 @@ export default function WorkStart({ locale, domains, levels, playbooks }: Props)
 							<li key={name}>
 								{book ? (
 									<Card href={l(locale, `/playbooks/${book.slug}`)} title={book.title}><span className="block text-muted">{w.forTask} {name}</span><span className="block text-muted">{book.summary}</span><span className="block text-muted">{w.worksAs} {levels.find((x) => x.order === book.ladder_level)?.title}{w.step(book.ladder_level)}</span>{book.review === "draft" && <Draft />}</Card>
-								) : <p className="rounded-xl border-2 border-line p-4"><strong>{name}</strong><span className="block text-muted">{T.common.noPlaybook}</span></p>}
+								) : <p className="box"><strong>{name}</strong><span className="block text-muted">{T.common.noPlaybook}</span></p>}
 							</li>
 						))}
 					</ul>

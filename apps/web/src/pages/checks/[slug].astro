@@ -5,7 +5,7 @@ import NotTranslated from "../../components/NotTranslated.astro";
 import Next from "../../components/Next.astro";
 import Base from "../../layouts/Base.astro";
 import { dict, l, localeOf } from "../../i18n";
-import { bySlug, headingOf, conceptByCheck, data, dataFor, isTell, langAttr, promptOf, render, shortName, slug, untranslated } from "../../lib/content";
+import { bySlug, headingOf, conceptByCheck, data, dataFor, isTell, sectionId, langAttr, promptOf, render, shortName, slug, untranslated } from "../../lib/content";
 
 // Same slugs in every language; each route renders the item from its own language.
 export const getStaticPaths = () => data.checks.map((x) => ({ params: { slug: slug(x.id) } }));
@@ -26,21 +26,21 @@ const next = [
 	<article class="mt-6" lang={langAttr(locale, c)}>
 		<h1 class="text-4xl">{c.title}</h1>
 		<DraftLabel review={c.review} />
-		<p class="mt-3 text-muted"><span lang={locale}>{T.common.howSerious} <strong>{T.common.severity[c.severity]}</strong>.{concept && <> {t.partOf} <a href={l(locale, `/concepts/${slug(concept.id)}`)} lang={langAttr(locale, concept)}>{shortName(concept.title)}</a>.</>}</span></p>
+		<p class="mt-3 text-muted"><span lang={locale}>{T.common.howSerious} <span class={`sev sev-${c.severity}`}>{T.common.severity[c.severity]}</span>.{concept && <>{" "}{t.partOf}{" "}<a href={l(locale, `/concepts/${slug(concept.id)}`)} lang={langAttr(locale, concept)}>{shortName(concept.title)}</a>.</>}</span></p>
 		{c.sections.filter((s) => !isTell(s.heading)).map((s) => (
 			<section class="mt-8">
-				<h2 class="mb-3 text-2xl">{headingOf(locale, s.heading)}</h2>
+				<h2 id={sectionId(s.heading)} class="mb-3 scroll-mt-6 text-2xl">{headingOf(locale, s.heading)}</h2>
 				<div class="prose" set:html={render(s.markdown)} />
 			</section>
 		))}
-		{prompt && <div class="mt-10"><CopyPrompt text={prompt} /></div>}
+		{prompt && <div id="tell" class="mt-10 scroll-mt-6"><CopyPrompt text={prompt} /></div>}
 		{stories.length > 0 && (
 			<section class="mt-10" aria-labelledby="stories-h" data-check-stories>
 				<h2 id="stories-h" class="text-2xl" lang={locale}>{t.storiesTitle}</h2>
-				<ul class="mt-4 grid gap-4">
+				<ul class="rows mt-4">
 					{stories.map((s) => (
 						<li>
-							<a href={l(locale, `/stories/${slug(s.id)}`)} lang={langAttr(locale, s)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+							<a href={l(locale, `/stories/${slug(s.id)}`)} lang={langAttr(locale, s)} class="link-card">
 								<span class="font-semibold text-ink">{s.title}</span>
 								<DraftLabel review={s.review} tag />
 								<span class="block text-muted">{s.summary}</span>

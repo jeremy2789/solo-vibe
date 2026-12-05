@@ -6,10 +6,20 @@ export type Where = (typeof entryPoints)[number];
 export const whereIds: Where[] = ["idea", "prototype", "live"];
 export const wheres = (t: Dict): { id: Where; label: string; note: string }[] => whereIds.map((id) => ({ id, ...t.builder.wheres[id] }));
 
-/** The 9 questions we ask, in everyday words. Not asked: connects, budget, maintainer. Wording lives in the dictionaries. */
+/**
+ * The 9 questions we know, in everyday words. Not asked: connects, budget, maintainer. Wording lives in the dictionaries.
+ * Old links carry all 9 answers, so decoding reads all 9.
+ */
 export const builderQuestionIds: PickerQuestion[] = ["audience", "users", "login", "money", "data", "region", "phone", "live", "ai"];
-export const builderQuestions = (t: Dict): { id: PickerQuestion; ask: string; options: Record<string, string> }[] =>
-	builderQuestionIds.map((id) => ({ id, ...t.builder.questions[id as keyof Dict["builder"]["questions"]] }));
+/**
+ * The quiz asks 7 core questions. They are enough for every archetype to win (packages/build/src/index.test.ts pins it),
+ * and "data" is core because it drives the encryption, privacy, data-region, backup and sign-in constraints.
+ * The other 2 (audience, region) sit on the result page under "Improve this suggestion".
+ */
+export const coreQuestionIds: PickerQuestion[] = ["users", "login", "money", "data", "phone", "live", "ai"];
+export const refineQuestionIds: PickerQuestion[] = builderQuestionIds.filter((id) => !coreQuestionIds.includes(id));
+export const builderQuestions = (t: Dict, ids: PickerQuestion[] = builderQuestionIds): { id: PickerQuestion; ask: string; options: Record<string, string> }[] =>
+	ids.map((id) => ({ id, ...t.builder.questions[id as keyof Dict["builder"]["questions"]] }));
 
 export interface BuilderProfile { where?: Where; answers: PickerAnswers }
 

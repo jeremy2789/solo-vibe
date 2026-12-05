@@ -34,24 +34,28 @@ const hydrated = (page: Page) => page.locator("astro-island:not([ssr])").first()
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const next = (page: Page) => page.getByRole("button", { name: /^(Next|Show my path)$/ }).click();
 
+// The quiz asks "where are you now" and 7 core questions. Audience, region and the idea text are
+// "Improve this suggestion" answers on the result page.
+const CORE_SAAS = ["A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "In a web browser", "No", "No"];
 async function saasQuiz(page: Page) {
 	await page.goto("/start/build");
 	await hydrated(page);
-	await page.getByLabel("A few words is enough", { exact: false }).fill(IDEA);
-	await next(page);
 	await btn(page, "Just an idea Nothing is built yet.").click();
 	await next(page);
-	for (const a of ["Anyone on the internet", "A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "The United States", "In a web browser", "No", "No"]) {
+	for (const a of CORE_SAAS) {
 		await btn(page, a).click();
 		await next(page);
 	}
+	await expect(page.getByRole("heading", { name: "Improve this suggestion" })).toBeVisible();
+	for (const a of ["Anyone on the internet", "The United States"]) await btn(page, a).click();
+	await page.getByLabel("What do you want to build?").fill(IDEA);
 }
 
 test("builder: SaaS answers give a shape, reasons, constraints, cost with note and draft label; URL reload keeps it; idea stays private", async ({ page }) => {
 	await saasQuiz(page);
 	await expect(page.getByRole("heading", { name: "The shape that fits" })).toBeVisible();
 	const card = page.locator("a:has([data-cost])").first();
-	const title = (await card.locator("span.font-semibold").first().innerText()).trim();
+	const title = (await card.locator("span.t").first().innerText()).trim().replace(/\s*Draft$/, "");
 	const arch = data.archetypes.find((a) => a.title === title);
 	expect(arch, `shape "${title}" is a real archetype`).toBeTruthy();
 	await expect(card.locator("[data-cost]")).toContainText(NOTE);
@@ -68,7 +72,7 @@ test("builder: SaaS answers give a shape, reasons, constraints, cost with note a
 
 	await page.goto(url);
 	await hydrated(page);
-	await expect(page.locator("a:has([data-cost]) span.font-semibold").first()).toHaveText(title);
+	await expect(page.locator("a:has([data-cost]) span.t").first()).toContainText(title);
 	await expect(page.locator("a:has([data-cost]) [data-cost]").first()).toContainText(NOTE);
 	await expect(page.getByText(IDEA)).toHaveCount(0);
 	const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
@@ -97,13 +101,11 @@ test("builder: keyboard only completes the quiz", async ({ page }) => {
 		throw new Error(`could not Tab to "${label}"`);
 	};
 	await page.keyboard.press("Tab"); // skip link
-	await tabTo("Next"); // idea step: leave it empty
-	await page.keyboard.press("Enter");
 	await tabTo("Just an idea");
 	await page.keyboard.press("Space");
 	await tabTo("Next");
 	await page.keyboard.press("Enter");
-	for (const a of ["Anyone on the internet", "Fewer than 100", "No", "Yes, monthly or yearly plans", "Names, emails or addresses", "Europe or the UK", "In a web browser", "No"]) {
+	for (const a of ["Fewer than 100", "No", "Yes, monthly or yearly plans", "Names, emails or addresses", "In a web browser", "No"]) {
 		await tabTo(a);
 		await page.keyboard.press("Space");
 		await tabTo("Next");
@@ -225,7 +227,7 @@ test("builder: focus moves to the new question heading after Next", async ({ pag
 	await page.goto("/start/build");
 	await hydrated(page);
 	await next(page);
-	await expect(page.getByRole("heading", { name: "Where are you now?" })).toBeFocused({ timeout: 1500 });
+	await expect(page.getByRole("heading", { name: "How many people at the start?" })).toBeFocused({ timeout: 1500 });
 });
 
 for (const u of ["/start/work?d=customer-support&t=0~daily~60~low~email", "/start/build?s=idea&audience=public&money=subscriptions"]) {
@@ -268,7 +270,7 @@ test("builder: every cost (best and runner-up) has the note; draft label in the 
 	for (const c of await costs.all()) await expect(c).toContainText(NOTE);
 	// best: label inside the same card link; runner-up: label right after the runner-up paragraph's link
 	const best = page.locator("a:has([data-cost])").first();
-	const title = (await best.locator("span.font-semibold").first().innerText()).trim();
+	const title = (await best.locator("span.t").first().innerText()).trim().replace(/\s*Draft$/, "");
 	if (data.archetypes.find((a) => a.title === title)?.review === "draft") await expect(best.locator('[data-review="draft"]')).toBeVisible();
 	const runner = page.locator("p:has(> a):has([data-cost])").first();
 	const rTitle = (await runner.locator("a").first().innerText()).trim();
@@ -292,10 +294,9 @@ test("builder: skipping the last question drops its answer from URL and result",
 	await saasQuiz(page); // last answer given here is ai "No"; redo and skip it
 	await page.goto("/start/build");
 	await hydrated(page);
-	await next(page);
 	await btn(page, "Just an idea Nothing is built yet.").click();
 	await next(page);
-	for (const a of ["Anyone on the internet", "A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "The United States", "In a web browser", "No"]) {
+	for (const a of ["A few hundred", "Yes, and different people see different things", "Yes, monthly or yearly plans", "Names, emails or addresses", "In a web browser", "No"]) {
 		await btn(page, a).click();
 		await next(page);
 	}
@@ -414,10 +415,9 @@ test("worker: fractional minutes in the URL are rejected", async ({ page }) => {
 test("builder: the live question is asked and its answer reaches the URL", async ({ page }) => {
 	await page.goto("/start/build");
 	await hydrated(page);
-	await next(page);
 	await btn(page, "Just an idea Nothing is built yet.").click();
 	await next(page);
-	for (const a of ["Anyone on the internet", "A few hundred", "No", "No", "Only things anyone can see", "The United States", "In a web browser"]) {
+	for (const a of ["A few hundred", "No", "No", "Only things anyone can see", "In a web browser"]) {
 		await btn(page, a).click();
 		await next(page);
 	}
@@ -497,3 +497,22 @@ for (const u of ["/start/work/map", "/start/work/map?d=nope&t=99~x~y~z", `/start
 		await expect(page).toHaveURL(/\/start\/work$/);
 	});
 }
+
+// ---- workbook rework ----
+test("builder: 7 core answers reach a shape; refine answers re-run the picker in place and update the URL", async ({ page }) => {
+	await page.goto("/start/build?users=thousands&login=none&money=none&data=personal&phone=website&live=no&ai=none");
+	await hydrated(page);
+	await expect(page.locator("a:has([data-cost]) span.t").first()).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Improve this suggestion" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Things to add" })).toBeVisible(); // personal data (a core answer) adds constraints
+	await btn(page, "Europe or the UK").click();
+	await expect(page.getByText("Answered. The suggestion is updated.")).toBeVisible();
+	expect(page.url()).toContain("region=eu-uk");
+	await page.getByRole("button", { name: /Europe or the UK/ }).click(); // tap again clears
+	expect(page.url()).not.toContain("region=");
+});
+
+test("check page: severity and lesson link are separated by spaces", async ({ page }) => {
+	await page.goto("/checks/no-backups");
+	await expect(page.locator("article")).toContainText(/How serious: \w+\. Part of the lesson \S/);
+});

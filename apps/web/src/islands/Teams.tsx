@@ -29,10 +29,10 @@ function Prompt({ text, locale }: { text: string; locale: Locale }) {
 	// Fixed text that never reorders, so the position is a stable key.
 	const paragraphs = text.split(/\n{2,}/).map((p, n) => ({ key: `p${n}`, p }));
 	return (
-		<div className="mt-3 rounded-xl border-2 border-accent bg-tint p-4">
+		<div className="mt-3 feature">
 			<h4 className="text-lg font-semibold">{t.common.tellAgent}</h4>
-			<blockquote className="mt-2 grid gap-3 rounded-lg bg-card p-3">{paragraphs.map(({ key, p }) => <p key={key}>{p}</p>)}</blockquote>
-			<button type="button" className={`${btn} mt-3 w-full bg-accent text-accent-ink hover:brightness-110 sm:w-auto`} onClick={async () => {
+			<blockquote className="mt-2 grid gap-3 rounded border border-line bg-card p-3">{paragraphs.map(({ key, p }) => <p key={key}>{p}</p>)}</blockquote>
+			<button type="button" className={`${btn} mt-3 w-full btn-primary sm:w-auto`} onClick={async () => {
 				try { await navigator.clipboard.writeText(text); setMsg(t.common.copied); } catch { setMsg(t.common.copyFail); }
 			}}>{t.common.copyPrompt}</button>
 			<p role="status" className="mt-2 text-muted empty:hidden">{msg}</p>
@@ -100,7 +100,7 @@ export default function Teams({ locale, domains, playbooks }: Props) {
 		setEntries([]);
 		setMsg(t.cleared);
 	};
-	const field = "mt-1 block min-h-12 w-full rounded-lg border-2 border-line bg-card px-3 text-base";
+	const field = "mt-1 block min-h-12 w-full rounded border-2 border-line bg-card px-3 text-base";
 
 	return (
 		<div>
@@ -113,8 +113,8 @@ export default function Teams({ locale, domains, playbooks }: Props) {
 						<ul className="mt-2 grid gap-2">
 							{items.map((p) => (
 								<li key={p.slug}>
-									<label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border-2 border-line bg-card p-3 has-[:checked]:border-accent has-[:checked]:bg-tint" lang={p.lang}>
-										<input type="checkbox" checked={picked.includes(p.slug)} onChange={() => toggle(p.slug)} className="mt-1 size-6 shrink-0 accent-[#0b5d56]" />
+									<label className="flex min-h-12 cursor-pointer items-start gap-3 rounded border border-line bg-card p-3 hover:bg-tint has-[:checked]:border-accent has-[:checked]:bg-tint" lang={p.lang}>
+										<input type="checkbox" checked={picked.includes(p.slug)} onChange={() => toggle(p.slug)} className="mt-1 size-6 shrink-0 accent-accent" />
 										<span><span className="font-semibold text-ink">{p.title}</span><span className="block text-muted">{p.summary}</span></span>
 									</label>
 								</li>
@@ -131,7 +131,7 @@ export default function Teams({ locale, domains, playbooks }: Props) {
 				{chosen.length > 0 && <div className="mt-2"><CopyLine text={INSTALL} /></div>}
 				<ul className="mt-4 grid gap-5">
 					{chosen.map((p) => (
-						<li key={p.slug} className="rounded-xl border-2 border-line bg-card p-4" data-bundle-item={p.slug}>
+						<li key={p.slug} className="box" data-bundle-item={p.slug}>
 							<h3 className="text-xl" lang={p.lang}>{p.title}</h3>
 							{p.review === "draft" && <Draft />}
 							<p className="mt-2">{t.skill} <code>{p.slug}</code></p>
@@ -157,7 +157,7 @@ export default function Teams({ locale, domains, playbooks }: Props) {
 						<input type="number" inputMode="numeric" min={1} max={1440} step={1} className={field} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
 					</label>
 				</div>
-				<button type="button" onClick={add} className={`${btn} mt-4 w-full bg-accent text-accent-ink hover:brightness-110 sm:w-auto`}>{t.add}</button>
+				<button type="button" onClick={add} className={`${btn} mt-4 w-full btn-primary sm:w-auto`}>{t.add}</button>
 				<p role="status" className="mt-2 text-muted empty:hidden" data-log-status>{msg}</p>
 
 				{totals.total === 0 ? <p className="mt-6 text-muted">{t.empty}</p> : (
@@ -174,15 +174,15 @@ export default function Teams({ locale, domains, playbooks }: Props) {
 					</div>
 				)}
 				<div className="mt-6 flex flex-wrap gap-3">
-					<button type="button" onClick={exportCsv} disabled={entries.length === 0} className={`${btn} border-2 border-line bg-card text-ink hover:border-accent disabled:opacity-60`}>{t.export}</button>
-					<button type="button" ref={clearBtn} onClick={ask} disabled={entries.length === 0 || confirming} className={`${btn} border-2 border-line bg-card text-ink hover:border-accent disabled:opacity-60`}>{t.clear}</button>
+					<button type="button" onClick={exportCsv} disabled={entries.length === 0} className={`${btn} btn-ghost disabled:opacity-60`}>{t.export}</button>
+					<button type="button" ref={clearBtn} onClick={ask} disabled={entries.length === 0 || confirming} className={`${btn} btn-ghost disabled:opacity-60`}>{t.clear}</button>
 				</div>
 				{confirming && (
-					<div data-clear-confirm className="mt-4 rounded-xl border-2 border-accent bg-tint p-4">
+					<div data-clear-confirm className="mt-4 feature">
 						<p role="status">{t.clearAsk}</p>
 						<div className="mt-3 flex flex-wrap gap-3">
-							<button type="button" onClick={clear} onKeyDown={onEscape} className={`${btn} bg-accent text-accent-ink hover:brightness-110`}>{t.clearYes}</button>
-							<button type="button" ref={askRef} onClick={cancel} onKeyDown={onEscape} data-clear-cancel className={`${btn} border-2 border-line bg-card text-ink hover:border-accent`}>{t.clearNo}</button>
+							<button type="button" onClick={clear} onKeyDown={onEscape} className={`${btn} btn-primary`}>{t.clearYes}</button>
+							<button type="button" ref={askRef} onClick={cancel} onKeyDown={onEscape} data-clear-cancel className={`${btn} btn-ghost`}>{t.clearNo}</button>
 						</div>
 					</div>
 				)}

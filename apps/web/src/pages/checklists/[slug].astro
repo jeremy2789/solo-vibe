@@ -19,7 +19,7 @@ const items = c.items;
 const key = (id: string) => `${c.id}:${id}`;
 const others = dataFor(locale).checklists.filter((x) => x.id !== c.id);
 const launch = c.id === "checklist/pre-launch";
-const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
+const tickBox = "size-7 shrink-0 accent-accent";
 ---
 <Base title={`${c.title} | Vibe to Prod`} description={c.summary}>
 	<NotTranslated show={untranslated(locale, c)} />
@@ -29,23 +29,27 @@ const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
 			<DraftLabel review={c.review} />
 			<p class="mt-4 text-xl">{c.summary}</p>
 			<p class="mt-2 text-muted">{c.when}</p>
-			{c.sections.map((x) => <div class="prose mt-4" set:html={render(x.markdown)} />)}
+			{c.sections.length > 0 && <div class="box mt-4 grid gap-3">{c.sections.map((x) => <div class="prose" set:html={render(x.markdown)} />)}</div>}
 		</div>
 
 		<section class="mt-10" aria-labelledby="items-h" data-stage-ids={items.map((i) => key(i.id)).join(" ")}>
 			<h2 id="items-h" class="text-2xl">{t.theList}</h2>
 			<p class="mt-1 text-muted">{t.tick} <span data-stage-count aria-live="polite"></span></p>
 			<p class="mt-3">
-				<button type="button" hidden data-reset-prefix={`${c.id}:`} class="min-h-12 rounded-lg border-2 border-line bg-card px-5 font-semibold text-ink hover:border-accent">{t.again}</button>
+				<button type="button" hidden data-reset-prefix={`${c.id}:`} class="btn btn-ghost">{t.again}</button>
 			</p>
 			<p role="status" data-reset-status class="mt-2 text-muted empty:hidden"></p>
-			<ol class="mt-4 grid gap-3" lang={langAttr(locale, c)}>
+			<ol class="rows mt-4" lang={langAttr(locale, c)}>
 				{items.map((i) => (
-					<li class="flex items-start gap-3" data-item={i.id}>
-						<input type="checkbox" data-progress-id={key(i.id)} hidden class={box} aria-label={T.common.done(i.title)} />
-						<div class="flex-1 rounded-xl border-2 border-line bg-card p-4">
-							<a href={l(locale, i.href)} class="font-semibold">{i.title}</a>
-							<span data-severity class="ml-2 inline-block rounded-full border border-line bg-tint px-2 py-0.5 text-sm text-ink" lang={locale}>{T.common.severity[i.severity]}</span>
+					<li class="flex items-start gap-1 py-2" data-item={i.id}>
+						<label class="flex size-12 shrink-0 items-center justify-center has-[input[hidden]]:hidden">
+							<input type="checkbox" data-progress-id={key(i.id)} hidden class={tickBox} aria-label={T.common.done(i.title)} />
+						</label>
+						<div class="min-w-0 flex-1 pt-2.5">
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+								<a href={l(locale, i.href)} class="font-serif text-lg font-bold">{i.title}</a>
+								<span data-severity class={`sev sev-${i.severity}`} lang={locale}>{T.common.severity[i.severity]}</span>
+							</div>
 							{i.ask && <span class="mt-1 block">{i.ask} <span class="text-muted" lang={locale}>{t.yesNo}</span></span>}
 						</div>
 					</li>
@@ -54,7 +58,7 @@ const box = "mt-1 size-6 shrink-0 accent-[#0b5d56]";
 		</section>
 
 		{launch && (
-			<section class="mt-10 rounded-xl border-2 border-accent bg-tint p-5" aria-labelledby="skill-h">
+			<section class="mt-10 feature" aria-labelledby="skill-h">
 				<h2 id="skill-h" class="text-xl">{t.helpTitle}</h2>
 				<p class="mt-2">{t.helpBody}</p>
 				<p class="mt-2 text-muted">{t.helpFirst}</p>

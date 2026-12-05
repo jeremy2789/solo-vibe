@@ -24,10 +24,10 @@ export default function WorkMap({ locale, domains, levels, playbooks }: Props) {
 	});
 	if (!init) {
 		return (
-			<div className="mt-6 rounded-xl border-2 border-line bg-card p-4" role="status">
+			<div className="mt-6 box" role="status">
 				<p className="text-xl font-semibold">{m.needQuiz}</p>
 				<p className="mt-2 text-muted">{m.needQuizNote}</p>
-				<a className="mt-3 inline-block min-h-12 font-semibold" href={l(locale, "/start/work")}>{m.takeQuiz}</a>
+				<a className="btn btn-primary mt-3" href={l(locale, "/start/work")}>{m.takeQuiz}</a>
 			</div>
 		);
 	}
@@ -49,7 +49,7 @@ export default function WorkMap({ locale, domains, levels, playbooks }: Props) {
 							{items.map((r) => {
 								const lv = levels.find((l) => l.id === r.levelId);
 								return (
-									<li key={r.name} className="rounded-xl border-2 border-line bg-card p-4" data-task-fit={q}>
+									<li key={r.name} className="box" data-task-fit={q}>
 										<h3 className="text-xl">{r.name}</h3>
 										<p className="mt-2" data-reason>{r.reason}</p>
 										{lv && <p className="mt-2" data-level-title><strong>{T.work.aiLevel} <a href={l(locale, `/ai-ladder#${slugOf(lv.id)}`)}>{lv.title}</a>{T.work.step(lv.order)}</strong></p>}

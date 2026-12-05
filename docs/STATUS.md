@@ -52,8 +52,8 @@ Last updated: 2026-12-01. Plan: [PLAN.md](PLAN.md); release plan: [V0.3.md](V0.3
   hiring, pay, ratings, approvals and payments. No code change: web, MCP and `find-tasks` read
   the domains from the build.
 - Step 1 job map: `/start/work/map` shows every ticked task by quadrant, from the same URL
-  profile as `/start/work`. The builder quiz now asks the `live` question (9 questions), so the
-  realtime app shape can win.
+  profile as `/start/work`. The builder quiz now asks the `live` question, so the
+  realtime app shape can win. (2026-12-05: the quiz asks 7 core questions plus "where you are"; audience and region are optional refine answers on the result page. All 9 answers still work in old links.)
 
 - Step 2 hosted MCP: `apps/mcp/src/worker.ts` (Hono on Cloudflare Workers, worker
   `vibe-to-prod-mcp`) serves the same 5 read-only tools over stateless Streamable HTTP at `/mcp`;

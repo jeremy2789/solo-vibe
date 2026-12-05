@@ -26,11 +26,11 @@ const vendor = (id: string) => dataFor(locale).vendors.find((v) => v.id === id);
 		<p data-cost class="mt-4 rounded-lg bg-tint p-4"><span lang={locale}><strong>{T.cost.about} {costRange(a.monthly_cost, T)}</strong> {t.toRun} ({T.cost.note}).</span></p>
 
 		<h2 class="mt-10 text-2xl">{t.threeWays}</h2>
-		<ul class="mt-4 grid gap-4">
+		<ul class="rows mt-4">
 			{tiers.map((k) => {
 				const tier = a.stack_tiers[k];
 				return (
-					<li class="rounded-xl border-2 border-line bg-card p-4">
+					<li class="box">
 						<h3 class="text-xl">{t.tiers[k]}</h3>
 						<p class="mt-1">{tier.summary}</p>
 						<ul class="mt-3 list-disc pl-6">

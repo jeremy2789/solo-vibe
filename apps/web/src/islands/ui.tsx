@@ -1,13 +1,13 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { clientDict } from "../i18n";
 
-const box = "block min-h-12 w-full rounded-xl border-2 p-4 text-left";
-export const btn = "min-h-12 rounded-lg px-5 font-semibold";
+const box = "block min-h-14 w-full rounded border p-4 text-left transition-colors active:translate-y-px";
+export const btn = "btn";
 
 /** One tap answer. Chosen answers are marked by border, tint AND a check mark, never colour alone. */
 export function Choice({ on, onPick, children, note }: { on: boolean; onPick: () => void; children: ReactNode; note?: string }) {
 	return (
-		<button type="button" aria-pressed={on} onClick={onPick} className={`${box} ${on ? "border-accent bg-tint" : "border-line bg-card hover:border-accent"}`}>
+		<button type="button" aria-pressed={on} onClick={onPick} className={`${box} ${on ? "border-2 border-accent bg-tint" : "border-line bg-card hover:border-accent hover:bg-tint active:bg-press"}`}>
 			<span className="font-semibold text-ink">{on ? "✓ " : ""}{children}</span>
 			{note && <span className="block text-muted">{note}</span>}
 		</button>
@@ -15,11 +15,14 @@ export function Choice({ on, onPick, children, note }: { on: boolean; onPick: ()
 }
 
 export function Primary({ children, onClick, href }: { children: ReactNode; onClick?: () => void; href?: string }) {
-	const c = `${btn} inline-flex items-center justify-center bg-accent text-accent-ink no-underline hover:brightness-110`;
+	const c = "btn btn-primary";
 	return href ? <a href={href} className={c}>{children}</a> : <button type="button" onClick={onClick} className={c}>{children}</button>;
 }
 export function Ghost({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-	return <button type="button" onClick={onClick} className={`${btn} border-2 border-line bg-card text-ink hover:border-accent`}>{children}</button>;
+	return <button type="button" onClick={onClick} className="btn btn-ghost">{children}</button>;
+}
+export function Quiet({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+	return <button type="button" onClick={onClick} className="btn btn-quiet">{children}</button>;
 }
 
 /** Heading that takes focus when the step changes, so screen reader and keyboard users land on the new question. */
@@ -31,14 +34,23 @@ export function StepHeading({ children, step }: { children: ReactNode; step: unk
 		if (seenHeading) ref.current?.focus();
 		seenHeading = true;
 	}, [step]);
-	return <h2 ref={ref} tabIndex={-1} className="text-3xl outline-none">{children}</h2>;
+	return <h2 ref={ref} tabIndex={-1} className="step-in text-3xl outline-none">{children}</h2>;
 }
 
-export function Progress({ at, of }: { at: number; of: number }) {
+/** "Step 2 of 7" plus one segment per step, so people see how short it is. */
+export function Progress({ at, of, extra }: { at: number; of: number; extra?: ReactNode }) {
 	return (
 		<div className="mt-6">
-			<p className="text-muted">{clientDict().quiz.step(at, of)}</p>
-			<div className="mt-2 h-2 rounded-full bg-line" aria-hidden="true"><div className="h-2 rounded-full bg-accent" style={{ width: `${(at / of) * 100}%` }} /></div>
+			<div className="flex flex-wrap items-center justify-between gap-x-4">
+				<p className="text-muted">{clientDict().quiz.step(at, of)}</p>
+				{extra}
+			</div>
+			<div className="mt-2 flex gap-1" aria-hidden="true">
+				{Array.from({ length: of }, (_, i) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length segments, never reordered
+					<div key={i} className={`h-2 flex-1 rounded-sm ${i < at ? "bg-accent" : "bg-line"}`} />
+				))}
+			</div>
 		</div>
 	);
 }
@@ -48,10 +60,10 @@ export function CopyLine({ text }: { text: string }) {
 	const [msg, setMsg] = useState("");
 	return (
 		<div>
-			<code className="block overflow-x-auto rounded-lg bg-card p-3 text-base">{text}</code>
+			<code className="block overflow-x-auto rounded border border-line bg-card p-3 text-base">{text}</code>
 			<button
 				type="button"
-				className={`${btn} mt-3 border-2 border-line bg-card hover:border-accent`}
+				className="btn btn-ghost mt-3"
 				onClick={async () => {
 					try { await navigator.clipboard.writeText(text); setMsg(t.copiedShort); } catch { setMsg(t.copyLineFail); }
 				}}
@@ -62,11 +74,14 @@ export function CopyLine({ text }: { text: string }) {
 }
 
 export function Draft() {
-	return <p data-review="draft" className="mt-2 block w-fit rounded-full border border-line bg-tint px-2 py-0.5 text-sm text-ink">{clientDict().common.draftTag}</p>;
+	return <span data-review="draft" className="draft">{clientDict().common.draftTag}</span>;
+}
+
+export function Sev({ level }: { level: "critical" | "high" | "medium" | "low" }) {
+	return <span className={`sev sev-${level}`}>{clientDict().common.severity[level]}</span>;
 }
 
 export function Card({ href, title, children }: { href?: string; title: ReactNode; children?: ReactNode }) {
-	const c = "block rounded-xl border-2 border-line bg-card p-4 no-underline";
 	const body = <><span className="font-semibold text-ink">{title}</span>{children}</>;
-	return href ? <a href={href} className={`${c} min-h-12 hover:border-accent`}>{body}</a> : <div className={c}>{body}</div>;
+	return href ? <a href={href} className="link-card">{body}</a> : <div className="box">{body}</div>;
 }

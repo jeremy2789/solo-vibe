@@ -55,6 +55,7 @@ stories without passing them off as real events?
 - The score depends on the report naming check ids. Both report formats do: `review` prints
   `<SEVERITY>: <check title> (<check id>)` and `ship-check` prints each item's id. An older review
   report without ids scores 100, so the page also lists what it found.
+  Amended 2026-12-05: the web shows no score when no known check is named ("No known checks found", with any lessons it did find); the engine rule is unchanged.
 - A failed ship-check ask item (a concept, such as payments) costs no points. The score can read
   higher than the ship-check verdict suggests; the next steps still list the concept to read.
 - An id quoted in passing ("no `check/open-database` issue found") still counts. Reports from

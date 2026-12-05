@@ -14,7 +14,7 @@ const playbooks = d.playbooks.map((p) => ({ slug: slug(p.id), title: p.title, do
 	<h1 class="mt-6 text-4xl">{t.title}</h1>
 	<p class="mt-4 text-muted">{t.lead}</p>
 	<Teams client:only="react" locale={locale} domains={domains} playbooks={playbooks} />
-	<noscript><p class="mt-6 rounded-lg border border-line bg-tint p-4">{t.noscript}</p></noscript>
+	<noscript><p class="mt-6 note">{t.noscript}</p></noscript>
 	<Next links={[
 		{ href: "/daily-work", ...t.next.daily },
 		{ href: "/start/work", ...t.next.tasks },

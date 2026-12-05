@@ -5,8 +5,7 @@ const { href, title, review } = Astro.props;
 import DraftLabel from "./DraftLabel.astro";
 import { l, localeOf } from "../i18n";
 ---
-<a href={l(localeOf(Astro.url), href)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
-	<span class="font-semibold text-ink">{title}</span>
-	{review && <DraftLabel review={review} tag />}
+<a href={l(localeOf(Astro.url), href)} class="link-card">
+	<span><span class="font-semibold text-ink">{title}</span>{review && <DraftLabel review={review} tag />}</span>
 	<slot />
 </a>

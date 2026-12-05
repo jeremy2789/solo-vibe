@@ -115,13 +115,26 @@ test("health: scores a pasted report, links the steps, keeps the text private", 
 	expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
 });
 
-test("health: a report with no known ids scores 100 and says nothing was found", async ({ page }) => {
+test("health: a report that names only a known lesson shows no score, and still lists the lesson to read", async ({ page }) => {
+	const concept = data.concepts[0];
+	await page.goto("/health");
+	await page.getByLabel("Your report").fill(`Notes: see ${concept.id}`);
+	await page.getByRole("button", { name: "Check my report" }).click();
+	await expect(page.locator("[data-no-match]")).toBeVisible();
+	await expect(page.locator("[data-score]")).toHaveCount(0);
+	await expect(page.getByRole("heading", { name: "Read next" })).toBeVisible();
+	await expect(page.locator(`main a[href$="/concepts/${concept.id.slice(concept.id.indexOf("/") + 1)}"]`).first()).toBeVisible();
+});
+
+test("health: a report with no known ids shows 'No known checks found', no score and no band", async ({ page }) => {
 	await page.goto("/health");
 	await page.getByLabel("Your report").fill("All good, nothing to report. check/made-up");
 	await page.getByRole("button", { name: "Check my report" }).click();
-	await expect(page.locator("[data-score]")).toHaveText("100");
-	await expect(page.locator("[data-band]")).toHaveText("In good shape");
-	await expect(page.locator("[data-zero]")).toBeVisible();
+	await expect(page.getByRole("heading", { name: "No known checks found" })).toBeVisible();
+	await expect(page.locator("[data-no-match]")).toBeVisible();
+	await expect(page.locator("[data-no-match]").getByText("Where did I go wrong?")).toBeVisible();
+	await expect(page.locator("[data-score]")).toHaveCount(0);
+	await expect(page.locator("[data-band]")).toHaveCount(0);
 	await expect(page.locator("[data-step]")).toHaveCount(0);
 });
 

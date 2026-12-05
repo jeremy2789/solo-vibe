@@ -17,7 +17,7 @@ const playbooks = data.playbooks.map((p) => ({ slug: slug(p.id), title: p.title,
 	<p class="mt-3 text-muted">{t.lead}</p>
 	<div class="mt-2">
 		<WorkStart client:only="react" locale={locale} domains={domains} levels={levels} playbooks={playbooks} />
-		<noscript><p class="mt-6 rounded-lg border border-line bg-tint p-4">{t.noscriptBefore}<a href={l(locale, "/daily-work")}>{t.noscriptLink}</a>{t.noscriptAfter}</p></noscript>
+		<noscript><p class="mt-6 note">{t.noscriptBefore}<a href={l(locale, "/daily-work")}>{t.noscriptLink}</a>{t.noscriptAfter}</p></noscript>
 	</div>
 	<Next links={[
 		{ href: "/daily-work", ...t.next.playbooks },

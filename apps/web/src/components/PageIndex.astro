@@ -1,0 +1,15 @@
+---
+// "On this page": jump links for long pages. Plain anchors, no script.
+import { dict, localeOf } from "../i18n";
+interface Props { links: { id: string; label: string; lang?: string }[] }
+const { links } = Astro.props;
+const t = dict(localeOf(Astro.url));
+---
+{links.length > 1 && (
+	<nav aria-label={t.common.onThisPage} class="box mt-6">
+		<p class="text-sm font-semibold uppercase tracking-wide text-muted">{t.common.onThisPage}</p>
+		<ul class="mt-1 flex flex-wrap gap-x-6">
+			{links.map((x) => <li><a href={`#${x.id}`} lang={x.lang} class="inline-flex min-h-12 items-center">{x.label}</a></li>)}
+		</ul>
+	</nav>
+)}

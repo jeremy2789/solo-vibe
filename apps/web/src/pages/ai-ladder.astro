@@ -14,7 +14,7 @@ const vendor = (id: string) => data.vendors.find((v) => v.id === id)?.name ?? id
 	<p class="mt-3 text-muted">{t.lead}</p>
 	<ol class="mt-8 grid gap-5">
 		{data.levels.map((lv) => (
-			<li id={slug(lv.id)} class="scroll-mt-4 rounded-xl border-2 border-line bg-card p-5">
+			<li id={slug(lv.id)} class="scroll-mt-4 box">
 				<p class="text-muted">{t.level(lv.order)}</p>
 				<div lang={langAttr(locale, lv)}>
 					<h2 class="text-2xl">{lv.title}</h2>

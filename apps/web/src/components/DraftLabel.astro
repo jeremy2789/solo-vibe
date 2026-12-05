@@ -1,13 +1,13 @@
 ---
 // Text label, never colour-only; not role=alert (it is a calm status note).
+// `tag` is the quiet inline marker for list rows; without it, the page-level note.
 import type { WebContent } from "@vibe-to-prod/build";
 import { dict, localeOf } from "../i18n";
 interface Props { review: WebContent["concepts"][number]["review"]; tag?: boolean }
 const { review, tag = false } = Astro.props;
 const t = dict(localeOf(Astro.url));
 ---
-{review === "draft" && (
-	<p data-review="draft" class={tag
-		? "mt-2 block w-fit rounded-full border border-line bg-tint px-2 py-0.5 text-sm text-ink"
-		: "mt-3 inline-block rounded-lg border border-line bg-tint px-3 py-1 text-sm text-ink"}>{tag ? t.common.draftTag : t.common.draft}</p>
+{review === "draft" && (tag
+	? <span data-review="draft" class="draft">{t.common.draftTag}</span>
+	: <p data-review="draft" class="note mt-3 inline-block">{t.common.draft}</p>
 )}

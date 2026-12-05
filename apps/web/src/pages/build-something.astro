@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import DraftLabel from "../components/DraftLabel.astro";
 import Next from "../components/Next.astro";
+import PageIndex from "../components/PageIndex.astro";
 import { dict, l, localeOf } from "../i18n";
 import { dataFor, langAttr, slug } from "../lib/content";
 const locale = localeOf(Astro.url);
@@ -12,15 +13,16 @@ const data = dataFor(locale);
 <Base title={`${t.title} | Vibe to Prod`}>
 	<h1 class="mt-6 text-4xl">{t.title}</h1>
 	<p class="mt-4 text-muted">{t.lead}</p>
-	<a href={l(locale, "/start/build")} class="mt-6 block min-h-12 rounded-xl border-2 border-accent bg-tint p-4 no-underline hover:brightness-95">
+	<a href={l(locale, "/start/build")} class="feature mt-6">
 		<span class="font-semibold text-ink">{t.pathTitle}</span>
 		<span class="block text-muted">{t.pathNote}</span>
 	</a>
-	<h2 class="mt-10 text-2xl">{t.lessons}</h2>
-	<ul class="mt-4 grid gap-4">
+	<PageIndex links={[{ id: "lessons", label: t.lessons }, { id: "checks", label: t.checks }]} />
+	<h2 id="lessons" class="mt-10 scroll-mt-6 text-2xl">{t.lessons}</h2>
+	<ul class="rows mt-4">
 		{data.concepts.map((c) => (
 			<li>
-				<a href={l(locale, `/concepts/${slug(c.id)}`)} lang={langAttr(locale, c)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+				<a href={l(locale, `/concepts/${slug(c.id)}`)} lang={langAttr(locale, c)} class="link-card">
 					<span class="font-semibold text-ink">{c.title}</span>
 					<DraftLabel review={c.review} tag />
 					<span class="block text-muted">{c.summary}</span>
@@ -28,15 +30,15 @@ const data = dataFor(locale);
 			</li>
 		))}
 	</ul>
-	<h2 class="mt-10 text-2xl">{t.checks}</h2>
+	<h2 id="checks" class="mt-10 scroll-mt-6 text-2xl">{t.checks}</h2>
 	<p class="mt-2 text-muted">{t.checksLead}</p>
-	<ul class="mt-4 grid gap-4">
+	<ul class="rows mt-4">
 		{data.checks.map((c) => (
 			<li>
-				<a href={l(locale, `/checks/${slug(c.id)}`)} lang={langAttr(locale, c)} class="block min-h-12 rounded-xl border-2 border-line bg-card p-4 no-underline hover:border-accent">
+				<a href={l(locale, `/checks/${slug(c.id)}`)} lang={langAttr(locale, c)} class="link-card">
 					<span class="font-semibold text-ink">{c.title}</span>
 					<DraftLabel review={c.review} tag />
-					<span class="block text-muted" lang={locale}>{T.common.howSerious} {T.common.severity[c.severity]}</span>
+					<span class="mt-1 block text-muted" lang={locale}>{T.common.howSerious} <span class={`sev sev-${c.severity}`}>{T.common.severity[c.severity]}</span></span>
 				</a>
 			</li>
 		))}

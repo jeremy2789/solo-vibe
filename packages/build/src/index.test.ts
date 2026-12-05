@@ -560,10 +560,28 @@ describe("picker and task-fit on real content", () => {
     expect(pick(saas, web)).toEqual(pick({ ...saas }, web));
   });
 
-  // V0.2 done when: every archetype wins for one full answer set the web intake can give (its 9 questions, no `connects`).
+  // Every archetype wins for one answer set the web intake can give. The quiz asks 7 core questions (users, login, money,
+  // data, phone, live, ai); audience and region are optional "Improve this suggestion" answers on the result page. Each set
+  // below uses core answers only, so NO archetype needs a refine answer. Keep this list in step with coreQuestionIds
+  // in apps/web/src/lib/start.ts. The simpler shapes use "public" data ("personal" would tie for static, content and internal).
+  const core = (users: string, login: string, money: string, data: string, phone: string, live: string, ai: string) =>
+    ({ users, login, money, data, phone, live, ai }) as PickerAnswers;
+  const reachable: [string, PickerAnswers][] = [
+    ["archetype/static-site", core("under-100", "none", "none", "public", "website", "no", "none")],
+    ["archetype/content-site", core("thousands", "none", "none", "public", "website", "no", "none")],
+    ["archetype/automation", core("hundreds", "none", "none", "public", "website", "no", "acts")],
+    ["archetype/internal-tool", core("under-100", "one-role", "none", "public", "website", "no", "none")],
+    ["archetype/ai-assistant", core("hundreds", "none", "none", "public", "website", "no", "search-docs")],
+    ["archetype/standard-web-app", core("hundreds", "one-role", "one-off", "personal", "website", "no", "none")],
+    ["archetype/subscription-saas", core("hundreds", "roles", "subscriptions", "personal", "website", "no", "none")],
+    ["archetype/realtime-app", core("hundreds", "one-role", "none", "personal", "website", "yes", "none")],
+    ["archetype/mobile-app", core("thousands", "one-role", "none", "personal", "app-store", "no", "none")],
+    ["archetype/marketplace", core("hundreds", "roles", "payouts", "personal", "website", "no", "none")],
+  ];
   const intake = (audience: string, users: string, login: string, money: string, data: string, region: string, phone: string, ai: string, live: string) =>
     ({ audience, users, login, money, data, region, phone, ai, live }) as PickerAnswers;
-  const reachable: [string, PickerAnswers][] = [
+  // Old links carry all 9 answers; the full intake must still reach every archetype too.
+  const full: [string, PickerAnswers][] = [
     ["archetype/static-site", intake("public", "under-100", "none", "none", "public", "worldwide", "website", "none", "no")],
     ["archetype/content-site", intake("public", "thousands", "none", "none", "public", "worldwide", "website", "none", "no")],
     ["archetype/automation", intake("my-team", "hundreds", "none", "none", "personal", "eu-uk", "website", "acts", "no")],
@@ -576,7 +594,14 @@ describe("picker and task-fit on real content", () => {
     ["archetype/marketplace", intake("public", "hundreds", "roles", "payouts", "personal", "us", "website", "none", "no")],
   ];
 
-  it.each(reachable)("web intake reaches %s, and wins outright (not on a tie)", (id, answers) => {
+
+  it.each(reachable)("the 7 core quiz answers reach %s, and win outright (not on a tie)", (id, answers) => {
+    const r = pick(answers, web);
+    expect(r.best?.id).toBe(id);
+    expect(r.best?.score ?? 0).toBeGreaterThan(r.runnerUp?.score ?? 0);
+  });
+
+  it.each(full)("the full 9-answer intake (old links) still reaches %s, and wins outright", (id, answers) => {
     const r = pick(answers, web);
     expect(r.best?.id).toBe(id);
     expect(r.best?.score ?? 0).toBeGreaterThan(r.runnerUp?.score ?? 0);

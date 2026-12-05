@@ -17,6 +17,9 @@ export const headingOf = (locale: Locale, heading: string): string => (locale ==
 export const untranslated = (locale: Locale, item: object): boolean => locale === "vi" && ((item as Langed).lang ?? "en") === "en";
 export const langAttr = (locale: Locale, item: object): "en" | undefined => (untranslated(locale, item) ? "en" : undefined);
 
+/** Anchor id for a section, from its English heading (headings stay English in the data). */
+export const sectionId = (heading: string): string => `s-${heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
 export const slug = (id: string): string => id.slice(id.indexOf("/") + 1);
 
 /** The item a `[slug]` route serves, from the page's own language. Ids are the same in both languages. */

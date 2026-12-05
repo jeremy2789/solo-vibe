@@ -119,16 +119,16 @@ for (const base of ["/checklists", "/vi/checklists"]) {
 
 test("vi builder quiz works by click and links stay under /vi", async ({ page }) => {
 	await page.goto("/vi/start/build");
-	await expect(page.getByRole("heading", { name: "Bạn muốn xây dựng gì?" })).toBeVisible();
-	await page.getByRole("button", { name: "Tiếp", exact: true }).click();
+	await expect(page.getByRole("heading", { name: "Hiện bạn đang ở đâu?" })).toBeVisible();
 	await page.getByRole("button", { name: "Mới chỉ là ý tưởng" }).click();
+	await page.getByRole("button", { name: "Tiếp", exact: true }).click();
 	await page.getByRole("button", { name: "Xem lộ trình của tôi ngay" }).click();
 	await expect(page.getByRole("heading", { name: "Lộ trình của bạn" })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "3 bước đầu tiên của bạn" })).toBeVisible();
 	const hrefs = await page.locator("main a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
 	expect(hrefs.filter((h) => h.startsWith("/concepts") || h.startsWith("/stages") || h.startsWith("/archetypes"))).toEqual([]);
 	await page.getByRole("button", { name: "Đổi câu trả lời của tôi" }).click();
-	await expect(page.getByRole("heading", { name: "Bạn muốn xây dựng gì?" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Hiện bạn đang ở đâu?" })).toBeVisible();
 });
 
 test("vi work quiz works by click and reaches the job map", async ({ page }) => {

@@ -15,7 +15,7 @@ const playbooks = data.playbooks.map((p) => ({ slug: slug(p.id), title: p.title,
 <Base title={`${t.title} | Vibe to Prod`}>
 	<h1 class="mt-6 text-4xl">{t.title}</h1>
 	<WorkMap client:only="react" locale={locale} domains={domains} levels={levels} playbooks={playbooks} />
-	<noscript><p class="mt-6 rounded-lg border border-line bg-tint p-4">{t.noscriptBefore}<a href={l(locale, "/daily-work")}>{t.noscriptLink}</a>{t.noscriptAfter}</p></noscript>
+	<noscript><p class="mt-6 note">{t.noscriptBefore}<a href={l(locale, "/daily-work")}>{t.noscriptLink}</a>{t.noscriptAfter}</p></noscript>
 	<Next links={[
 		{ href: "/start/work", ...t.next.redo },
 		{ href: "/daily-work", ...t.next.playbooks },
