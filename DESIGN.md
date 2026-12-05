@@ -14,7 +14,7 @@ Direction: **Workbook**. Chosen by the user on 2026-12-05 (replaces the earlier 
 - Body and UI: system sans stack. Body 1.125rem, line-height 1.6. Headings bold, balanced, line-height 1.2 (h1 1.25 for Vietnamese marks). h1 text-4xl, h2 text-2xl. Prose max 65ch.
 
 ## Layout
-- From 1024px: a 17rem left rail (the `<header>`, sticky, full height) holds the brand, five main links, a "More" label with four lesser links under it (a visual group label, not a disclosure: every link is always visible), and the language link. Content column max-w-3xl.
+- From 1024px: a 17rem left rail (the `<header>`, sticky, full height) holds the brand, five main links, a "More" label with four lesser links under it (two lists; "More" is the visible name of the second list for screen readers, not a disclosure: every link is always visible), and the language link. Content column max-w-3xl.
 - Under 1024px: a top bar with the brand and a Menu button; the same links open below it. Without JavaScript every link stays visible.
 - Lists of links are ruled rows (`.rows` + `.link-card`): a rule between rows, tint on hover, no box per item. Boxed things are for one thing: `.feature` (full rust border: primary choices), `.box` (forms, results), `.note` (Draft note).
 - Link and button targets are at least 48px tall. Nothing sets inline `style`.

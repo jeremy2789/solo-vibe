@@ -159,3 +159,16 @@ test("pilot fixes: favicon links resolve, no 404", async ({ page, request }) => 
 	expect((await request.get("/favicon.ico")).status()).toBe(200);
 	expect(bad).toEqual([]);
 });
+
+test("menu groups are lists, the second one named More", async ({ page }) => {
+	for (const [path, more] of [["/", "More"], ["/vi", "Thêm"]] as const) {
+		await page.goto(path);
+		const lists = page.locator("#nav-links > ul");
+		await expect(lists).toHaveCount(2);
+		await expect(lists.nth(0).getByRole("listitem")).toHaveCount(5);
+		await expect(lists.nth(1).getByRole("listitem")).toHaveCount(4);
+		const label = (await page.locator("#nav-more").innerText()).trim();
+		expect(label.toLowerCase()).toBe(more.toLowerCase());
+		await expect(page.getByRole("list", { name: label })).toHaveCount(1);
+	}
+});

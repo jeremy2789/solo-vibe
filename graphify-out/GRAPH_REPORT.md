@@ -1,7 +1,7 @@
 # Graph Report - solo-vibe  (2026-12-05)
 
 ## Corpus Check
-- 660 files · ~302,126 words
+- 660 files · ~302,200 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 35 file(s) not represented in the graph (top: (none) 23, .example 4, .jsonc 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8ca0baec`
+- Built from commit: `ca84c138`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
